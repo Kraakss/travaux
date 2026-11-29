@@ -5,6 +5,8 @@ import { ChampNombre } from '../ui/Champs'
 import { FAMILLES, MATERIAUX, type Materiau } from '../data/materiaux'
 import { fmtEuro, normaliser } from '../calculs/format'
 import { Link } from 'react-router-dom'
+import { RotateCcw, SearchCheck } from 'lucide-react'
+import { Pastille, Recherche } from '../ui/Composants'
 
 
 export function LignePrix({ m, extra }: { m: Materiau; extra?: ReactNode }) {
@@ -33,24 +35,20 @@ export function LignePrix({ m, extra }: { m: Materiau; extra?: ReactNode }) {
       <div className="prix-nom">
         <strong>{nom}</strong>
         <small>
-          {unite} ·{' '}
+          <span>{unite}</span>
           {modifie?.source === 'utilisateur' ? (
-            <>modifié par vous le {jour(modifie.modifieLe)}</>
+            <Pastille ton="info">votre prix, {jour(modifie.modifieLe)}</Pastille>
           ) : modifie ? (
-            <>mis à jour le {jour(modifie.modifieLe)}</>
+            <Pastille ton="neutre">mis à jour le {jour(modifie.modifieLe)}</Pastille>
           ) : m.statut === 'estime' ? (
-            <span className="badge orange">estimé</span>
+            <Pastille ton="attention">estimé</Pastille>
           ) : (
-            <>{releve}</>
+            <Pastille ton="ok">{releve}</Pastille>
           )}
           {!modifie && source && (
-            <>
-              {' '}
-              ·{' '}
-              <a href={source.url} target="_blank" rel="noopener noreferrer">
-                {source.enseigne}
-              </a>
-            </>
+            <a href={source.url} target="_blank" rel="noopener noreferrer">
+              {source.enseigne}
+            </a>
           )}
           {extra}
         </small>
@@ -84,31 +82,27 @@ export function PrixPage() {
   const nbModifies = Object.keys(etat.prix).length
 
   return (
-    <Page titre="Prix TTC">
-      <input
-        className="recherche"
-        type="search"
-        placeholder="🔍 Rechercher un matériau"
-        value={recherche}
-        onChange={(ev) => setRecherche(ev.target.value)}
-      />
-      <p className="note">Touchez un prix pour le modifier. Les prix sont des moyennes indicatives.</p>
+    <Page titre="Prix">
+      <Recherche valeur={recherche} onChange={setRecherche} placeholder="Chercher un matériau" />
+      <p className="note">Prix TTC relevés en magasin. Touchez un prix pour mettre le vôtre : il ne sera jamais remplacé.</p>
       <Link to="/prix/verifier" className="bouton large">
-        🔎 Prix à vérifier
+        <SearchCheck /> Prix à vérifier
       </Link>
 
       {FAMILLES.map((f) => {
         const liste = MATERIAUX.filter((m) => m.famille === f.id && (q === '' || normaliser(m.nom).includes(q)))
         if (liste.length === 0) return null
         return (
-          <section key={f.id} className="famille">
-            <h2>{f.nom}</h2>
-            <ul className="liste-prix">
+          <details key={f.id} className="famille-menu" open={q !== ''}>
+            <summary>
+              {f.nom} <span className="nb">{liste.length}</span>
+            </summary>
+            <ul className="liste-prix rangee">
               {liste.map((m) => (
                 <LignePrix key={m.id} m={m} />
               ))}
             </ul>
-          </section>
+          </details>
         )
       })}
 
@@ -116,10 +110,10 @@ export function PrixPage() {
         className="bouton danger large"
         disabled={nbModifies === 0}
         onClick={() => {
-          if (window.confirm('Remettre tous les prix par défaut ?')) resetPrix()
+          if (window.confirm('Effacer vos prix et revenir aux prix relevés en magasin ?')) resetPrix()
         }}
       >
-        ↺ Remettre les prix par défaut{nbModifies > 0 ? ` (${nbModifies} modifié${nbModifies > 1 ? 's' : ''})` : ''}
+        <RotateCcw /> Revenir aux prix du magasin{nbModifies > 0 ? ` (${nbModifies} modifié${nbModifies > 1 ? 's' : ''})` : ''}
       </button>
     </Page>
   )

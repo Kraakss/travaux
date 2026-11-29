@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { Check, ClipboardList, Printer, Share2, ShoppingCart } from 'lucide-react'
+import { Vide } from '../ui/Composants'
 import { useStore } from '../store'
 import { Page, Introuvable } from '../ui/Page'
 import { devisGlobal, totalPiece } from '../calculs/chantier'
@@ -45,33 +47,53 @@ export function DevisPage() {
         if (err instanceof DOMException && err.name === 'AbortError') return
       }
     }
-    setMessage((await copier(texte)) ? 'Liste copiée dans le presse-papiers ✔' : 'Copie impossible sur cet appareil.')
+    setMessage((await copier(texte)) ? 'Devis copié : collez-le dans un message.' : 'Copie impossible sur ce téléphone.')
     window.setTimeout(() => setMessage(''), 3500)
   }
 
   return (
-    <Page titre="Devis global" retour={`/chantier/${chantier.id}`}>
+    <Page titre="Devis" retour={`/chantier/${chantier.id}`}>
       <div className="entete-impression">
         <h2>Devis – {chantier.nom}</h2>
         <p>Édité le {new Date().toLocaleDateString('fr-FR')} · prix TTC indicatifs</p>
       </div>
 
-      <div className="actions no-print">
-        <button className="bouton principal" onClick={() => window.print()}>
-          🖨 Exporter en PDF
-        </button>
-        <button className="bouton" onClick={partager}>
-          📤 Partager la liste
-        </button>
-      </div>
-      {message && <p className="message no-print">{message}</p>}
-      <Link to={`/chantier/${chantier.id}/courses`} className="bouton large no-print">
-        🛒 Liste de courses
-      </Link>
+      {devis.familles.length === 0 ? (
+        <Vide icone={ClipboardList} titre="Le devis est vide" texte="Ajoutez des travaux dans les pièces du chantier : les matériaux et les prix s’additionnent ici.">
+          <Link to={`/chantier/${chantier.id}`} className="bouton principal">
+            Voir les pièces
+          </Link>
+        </Vide>
+      ) : (
+        <>
+          <div className="bande-total">
+            <div className="ligne">
+              <span>Total TTC</span>
+              <strong>{fmtEuro(devis.total)}</strong>
+            </div>
+          </div>
+          <Link to={`/chantier/${chantier.id}/courses`} className="bouton principal large no-print">
+            <ShoppingCart /> Liste de courses
+          </Link>
+          <div className="actions no-print">
+            <button className="bouton" onClick={() => window.print()}>
+              <Printer /> PDF
+            </button>
+            <button className="bouton" onClick={partager}>
+              <Share2 /> Partager
+            </button>
+          </div>
+        </>
+      )}
+      {message && (
+        <p className="message no-print" role="status">
+          <Check size={20} /> {message}
+        </p>
+      )}
 
       {devis.formats.length > 0 && (
         <details className="options no-print">
-          <summary>Formats des pots</summary>
+          <summary>Choisir la taille des pots de peinture</summary>
           <div className="formulaire">
             {devis.formats.map((f) => (
               <label key={f.groupe} className="champ">
@@ -98,7 +120,6 @@ export function DevisPage() {
         </details>
       )}
 
-      {devis.familles.length === 0 && <p className="vide">Aucun matériau : ajoutez des travaux dans les pièces.</p>}
 
       {devis.familles.map((f) => (
         <section key={f.famille} className="famille">
@@ -108,7 +129,6 @@ export function DevisPage() {
               <tr>
                 <th>Matériau</th>
                 <th className="num">Qté</th>
-                <th className="num">P.U.</th>
                 <th className="num">Total</th>
               </tr>
             </thead>
@@ -118,19 +138,18 @@ export function DevisPage() {
                   <td>
                     {l.nom}
                     <small>
-                      {l.unite}
+                      {l.unite} à {fmtEuro(l.prixUnitaire)}
                       {l.note ? ` · ${l.note}` : ''}
                     </small>
                   </td>
                   <td className="num">{fmtNombre(l.quantite, 1)}</td>
-                  <td className="num">{fmtEuro(l.prixUnitaire)}</td>
                   <td className="num">{fmtEuro(l.total)}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
               <tr>
-                <td colSpan={3}>Sous-total {f.nom.toLowerCase()}</td>
+                <td colSpan={2}>Sous-total</td>
                 <td className="num">{fmtEuro(f.total)}</td>
               </tr>
             </tfoot>
@@ -138,17 +157,18 @@ export function DevisPage() {
         </section>
       ))}
 
-      <div className="total grand">
-        <span>TOTAL TTC</span>
-        <strong>{fmtEuro(devis.total)}</strong>
-      </div>
+      {devis.familles.length > 0 && (
+        <div className="total">
+          <span>Total TTC</span>
+          <strong>{fmtEuro(devis.total)}</strong>
+        </div>
+      )}
 
-      {sousTotaux.length > 0 && (
-        <section className="famille">
-          <h2>Estimation par pièce</h2>
+      {sousTotaux.length > 0 && devis.familles.length > 0 && (
+        <details className="famille depliable">
+          <summary>Montant par pièce</summary>
           <p className="note">
-            Somme des travaux de chaque pièce, chacun arrondi séparément : le total du devis global est plus précis (quantités
-            regroupées avant arrondi).
+            Chaque pièce est arrondie à part : leur somme peut dépasser le total ci-dessus, qui regroupe les achats de tout le chantier.
           </p>
           <table className="tableau">
             <tbody>
@@ -160,7 +180,7 @@ export function DevisPage() {
               ))}
             </tbody>
           </table>
-        </section>
+        </details>
       )}
     </Page>
   )

@@ -1,9 +1,12 @@
 import { Link, useParams } from 'react-router-dom'
 import { useMemo } from 'react'
+import { Copy, DoorOpen, Trash2 } from 'lucide-react'
 import { useStore } from '../store'
 import { Page, AjoutNom, Introuvable } from '../ui/Page'
+import { BandeTotal, Vide } from '../ui/Composants'
 import { devisGlobal, totalPiece } from '../calculs/chantier'
-import { fmtEuro } from '../calculs/format'
+import { fmtEuro, fmtNombre } from '../calculs/format'
+import { deriverPiece, DIMENSIONS_VIDES } from '../calculs/piece'
 
 export function ChantierPage() {
   const { cid } = useParams()
@@ -14,49 +17,55 @@ export function ChantierPage() {
     [chantier, etat.pertes, prixMap],
   )
   if (!chantier) return <Introuvable quoi="Ce chantier" />
+  const ajout = (
+    <AjoutNom label="Nom de la nouvelle pièce" placeholder="ex. Salon, Cuisine…" bouton="Ajouter" onAjout={(nom) => ajouterPiece(chantier.id, nom)} />
+  )
 
   return (
     <Page titre={chantier.nom} retour="/">
-      <div className="total grand">
-        <span>Total TTC du chantier</span>
-        <strong>{fmtEuro(total)}</strong>
-      </div>
-      <Link to={`/chantier/${chantier.id}/devis`} className="bouton principal large">
-        📄 Devis global
-      </Link>
+      <BandeTotal libelle="Total du chantier TTC" total={total} cid={chantier.id} />
 
-      <h2 className="sous-titre">Pièces</h2>
-      <AjoutNom
-        placeholder="Nom (ex. Salon, Cuisine…)"
-        bouton="Ajouter"
-        onAjout={(nom) => ajouterPiece(chantier.id, nom)}
-      />
-      {chantier.pieces.length === 0 && <p className="vide">Aucune pièce. Ajoutez-en une ci-dessus.</p>}
-      <ul className="liste">
-        {chantier.pieces.map((p) => (
-          <li key={p.id} className="carte">
-            <Link to={`/chantier/${chantier.id}/piece/${p.id}`} className="carte-lien">
-              <strong>{p.nom}</strong>
-              <small>
-                {p.travaux.length} travail{p.travaux.length > 1 ? 'x' : ''} · estimation{' '}
-                {fmtEuro(totalPiece(p, etat.pertes, prixMap))}
-              </small>
-            </Link>
-            <button className="bouton petit" aria-label={`Dupliquer ${p.nom}`} onClick={() => dupliquerPiece(chantier.id, p.id)}>
-              ⧉
-            </button>
-            <button
-              className="bouton danger petit"
-              aria-label={`Supprimer ${p.nom}`}
-              onClick={() => {
-                if (window.confirm(`Supprimer la pièce « ${p.nom} » ?`)) supprimerPiece(chantier.id, p.id)
-              }}
-            >
-              🗑
-            </button>
-          </li>
-        ))}
-      </ul>
+      <h2 className="titre-section">Pièces</h2>
+      {chantier.pieces.length === 0 ? (
+        <Vide icone={DoorOpen} titre="Ajoutez la première pièce" texte="Nommez-la (Salon, Cuisine…). Vous saisirez ensuite ses dimensions une seule fois.">
+          {ajout}
+        </Vide>
+      ) : (
+        <>
+          <ul className="liste">
+            {chantier.pieces.map((p) => {
+              const surface = deriverPiece({ ...DIMENSIONS_VIDES, ...p.dims }).surfaceSol
+              return (
+                <li key={p.id} className="carte">
+                  <Link to={`/chantier/${chantier.id}/piece/${p.id}`} className="carte-lien">
+                    <span className="textes">
+                      <strong>{p.nom}</strong>
+                      <small>
+                        {surface !== null ? `${fmtNombre(surface, 1)} m² · ` : ''}
+                        {p.travaux.length} {p.travaux.length > 1 ? 'travaux' : 'travail'}
+                      </small>
+                    </span>
+                    <span className="montant">{fmtEuro(totalPiece(p, etat.pertes, prixMap))}</span>
+                  </Link>
+                  <button className="bouton icone" aria-label={`Dupliquer ${p.nom}`} onClick={() => dupliquerPiece(chantier.id, p.id)}>
+                    <Copy size={22} />
+                  </button>
+                  <button
+                    className="bouton icone danger"
+                    aria-label={`Supprimer ${p.nom}`}
+                    onClick={() => {
+                      if (window.confirm(`Supprimer la pièce « ${p.nom} » et ses travaux ?`)) supprimerPiece(chantier.id, p.id)
+                    }}
+                  >
+                    <Trash2 size={22} />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+          {ajout}
+        </>
+      )}
     </Page>
   )
 }

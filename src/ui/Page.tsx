@@ -1,31 +1,40 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import { ArrowLeft, Euro, HardHat, House, MapPinOff, Settings } from 'lucide-react'
+import { Vide } from './Composants'
+
+const ONGLETS = [
+  { to: '/', nom: 'Chantiers', Icone: House, end: true },
+  { to: '/prix', nom: 'Prix', Icone: Euro, end: false },
+  { to: '/reglages', nom: 'Réglages', Icone: Settings, end: false },
+]
 
 export function Page({ titre, retour, children, actions }: { titre: string; retour?: string; children: ReactNode; actions?: ReactNode }) {
   return (
     <div className="app">
       <header className="entete no-print">
         {retour ? (
-          <Link to={retour} className="retour" aria-label="Retour">
-            ←
+          <Link to={retour} className="bouton icone" aria-label="Retour">
+            <ArrowLeft size={26} />
           </Link>
         ) : (
-          <span className="logo">🏠</span>
+          <span className="marque" aria-hidden="true">
+            <HardHat size={26} />
+          </span>
         )}
         <h1>{titre}</h1>
         {actions}
       </header>
       <main className="contenu">{children}</main>
-      <nav className="menu no-print">
-        <NavLink to="/" end className={({ isActive }) => (isActive ? 'actif' : '')}>
-          <span>📋</span>Chantiers
-        </NavLink>
-        <NavLink to="/prix" className={({ isActive }) => (isActive ? 'actif' : '')}>
-          <span>💶</span>Prix
-        </NavLink>
-        <NavLink to="/reglages" className={({ isActive }) => (isActive ? 'actif' : '')}>
-          <span>⚙️</span>Réglages
-        </NavLink>
+      <nav className="onglets no-print" aria-label="Menu principal">
+        {ONGLETS.map(({ to, nom, Icone, end }) => (
+          <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? 'actif' : '')}>
+            <span className="pilule">
+              <Icone size={22} />
+            </span>
+            {nom}
+          </NavLink>
+        ))}
       </nav>
     </div>
   )
@@ -34,16 +43,17 @@ export function Page({ titre, retour, children, actions }: { titre: string; reto
 export function Introuvable({ quoi }: { quoi: string }) {
   return (
     <Page titre="Introuvable" retour="/">
-      <p className="vide">{quoi} est introuvable (il a peut-être été supprimé).</p>
-      <Link to="/" className="bouton">
-        Retour à l’accueil
-      </Link>
+      <Vide icone={MapPinOff} titre={`${quoi} n’existe plus`} texte="Il a peut-être été supprimé, ou le lien est ancien.">
+        <Link to="/" className="bouton principal">
+          Revenir aux chantiers
+        </Link>
+      </Vide>
     </Page>
   )
 }
 
 /** Petit formulaire « nom + bouton » pour créer un chantier ou une pièce */
-export function AjoutNom({ placeholder, bouton, onAjout }: { placeholder: string; bouton: string; onAjout: (nom: string) => void }) {
+export function AjoutNom({ placeholder, bouton, onAjout, label }: { placeholder: string; bouton: string; onAjout: (nom: string) => void; label: string }) {
   return (
     <form
       className="ajout"
@@ -54,7 +64,7 @@ export function AjoutNom({ placeholder, bouton, onAjout }: { placeholder: string
         input.value = ''
       }}
     >
-      <input name="nom" type="text" placeholder={placeholder} autoComplete="off" maxLength={60} />
+      <input name="nom" type="text" placeholder={placeholder} aria-label={label} autoComplete="off" maxLength={60} />
       <button type="submit" className="bouton principal">
         {bouton}
       </button>

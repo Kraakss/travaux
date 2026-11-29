@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { HashRouter, Route, Routes } from 'react-router-dom'
+import { Introduction } from './ui/Introduction'
+import { introVue, marquerIntro } from './ui/affichage'
 import { StoreProvider } from './store'
 import { Accueil } from './pages/Accueil'
 import { ChantierPage } from './pages/ChantierPage'
 import { PiecePage } from './pages/PiecePage'
-import { ChoixCategorie } from './pages/ChoixCategorie'
 import { SaisieTravail } from './pages/SaisieTravail'
 import { DevisPage } from './pages/DevisPage'
 import { PrixPage } from './pages/PrixPage'
@@ -15,8 +17,17 @@ import { VerifierPrixPage } from './pages/VerifierPrixPage'
 import { Introuvable } from './ui/Page'
 
 export default function App() {
+  const [intro, setIntro] = useState(() => !introVue())
   return (
     <StoreProvider>
+      {intro && (
+        <Introduction
+          onFin={() => {
+            marquerIntro(true)
+            setIntro(false)
+          }}
+        />
+      )}
       <HashRouter>
         <Routes>
           <Route path="/" element={<Accueil />} />
@@ -24,7 +35,6 @@ export default function App() {
           <Route path="/chantier/:cid/devis" element={<DevisPage />} />
           <Route path="/chantier/:cid/courses" element={<CoursesPage />} />
           <Route path="/chantier/:cid/piece/:pid" element={<PiecePage />} />
-          <Route path="/chantier/:cid/piece/:pid/categorie" element={<ChoixCategorie />} />
           <Route path="/chantier/:cid/piece/:pid/nouveau/:cat" element={<SaisieTravail />} />
           <Route path="/chantier/:cid/piece/:pid/travail/:tid" element={<SaisieTravail />} />
           <Route path="/prix" element={<PrixPage />} />

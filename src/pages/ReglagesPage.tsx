@@ -1,28 +1,39 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { BookOpen, Euro, HardDriveDownload, Presentation, RefreshCw, RotateCcw, SearchCheck } from 'lucide-react'
 import { useStore, type PrixEnLigne } from '../store'
 import { Page } from '../ui/Page'
 import { ChampNombre } from '../ui/Champs'
+import { Introduction } from '../ui/Introduction'
+import { appliquerTheme, lireTheme, type Theme } from '../ui/affichage'
 import { PERTES_DEFAUT, type Pertes } from '../calculs/commun'
 import { MATERIAUX, DATE_RELEVE_PRIX } from '../data/materiaux'
 
 const CHAMPS: { id: keyof Pertes; label: string }[] = [
   { id: 'placo', label: 'Placo (plafond, cloison)' },
-  { id: 'carrelageDroite', label: 'Carrelage – pose droite' },
-  { id: 'carrelageDiagonale', label: 'Carrelage – pose diagonale' },
+  { id: 'carrelageDroite', label: 'Carrelage posé droit' },
+  { id: 'carrelageDiagonale', label: 'Carrelage posé en diagonale' },
   { id: 'peinture', label: 'Peinture' },
   { id: 'maconnerie', label: 'Maçonnerie (dalle, parpaings)' },
+]
+
+const THEMES: { id: Theme; label: string }[] = [
+  { id: 'auto', label: 'Comme le téléphone' },
+  { id: 'clair', label: 'Clair' },
+  { id: 'sombre', label: 'Sombre' },
 ]
 
 const dateFr = (iso: string) => new Date(iso).toLocaleDateString('fr-FR')
 
 export function ReglagesPage() {
   const { etat, setPertes, resetPertes, appliquerPrixEnLigne } = useStore()
-  const modifie = CHAMPS.some((c) => etat.pertes[c.id] !== PERTES_DEFAUT[c.id])
+  const pertesModifiees = CHAMPS.some((c) => etat.pertes[c.id] !== PERTES_DEFAUT[c.id])
   const [enCours, setEnCours] = useState(false)
   const [message, setMessage] = useState<{ texte: string; ok: boolean } | null>(null)
-  const estimes = MATERIAUX.filter((m) => m.statut === 'estime')
-  const nbUtilisateur = Object.values(etat.prix).filter((p) => p.source === 'utilisateur').length
+  const [theme, setTheme] = useState<Theme>(lireTheme)
+  const [intro, setIntro] = useState(false)
+  const nbEstimes = MATERIAUX.filter((m) => m.statut === 'estime').length
+  const nbVous = Object.values(etat.prix).filter((p) => p.source === 'utilisateur').length
 
   const mettreAJour = async () => {
     setEnCours(true)
@@ -33,12 +44,9 @@ export function ReglagesPage() {
       const donnees = (await rep.json()) as PrixEnLigne
       if (!donnees || typeof donnees.prix !== 'object') throw new Error('fichier de prix invalide')
       const nb = appliquerPrixEnLigne(donnees)
-      setMessage({
-        ok: true,
-        texte: nb > 0 ? `${nb} prix mis à jour.` : 'Les prix sont déjà à jour.',
-      })
+      setMessage({ ok: true, texte: nb > 0 ? `${nb} prix mis à jour.` : 'Vos prix sont déjà à jour.' })
     } catch {
-      setMessage({ ok: false, texte: 'Impossible de charger les prix (hors connexion ?). Vos derniers prix sont conservés.' })
+      setMessage({ ok: false, texte: 'Pas de connexion : réessayez plus tard. En attendant, vos derniers prix restent utilisés.' })
     } finally {
       setEnCours(false)
     }
@@ -46,64 +54,92 @@ export function ReglagesPage() {
 
   return (
     <Page titre="Réglages">
-      <h2 className="sous-titre">Prix</h2>
+      {intro && <Introduction onFin={() => setIntro(false)} />}
+
+      <h2 className="titre-section">Données</h2>
+      <p className="note">Vos chantiers restent sur ce téléphone, même sans réseau. Une sauvegarde évite de tout perdre.</p>
+      <Link to="/reglages/donnees" className="bouton large">
+        <HardDriveDownload /> Sauvegarder ou restaurer
+      </Link>
+
+      <h2 className="titre-section">Prix</h2>
       <div className="formulaire">
         <button className="bouton principal large" onClick={mettreAJour} disabled={enCours}>
-          {enCours ? 'Mise à jour…' : '🔄 Mettre à jour les prix'}
+          <RefreshCw /> {enCours ? 'Mise à jour…' : 'Mettre à jour les prix'}
         </button>
-        {message && <p className={message.ok ? 'message' : 'alerte'}>{message.texte}</p>}
+        {message && (
+          <p className={message.ok ? 'message' : 'alerte'} role="status">
+            {message.texte}
+          </p>
+        )}
         <p className="note">
-          Dernière mise à jour des prix :{' '}
-          <strong>
-            {etat.majPrix.misAJour ? dateFr(etat.majPrix.misAJour) : `prix d’origine du ${dateFr(DATE_RELEVE_PRIX)}`}
-          </strong>
-          {etat.majPrix.verifieLe ? ` (vérifié le ${dateFr(etat.majPrix.verifieLe)})` : ''}.
+          Prix du {etat.majPrix.misAJour ? dateFr(etat.majPrix.misAJour) : dateFr(DATE_RELEVE_PRIX)}. Vos {nbVous} prix à vous ne sont jamais
+          remplacés.
         </p>
-        <p className="note">
-          Les prix que vous avez modifiés vous-même ({nbUtilisateur}) ne sont jamais remplacés. Sans connexion, les derniers prix
-          enregistrés restent utilisés.
-        </p>
-        <Link to="/prix" className="bouton">
-          💶 Voir et modifier les prix
-        </Link>
+        <div className="actions">
+          <Link to="/prix" className="bouton">
+            <Euro /> Voir
+          </Link>
+          <Link to="/prix/verifier" className="bouton">
+            <SearchCheck /> À vérifier ({nbEstimes})
+          </Link>
+        </div>
+        <details className="options">
+          <summary>Marges pour les chutes</summary>
+          <div className="formulaire">
+            <p className="note">Quantité ajoutée pour les découpes et la casse. Chaque travail peut avoir la sienne.</p>
+            {CHAMPS.map((c) => (
+              <label key={c.id} className="champ">
+                <span className="etiquette">{c.label}</span>
+                <span className="avec-unite">
+                  <ChampNombre value={etat.pertes[c.id]} onChange={(v) => setPertes({ ...etat.pertes, [c.id]: v ?? 0 })} />
+                  <span>%</span>
+                </span>
+              </label>
+            ))}
+            <button className="bouton large" disabled={!pertesModifiees} onClick={resetPertes}>
+              <RotateCcw /> Revenir aux marges conseillées
+            </button>
+          </div>
+        </details>
       </div>
 
-      {estimes.length > 0 && (
-        <Link to="/prix/verifier" className="bouton large">
-          🔎 Prix à vérifier ({estimes.length} estimés)
-        </Link>
-      )}
-
-      <h2 className="sous-titre">Pertes par défaut</h2>
-      <p className="note">
-        Marge ajoutée aux surfaces pour tenir compte des chutes. Chaque travail peut aussi avoir sa propre valeur.
-      </p>
+      <h2 className="titre-section">Affichage</h2>
       <div className="formulaire">
-        {CHAMPS.map((c) => (
-          <label key={c.id} className="champ">
-            <span className="etiquette">{c.label}</span>
-            <span className="avec-unite">
-              <ChampNombre value={etat.pertes[c.id]} onChange={(v) => setPertes({ ...etat.pertes, [c.id]: v ?? 0 })} />
-              <span>%</span>
-            </span>
-          </label>
-        ))}
+        <div className="champ">
+          <span className="etiquette">Thème</span>
+          <span className="aide">Le thème sombre fatigue moins les yeux le soir ; le clair se lit mieux au soleil.</span>
+          <div className="segments">
+            {THEMES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={theme === t.id ? 'segment actif' : 'segment'}
+                aria-pressed={theme === t.id}
+                onClick={() => {
+                  appliquerTheme(t.id)
+                  setTheme(t.id)
+                }}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
-      <button className="bouton large" disabled={!modifie} onClick={resetPertes}>
-        ↺ Remettre les pertes par défaut
-      </button>
 
-      <h2 className="sous-titre">Calculs</h2>
-      <Link to="/reglages/sources" className="bouton large">
-        📚 Sources des calculs
-      </Link>
-
-      <h2 className="sous-titre">Données</h2>
-      <Link to="/reglages/donnees" className="bouton large">
-        💾 Sauvegarder ou restaurer
-      </Link>
+      <h2 className="titre-section">Aide</h2>
+      <div className="actions">
+        <button className="bouton" onClick={() => setIntro(true)}>
+          <Presentation /> Présentation
+        </button>
+        <Link to="/reglages/sources" className="bouton">
+          <BookOpen /> Sources des calculs
+        </Link>
+      </div>
       <p className="note">
-        Vos chantiers sont enregistrés uniquement sur ce téléphone, dans le navigateur. L’appli fonctionne sans connexion.
+        Quantités : celles de toutes les pièces sont additionnées puis arrondies à ce qui se vend (un sac, un pot, 0,5 m³ de sable).
+        Les prix sont TTC et indicatifs.
       </p>
     </Page>
   )

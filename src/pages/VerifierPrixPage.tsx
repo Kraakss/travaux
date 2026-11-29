@@ -1,4 +1,6 @@
 import { useMemo } from 'react'
+import { BadgeCheck } from 'lucide-react'
+import { Vide } from '../ui/Composants'
 import { useStore } from '../store'
 import { Page } from '../ui/Page'
 import { LignePrix } from './PrixPage'
@@ -24,7 +26,7 @@ export function VerifierPrixPage() {
         {nbEstimes} prix estimé(s), puis {liste.length - nbEstimes} relevé(s) il y a plus de 60 jours. Les plus utilisés dans vos
         chantiers d’abord. Touchez un prix pour le corriger : il devient votre prix.
       </p>
-      {liste.length === 0 && <p className="vide">Tous les prix sont à jour ✔</p>}
+      {liste.length === 0 && <Vide icone={BadgeCheck} titre="Tous les prix sont à jour" texte="Aucun prix estimé ni relevé il y a plus de 60 jours." />}
       <ul className="liste-prix">
         {liste.map(({ m, usages }) => (
           <LignePrix
@@ -32,7 +34,7 @@ export function VerifierPrixPage() {
             m={m}
             extra={
               <>
-                {usages > 0 && ` · ${usages} travail${usages > 1 ? 'x' : ''}`} ·{' '}
+                {usages > 0 && <span>{usages > 1 ? `${usages} travaux` : '1 travail'}</span>}
                 <a href={lienRecherche(m.nom)} target="_blank" rel="noopener noreferrer">
                   chercher chez Brico Dépôt
                 </a>

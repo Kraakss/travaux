@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { FolderOpen, Save, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { useStore } from '../store'
 import { Page } from '../ui/Page'
 import { exporterDonnees, lireSauvegarde, nomFichierSauvegarde } from '../calculs/donnees'
@@ -19,7 +20,7 @@ export function DonneesPage() {
     if (navigator.canShare?.({ files: [fichier] })) {
       try {
         await navigator.share({ files: [fichier], title: nom })
-        setMessage({ ok: true, texte: 'Sauvegarde partagée ✔' })
+        setMessage({ ok: true, texte: 'Sauvegarde envoyée.' })
         return
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return
@@ -31,7 +32,7 @@ export function DonneesPage() {
     a.download = nom
     a.click()
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-    setMessage({ ok: true, texte: `Fichier ${nom} téléchargé ✔` })
+    setMessage({ ok: true, texte: `Fichier ${nom} enregistré dans vos téléchargements.` })
   }
 
   const importer = async (fichier: File | undefined) => {
@@ -44,20 +45,20 @@ export function DonneesPage() {
     const n = lu.etat.chantiers.length
     if (!window.confirm(`Remplacer toutes vos données (${etat.chantiers.length} chantier(s)) par celles du fichier (${n} chantier(s)) ?`)) return
     remplacerEtat(lu.etat)
-    setMessage({ ok: true, texte: `${n} chantier(s) restauré(s) ✔` })
+    setMessage({ ok: true, texte: `Sauvegarde restaurée : ${n} chantier(s).` })
   }
 
   return (
     <Page titre="Données" retour="/reglages">
       <p className="note">
-        Vos chantiers, pièces, travaux, prix modifiés et pertes sont enregistrés seulement sur ce téléphone. Gardez une
-        sauvegarde ailleurs (Drive, e-mail…).
+        Chantiers, pièces, travaux, vos prix et vos marges sont enregistrés seulement sur ce téléphone. Envoyez la sauvegarde
+        ailleurs (Drive, e-mail…) pour la retrouver sur un autre téléphone.
       </p>
       <button className="bouton principal large" onClick={exporter}>
-        💾 Sauvegarder dans un fichier
+        <Save /> Sauvegarder dans un fichier
       </button>
       <label className="bouton large">
-        📂 Restaurer une sauvegarde
+        <FolderOpen /> Restaurer une sauvegarde
         <input
           type="file"
           accept=".json,application/json"
@@ -68,14 +69,22 @@ export function DonneesPage() {
           }}
         />
       </label>
-      {message && <p className={message.ok ? 'message' : 'alerte'}>{message.texte}</p>}
-      {protege !== null && (
-        <p className="note">
-          {protege
-            ? '🔒 Stockage protégé : le navigateur ne videra pas vos données pour faire de la place.'
-            : '⚠ Stockage non protégé : le navigateur peut effacer les données si le téléphone manque de place. Installez l’appli sur l’écran d’accueil et faites des sauvegardes.'}
+      {message && (
+        <p className={message.ok ? 'message' : 'alerte'} role="status">
+          {message.texte}
         </p>
       )}
+      {protege !== null &&
+        (protege ? (
+          <p className="conseil">
+            <ShieldCheck size={20} /> <span>Données protégées : le téléphone ne les effacera pas pour faire de la place.</span>
+          </p>
+        ) : (
+          <p className="alerte">
+            <ShieldAlert size={20} />
+            <span>Le téléphone peut effacer ces données s’il manque de place. Installez l’appli sur l’écran d’accueil et sauvegardez souvent.</span>
+          </p>
+        ))}
     </Page>
   )
 }

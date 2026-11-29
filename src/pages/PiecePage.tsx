@@ -1,15 +1,18 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Hammer, Minus, Plus, Ruler, Trash2 } from 'lucide-react'
 import { useStore } from '../store'
 import { Page, Introuvable } from '../ui/Page'
+import { BandeTotal, FeuilleBasse, Recherche, Vide } from '../ui/Composants'
 import { devisTravail, resultatTravail, totalPiece } from '../calculs/chantier'
-import { trouverFiche } from '../calculs'
+import { FICHES, GROUPES_FICHES, trouverFiche } from '../calculs'
+import type { Fiche } from '../calculs/commun'
 import { IconeCategorie } from '../components/icones'
-import { fmtEuro, fmtNombre } from '../calculs/format'
+import { fmtEuro, fmtNombre, normaliser } from '../calculs/format'
 import { DIMENSIONS_VIDES, deriverPiece, type Dimensions } from '../calculs/piece'
-import { ChampNombre, Pas } from '../ui/Champs'
+import { ChampNombre } from '../ui/Champs'
 
-/** Petit plan de la pièce à l'échelle (rectangle, ou carré pointillé en forme libre) */
+/** Petit plan de la pièce à l'échelle (rectangle, ou pointillé en forme libre) */
 function Plan({ L, l, libre }: { L: number; l: number; libre: boolean }) {
   const k = 44 / Math.max(L, l)
   const w = Math.max(8, L * k)
@@ -33,16 +36,30 @@ function Mesure({ label, unite, value, onChange }: { label: string; unite: strin
   )
 }
 
+function Compteur({ value, onChange, nom }: { value: number; onChange: (v: number) => void; nom: string }) {
+  return (
+    <div className="pas">
+      <button type="button" onClick={() => onChange(Math.max(0, value - 1))} aria-label={`Une ${nom} de moins`}>
+        <Minus />
+      </button>
+      <span aria-live="polite">{value}</span>
+      <button type="button" onClick={() => onChange(value + 1)} aria-label={`Une ${nom} de plus`}>
+        <Plus />
+      </button>
+    </div>
+  )
+}
+
 function DimensionsPiece({ dims, onChange }: { dims: Dimensions; onChange: (d: Dimensions) => void }) {
   const d = dims
   const set = (p: Partial<Dimensions>) => onChange({ ...d, ...p })
   const der = deriverPiece(d)
   const vide = der.surfaceSol === null && der.perimetre === null && der.hauteur === null
+  const [ouvert, setOuvert] = useState(vide)
   const resume = [
     der.surfaceSol !== null && `${fmtNombre(der.surfaceSol, 1)} m²`,
     der.perimetre !== null && `${fmtNombre(der.perimetre, 1)} m de mur`,
   ].filter(Boolean)
-  const [ouvert, setOuvert] = useState(vide)
   return (
     <details
       className="dims"
@@ -51,11 +68,19 @@ function DimensionsPiece({ dims, onChange }: { dims: Dimensions; onChange: (d: D
       onToggle={(ev) => ev.target === ev.currentTarget && setOuvert(ev.currentTarget.open)}
     >
       <summary>
-        {der.longueur && der.largeur ? <Plan L={der.longueur} l={der.largeur} libre={d.formeLibre} /> : <span className="plan vide">📐</span>}
+        {der.longueur && der.largeur ? (
+          <Plan L={der.longueur} l={der.largeur} libre={d.formeLibre} />
+        ) : (
+          <span className="plan vide-plan">
+            <Ruler />
+          </span>
+        )}
         <span className="dims-resume">
           <strong>{resume.length ? resume.join(' · ') : 'Dimensions de la pièce'}</strong>
           <small>
-            {vide ? 'Saisissez-les une fois : les travaux s’en servent' : `hauteur ${der.hauteur ? fmtNombre(der.hauteur, 2) + ' m' : 'à saisir'} · toucher pour modifier`}
+            {vide
+              ? 'À saisir une fois : les travaux s’en servent'
+              : `Hauteur ${der.hauteur ? fmtNombre(der.hauteur, 2) + ' m' : 'à saisir'} · toucher pour modifier`}
           </small>
         </span>
       </summary>
@@ -63,7 +88,7 @@ function DimensionsPiece({ dims, onChange }: { dims: Dimensions; onChange: (d: D
         {d.formeLibre ? (
           <>
             <Mesure label="Surface" unite="m²" value={d.surfaceSol} onChange={(v) => set({ surfaceSol: v })} />
-            <Mesure label="Périmètre" unite="m" value={d.perimetre} onChange={(v) => set({ perimetre: v })} />
+            <Mesure label="Tour" unite="m" value={d.perimetre} onChange={(v) => set({ perimetre: v })} />
           </>
         ) : (
           <>
@@ -74,32 +99,30 @@ function DimensionsPiece({ dims, onChange }: { dims: Dimensions; onChange: (d: D
         <Mesure label="Hauteur" unite="m" value={d.hauteur} onChange={(v) => set({ hauteur: v })} />
       </div>
       <details className="options">
-        <summary>
-          Portes et fenêtres{d.portes + d.fenetres > 0 ? ` (${d.portes + d.fenetres})` : ''}
-        </summary>
+        <summary>Portes et fenêtres{d.portes + d.fenetres > 0 ? ` (${d.portes + d.fenetres})` : ''}</summary>
         <div className="groupe">
           {(
             [
-              ['Porte', 'portes', 'surfPorte'],
-              ['Fenêtre', 'fenetres', 'surfFenetre'],
+              ['Porte', 'porte', 'portes', 'surfPorte'],
+              ['Fenêtre', 'fenêtre', 'fenetres', 'surfFenetre'],
             ] as const
-          ).map(([nom, n, s]) => (
+          ).map(([titre, nom, n, s]) => (
             <div key={n} className="ouverture">
               <div className="nom">
-                {nom}
+                {titre}
                 <span className="surf">
                   <ChampNombre value={d[s]} onChange={(v) => set({ [s]: v ?? 0 })} /> m² chacune
                 </span>
               </div>
-              <Pas value={d[n]} onChange={(v) => set({ [n]: v })} />
+              <Compteur nom={nom} value={d[n]} onChange={(v) => set({ [n]: v })} />
             </div>
           ))}
         </div>
       </details>
       <details className="options">
-        <summary>Forme libre (pièce en L…)</summary>
+        <summary>Pièce en L ou de forme libre</summary>
         <label className="champ interrupteur">
-          <span className="etiquette">Saisir la surface et le périmètre à la main</span>
+          <span className="etiquette">Saisir la surface et le tour de la pièce à la main</span>
           <input type="checkbox" checked={d.formeLibre} onChange={(ev) => set({ formeLibre: ev.target.checked })} />
           <span className="glissiere" aria-hidden="true" />
         </label>
@@ -108,55 +131,113 @@ function DimensionsPiece({ dims, onChange }: { dims: Dimensions; onChange: (d: D
   )
 }
 
+/** Contenu de la feuille « Ajouter un travail » : recherche, puis familles repliées. */
+function ChoixTravail({ base }: { base: string }) {
+  const [recherche, setRecherche] = useState('')
+  const q = normaliser(recherche.trim())
+  const tuiles = (fiches: Fiche[]) => (
+    <div className="tuiles">
+      {fiches.map((f) => (
+        <Link key={f.id} to={`${base}/nouveau/${f.id}`} className="tuile" replace state={{ depuisFeuille: true }}>
+          <IconeCategorie nom={f.icone} taille={40} />
+          <span>{f.nom}</span>
+        </Link>
+      ))}
+    </div>
+  )
+  const trouvees = FICHES.filter((f) => normaliser(f.nom).includes(q))
+  return (
+    <>
+      <Recherche valeur={recherche} onChange={setRecherche} placeholder="Chercher : peinture, carrelage…" />
+      {q !== '' &&
+        (trouvees.length > 0 ? tuiles(trouvees) : <p className="note">Aucun travail ne porte ce nom. Essayez un autre mot, ou parcourez les familles.</p>)}
+      {q === '' &&
+        GROUPES_FICHES.map((g) => {
+          const fiches = FICHES.filter((f) => f.groupe === g.id)
+          if (fiches.length === 0) return null
+          return (
+            <details key={g.id} className="famille-menu">
+              <summary>
+                <IconeCategorie nom={fiches[0].icone} taille={32} />
+                {g.nom} <span className="nb">{fiches.length}</span>
+              </summary>
+              {tuiles(fiches)}
+            </details>
+          )
+        })}
+    </>
+  )
+}
+
 export function PiecePage() {
   const { cid, pid } = useParams()
   const { etat, prixMap, supprimerTravail, modifierDimensions } = useStore()
+  const [params, setParams] = useSearchParams()
+  const nav = useNavigate()
+  const location = useLocation()
   const chantier = etat.chantiers.find((c) => c.id === cid)
   const piece = chantier?.pieces.find((p) => p.id === pid)
   if (!chantier || !piece) return <Introuvable quoi="Cette pièce" />
   const base = `/chantier/${chantier.id}/piece/${piece.id}`
+  const ouvrir = () => setParams({ ajout: '1' }, { state: { feuille: true } })
+  // ouverte depuis cet écran : le retour du téléphone la ferme ; sinon on retire le paramètre
+  const fermer = () => (location.state?.feuille ? nav(-1) : setParams({}, { replace: true }))
+  const boutonAjout = (
+    <button className="bouton principal large" onClick={ouvrir}>
+      <Plus /> Ajouter un travail
+    </button>
+  )
 
   return (
     <Page titre={piece.nom} retour={`/chantier/${chantier.id}`}>
       <DimensionsPiece dims={{ ...DIMENSIONS_VIDES, ...piece.dims }} onChange={(d) => modifierDimensions(chantier.id, piece.id, d)} />
-      <div className="total grand">
-        <span>Sous-total TTC (estimation)</span>
-        <strong>{fmtEuro(totalPiece(piece, etat.pertes, prixMap))}</strong>
-      </div>
-      <Link to={`${base}/categorie`} className="bouton principal large">
-        ＋ Ajouter un travail
-      </Link>
+      <BandeTotal libelle="Cette pièce, TTC" total={totalPiece(piece, etat.pertes, prixMap)} cid={chantier.id} />
 
-      <h2 className="sous-titre">Travaux</h2>
-      {piece.travaux.length === 0 && <p className="vide">Aucun travail dans cette pièce.</p>}
-      <ul className="liste">
-        {piece.travaux.map((t) => {
-          const fiche = trouverFiche(t.categorie)
-          const premiereInfo = resultatTravail(t, etat.pertes).infos[0]
-          return (
-            <li key={t.id} className="carte">
-              <Link to={`${base}/travail/${t.id}`} className="carte-lien">
-                <strong>
-                  {fiche && <IconeCategorie nom={fiche.icone} taille={24} />} {fiche?.nom ?? 'Travail'}
-                </strong>
-                <small>
-                  {premiereInfo ? `${premiereInfo.label} : ${fmtNombre(premiereInfo.valeur, 2)} ${premiereInfo.unite ?? ''} · ` : ''}
-                  {fmtEuro(devisTravail(t, etat.pertes, prixMap).total)}
-                </small>
-              </Link>
-              <button
-                className="bouton danger petit"
-                aria-label="Supprimer ce travail"
-                onClick={() => {
-                  if (window.confirm('Supprimer ce travail ?')) supprimerTravail(chantier.id, piece.id, t.id)
-                }}
-              >
-                🗑
-              </button>
-            </li>
-          )
-        })}
-      </ul>
+      <h2 className="titre-section">Travaux</h2>
+      {piece.travaux.length === 0 ? (
+        <Vide icone={Hammer} titre="Aucun travail dans cette pièce" texte="Choisissez un travail (peinture, sol, placo…) : l’appli calcule ce qu’il faut acheter.">
+          {boutonAjout}
+        </Vide>
+      ) : (
+        <>
+          <ul className="liste">
+            {piece.travaux.map((t) => {
+              const fiche = trouverFiche(t.categorie)
+              const info = resultatTravail(t, etat.pertes).infos[0]
+              return (
+                <li key={t.id} className="carte">
+                  <Link to={`${base}/travail/${t.id}`} className="carte-lien">
+                    <span className="vignette">{fiche && <IconeCategorie nom={fiche.icone} taille={30} />}</span>
+                    <span className="textes">
+                      <strong>{fiche?.nom ?? 'Travail'}</strong>
+                      {info && (
+                        <small>
+                          {info.label} : <span className="insecable">{fmtNombre(info.valeur, 2)} {info.unite ?? ''}</span>
+                        </small>
+                      )}
+                    </span>
+                    <span className="montant">{fmtEuro(devisTravail(t, etat.pertes, prixMap).total)}</span>
+                  </Link>
+                  <button
+                    className="bouton icone danger"
+                    aria-label={`Supprimer ${fiche?.nom ?? 'ce travail'}`}
+                    onClick={() => {
+                      if (window.confirm(`Supprimer « ${fiche?.nom ?? 'ce travail'} » de cette pièce ?`)) supprimerTravail(chantier.id, piece.id, t.id)
+                    }}
+                  >
+                    <Trash2 size={22} />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+          <div className="collant-bas">{boutonAjout}</div>
+        </>
+      )}
+
+      <FeuilleBasse titre="Ajouter un travail" ouvert={params.has('ajout')} onFermer={fermer}>
+        <ChoixTravail base={base} />
+      </FeuilleBasse>
     </Page>
   )
 }

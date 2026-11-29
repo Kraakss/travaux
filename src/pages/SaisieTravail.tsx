@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Check } from 'lucide-react'
 import { useStore } from '../store'
 import { Page, Introuvable } from '../ui/Page'
 import { trouverFiche } from '../calculs'
@@ -12,6 +13,7 @@ export function SaisieTravail() {
   const { cid, pid, tid, cat } = useParams()
   const { etat, prixMap, ajouterTravail, modifierTravail } = useStore()
   const nav = useNavigate()
+  const location = useLocation()
   const piece = etat.chantiers.find((c) => c.id === cid)?.pieces.find((p) => p.id === pid)
   const existant = tid ? piece?.travaux.find((t) => t.id === tid) : undefined
   const fiche = trouverFiche(existant ? existant.categorie : cat ?? '')
@@ -29,11 +31,15 @@ export function SaisieTravail() {
   const valider = () => {
     if (existant) modifierTravail(cid!, pid!, existant.id, entrees, liens)
     else ajouterTravail(cid!, pid!, fiche.id, entrees, liens)
-    nav(retour, { replace: true })
+    // venu de la feuille « Ajouter un travail » : on revient simplement en arrière (pas de doublon dans l'historique)
+    if (!existant && location.state?.depuisFeuille) nav(-1)
+    else nav(retour, { replace: true })
   }
 
   return (
-    <Page titre={fiche.nom} retour={existant ? retour : `${retour}/categorie`}>
+    <Page titre={fiche.nom} retour={retour}>
+      <ResultatCalcul fiche={fiche} entrees={entrees} pertes={etat.pertes} prix={prixMap} />
+      <h2 className="titre-section">Mesures et choix</h2>
       <FormulaireFiche
         fiche={fiche}
         entrees={entrees}
@@ -49,10 +55,11 @@ export function SaisieTravail() {
           setLiens([...liens, id])
         }}
       />
-      <ResultatCalcul fiche={fiche} entrees={entrees} pertes={etat.pertes} prix={prixMap} />
-      <button className="bouton principal large collant" onClick={valider}>
-        {existant ? '✔ Enregistrer les modifications' : '✔ Ajouter à la pièce'}
-      </button>
+      <div className="collant-bas">
+        <button className="bouton principal large" onClick={valider}>
+          <Check /> {existant ? 'Enregistrer' : 'Ajouter à la pièce'}
+        </button>
+      </div>
     </Page>
   )
 }

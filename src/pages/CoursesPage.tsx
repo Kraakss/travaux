@@ -1,5 +1,7 @@
 import { useMemo } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
+import { RotateCcw, ShoppingCart } from 'lucide-react'
+import { Vide } from '../ui/Composants'
 import { useStore } from '../store'
 import { Page, Introuvable } from '../ui/Page'
 import { devisGlobal } from '../calculs/chantier'
@@ -18,12 +20,23 @@ export function CoursesPage() {
   const nbCoches = lignes.filter((l) => coches.has(l.cle)).length
 
   return (
-    <Page titre="Liste de courses" retour={`/chantier/${chantier.id}/devis`}>
-      <div className="total grand">
-        <span>Reste à acheter</span>
-        <strong>{fmtEuro(restant)}</strong>
-      </div>
-      {lignes.length === 0 && <p className="vide">Rien à acheter : ajoutez des travaux dans les pièces.</p>}
+    <Page titre="Liste de courses" retour={`/chantier/${chantier.id}`}>
+      {lignes.length === 0 ? (
+        <Vide icone={ShoppingCart} titre="Rien à acheter pour l’instant" texte="Ajoutez des travaux dans les pièces : la liste se remplit toute seule.">
+          <Link to={`/chantier/${chantier.id}`} className="bouton principal">
+            Voir les pièces
+          </Link>
+        </Vide>
+      ) : (
+        <div className="bande-total">
+          <div className="ligne">
+            <span>
+              Reste à acheter · {lignes.length - nbCoches} sur {lignes.length}
+            </span>
+            <strong>{fmtEuro(restant)}</strong>
+          </div>
+        </div>
+      )}
 
       {devis.familles.map((f) => {
         const faits = f.lignes.filter((l) => coches.has(l.cle)).length
@@ -57,12 +70,12 @@ export function CoursesPage() {
 
       <button
         className="bouton large"
-        disabled={nbCoches === 0}
+        hidden={nbCoches === 0}
         onClick={() => {
           if (window.confirm('Tout décocher ?')) decocherTout(chantier.id)
         }}
       >
-        ↺ Tout décocher
+        <RotateCcw /> Tout décocher
       </button>
     </Page>
   )

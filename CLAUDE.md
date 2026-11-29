@@ -18,15 +18,11 @@ Déployée sur GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Donnée
 - `src/data/prix-sources.json` : prix par défaut (version, date, statut, liens enseignes).
 - `src/data/sources-formules.ts` + `src/pages/SourcesPage.tsx` : écran « Sources des calculs » (route `/reglages/sources`).
 - `scripts/maj-prix.mjs` : lit les pages produits (JSON-LD), écrit `public/prix.json`. `--sources` met aussi à jour prix-sources.json (à la main, après vérification).
-- `src/store.tsx` : état de l'appli, migration des prix quand la version change.
-- `src/pages/` : écrans ; `src/ui/` : composants ; `src/components/icones/` : icônes SVG.
-- `.github/workflows/deploy.yml` : à chaque push sur main → tests, build, déploiement Pages.
-- `.github/workflows/maj-prix.yml` : chaque lundi, relance maj-prix et redéploie seulement si un prix change.
+- `src/store.tsx` : état de l'appli ; `src/pages/` : écrans ; `src/ui/` : composants.
+- `.github/workflows/` : `deploy.yml` (push sur main → tests, build, Pages) ; `maj-prix.yml` (lundi, redéploie si un prix change).
 
 ## Commandes
-- `npm test` : tests Vitest
-- `npm run build` : vérification TypeScript + build dans `dist/`
-- `npm run dev` : appli en local
+- `npm test` (Vitest) ; `npm run build` (TypeScript + `dist/`) ; `npm run dev` (appli en local)
 - `npm run prix` : mise à jour des prix (à lancer depuis le PC de Kevin)
 - Déploiement : `git push` sur main (automatique) ; vérifier ensuite que la page renvoie HTTP 200.
 
@@ -43,6 +39,14 @@ Déployée sur GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Donnée
 - Menu des fiches en 6 familles : Cloisons et doublage, Isolation, Maçonnerie, Sols et murs, Extérieur, Réseaux.
   Ajouter une fiche = un fichier dans src/calculs + l'ajouter dans `FICHES` avec son `groupe` + un test (+ ses liens dans `LIENS_FICHES`).
 - Sauvegardes : `FORMAT_SAUVEGARDE` (donnees.ts) à incrémenter si le format change ; les anciens fichiers restent acceptés.
+
+## Design (voir docs/design.md)
+- Couleurs, rayons, espacements : variables CSS en tête de `src/styles.css` (`light-dark()`, thème forcé par `html[data-theme]`).
+  Jamais de couleur en dur dans un composant ; une seule action principale jaune (`.bouton.principal`) par écran.
+- Composants : `src/ui/Composants.tsx` (Vide, Pastille, FeuilleBasse, BandeTotal, Recherche) + classes `.carte`, `.champ`, `.bouton`.
+  Aides des champs techniques : `src/ui/aides.ts` ; thème et introduction : `src/ui/affichage.ts`.
+- Icônes Lucide (`lucide-react`), fiches dans `src/components/icones` (même trait) ; aucun emoji. Police Atkinson Hyperlegible
+  (woff2 précachés pour le hors-ligne). Cibles ≥ 48 px, contraste AA, rien de coupé à 390 px.
 
 ## Préférences de Kevin
 - Débutant complet en code : réponses simples, en français, sans jargon.

@@ -3,6 +3,8 @@ import {
   OUVERTURES_DEFAUT, parseNombre, type ChampDef, type Fiche, type Entrees, type Carreau, type Ouvertures, type Pertes,
 } from '../calculs/commun'
 import { PRESETS_CARREAU } from '../calculs/carrelage'
+import { Link2, Link2Off, Minus, Plus } from 'lucide-react'
+import { aideChamp } from './aides'
 
 const texteDe = (v: number | null | undefined) => (v === null || v === undefined ? '' : String(v).replace('.', ','))
 
@@ -57,12 +59,12 @@ export function ChampNombre({
 export function Pas({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   return (
     <div className="pas">
-      <button type="button" onClick={() => onChange(Math.max(0, value - 1))} aria-label="Moins">
-        −
+      <button type="button" onClick={() => onChange(Math.max(0, value - 1))} aria-label="Un de moins">
+        <Minus />
       </button>
-      <span>{value}</span>
-      <button type="button" onClick={() => onChange(value + 1)} aria-label="Plus">
-        +
+      <span aria-live="polite">{value}</span>
+      <button type="button" onClick={() => onChange(value + 1)} aria-label="Un de plus">
+        <Plus />
       </button>
     </div>
   )
@@ -95,7 +97,7 @@ function ChampOuvertures({ def, value, onChange }: { def: Extract<ChampDef, { ty
           </div>
           <div className="ouverture">
             <div className="nom">
-              Personnalisée
+              Autre ouverture
               <span className="surf">
                 <ChampNombre value={o.persoSurface} onChange={(v) => set({ persoSurface: v ?? 0 })} /> m²
               </span>
@@ -166,19 +168,13 @@ function ChampMulti({ options, value, onChange }: { options: { valeur: string; l
 
 /** Lien avec la pièce : icône (champ lié) ou bouton barré (champ libre, un tap reprend la valeur de la pièce). */
 function Lien({ lie, onRelier }: { lie: boolean; onRelier: () => void }) {
-  const icone = (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
-      {!lie && <path d="M4 4l16 16" />}
-    </svg>
-  )
   return lie ? (
-    <span className="lien" title="Lié à la pièce" aria-label="Lié à la pièce">
-      {icone} pièce
+    <span className="lien" title="Valeur reprise des dimensions de la pièce">
+      <Link2 size={16} /> pièce
     </span>
   ) : (
     <button type="button" className="lien libre" onClick={onRelier} aria-label="Reprendre la valeur de la pièce">
-      {icone} pièce
+      <Link2Off size={16} /> pièce
     </button>
   )
 }
@@ -198,12 +194,18 @@ export function FormulaireFiche({
   onRelier?: (id: string) => void
 }) {
   const set = (id: string, v: Entrees[string]) => onChange({ ...entrees, [id]: v })
-  const etiquette = (c: ChampDef) => (
-    <span className="etiquette">
-      {c.label}
-      {liables.includes(c.id) && <Lien lie={liens.includes(c.id)} onRelier={() => onRelier?.(c.id)} />}
-    </span>
-  )
+  const etiquette = (c: ChampDef) => {
+    const aide = aideChamp(fiche.id, c.id, c.aide)
+    return (
+      <>
+        <span className="etiquette">
+          {c.label}
+          {liables.includes(c.id) && <Lien lie={liens.includes(c.id)} onRelier={() => onRelier?.(c.id)} />}
+        </span>
+        {aide && <small className="aide">{aide}</small>}
+      </>
+    )
+  }
   // un bouton dans un <label> recevrait les taps du libellé : champ liable = <div>
   const Bloc = (c: ChampDef) => (liables.includes(c.id) ? 'div' : 'label')
   const perteDef = fiche.perteDefaut ? fiche.perteDefaut(entrees, pertes) : null
@@ -214,7 +216,7 @@ export function FormulaireFiche({
     switch (c.type) {
       case 'titre':
         return (
-          <h3 key={c.id} className="sous-titre">
+          <h3 key={c.id} className="titre-section">
             {c.label}
           </h3>
         )
@@ -223,7 +225,6 @@ export function FormulaireFiche({
         return (
           <Tag key={c.id} className="champ">
             {etiquette(c)}
-            {c.aide && <small className="aide">{c.aide}</small>}
             <span className="avec-unite">
               <ChampNombre value={v as number | null} entier={c.entier} onChange={(x) => set(c.id, x)} />
               {c.unite ? <span>{c.unite}</span> : null}
@@ -252,14 +253,14 @@ export function FormulaireFiche({
       case 'multi':
         return (
           <div key={c.id} className="champ">
-            <span className="etiquette">{c.label}</span>
+            {etiquette(c)}
             <ChampMulti options={c.options} value={String(v ?? '')} onChange={(x) => set(c.id, x)} />
           </div>
         )
       case 'compteurs':
         return (
           <div key={c.id} className="champ">
-            <span className="etiquette">{c.label}</span>
+            {etiquette(c)}
             <div className="groupe">
               {c.items.map((it) => (
                 <div key={it.id} className="ouverture">
@@ -273,7 +274,7 @@ export function FormulaireFiche({
       case 'oui_non':
         return (
           <label key={c.id} className="champ interrupteur">
-            <span className="etiquette">{c.label}</span>
+            <span className="textes-interrupteur">{etiquette(c)}</span>
             <input type="checkbox" checked={Boolean(v)} onChange={(ev) => set(c.id, ev.target.checked)} />
             <span className="glissiere" aria-hidden="true" />
           </label>
@@ -288,7 +289,7 @@ export function FormulaireFiche({
       case 'carreau':
         return (
           <div key={c.id} className="champ">
-            <span className="etiquette">{c.label}</span>
+            {etiquette(c)}
             <ChampCarreau value={v as Carreau} presets={c.presets} onChange={(x) => set(c.id, x)} />
           </div>
         )
@@ -305,12 +306,13 @@ export function FormulaireFiche({
       {principaux.map(rendre)}
       {(options.length > 0 || perteDef !== null) && (
         <details className="options">
-          <summary>Options</summary>
+          <summary>Plus d’options</summary>
           <div className="formulaire">
             {options.map(rendre)}
             {perteDef !== null && (
               <label className="champ">
-                <span className="etiquette">Perte / marge (laisser vide = {String(perteDef).replace('.', ',')} % par défaut)</span>
+                <span className="etiquette">Marge pour les chutes et la casse</span>
+                <small className="aide">Laissez vide pour garder {String(perteDef).replace('.', ',')} % (valeur conseillée).</small>
                 <span className="avec-unite">
                   <ChampNombre
                     value={entrees.perte as number | null}
