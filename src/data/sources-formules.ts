@@ -285,4 +285,16 @@ export const SOURCES_FORMULES: SourceFormule[] = [
     id: 'pertes', fiche: 'Toutes', ratio: 'Pertes par défaut',
     valeur: 'Placo 10 %, carrelage 10 % (15 % en diagonale), peinture 10 %, maçonnerie 5 %', source: 'Choix personnel (modifiable dans Réglages)', statut: 'a_confirmer',
   },
+  {
+    id: 'pertes-difficulte', fiche: 'Carrelage, placo, parquet, lames de terrasse', ratio: 'Perte selon la difficulté de pose',
+    valeur: 'Simple : 5 points de moins (pièce rectangulaire, peu de coupes) ; normale : marge par défaut ; complexe : 5 points de plus (recoins, poteaux, pièce en L). Ex. carrelage droit 5 / 10 / 15 %, diagonale 10 / 15 / 20 %',
+    source: 'Guides de pose (Castorama, Bricomarché : 10 % en pose droite, 15 % en diagonale), calculateur travail-industrie.com (« relevez le pourcentage pour une pièce découpée »), carreleurs sur Forum Construire (5 % en pose droite simple)',
+    statut: 'fourchette',
+  },
+  {
+    id: 'rendement-support', fiche: 'Peinture', ratio: 'Rendement selon l’état des murs',
+    valeur: 'Lisse : rendement du pot × 1,1 ; normal : rendement du pot ; rugueux ou neuf poreux : × 0,7 (10 m²/L devient 11 ou 7 m²/L)',
+    source: 'Fiches techniques de peintures (Castorama : 10 à 12 m²/L « selon la porosité du support » ; Hornbach : plus le support est rugueux ou absorbant, plus la consommation augmente), Habitatpresto (6 à 8 m²/L sur murs poreux)',
+    statut: 'fourchette',
+  },
 ]

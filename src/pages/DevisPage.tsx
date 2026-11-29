@@ -4,7 +4,8 @@ import { Check, ClipboardList, Printer, Share2, ShoppingCart } from 'lucide-reac
 import { Vide } from '../ui/Composants'
 import { useStore } from '../store'
 import { Page, Introuvable } from '../ui/Page'
-import { devisGlobal, totalPiece } from '../calculs/chantier'
+import { devisGlobal, devisParPiece, totalPiece, type Chantier } from '../calculs/chantier'
+import type { Devis } from '../calculs/devis'
 import { fmtEuro, fmtNombre } from '../calculs/format'
 import { texteDevis } from '../calculs/texte'
 
@@ -27,10 +28,83 @@ async function copier(texte: string): Promise<boolean> {
   }
 }
 
+/** Version imprimable A4 du devis (cachée à l'écran) */
+function DevisImprime({ chantier, devis, parPiece, avecCourses }: { chantier: Chantier; devis: Devis; parPiece: { nom: string; devis: Devis }[]; avecCourses: boolean }) {
+  const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+  return (
+    <div className="impression">
+      <header className="imp-tete">
+        <div>
+          <h1>Devis estimatif</h1>
+          <p className="imp-chantier">{chantier.nom}</p>
+        </div>
+        <p>Établi le {date}</p>
+      </header>
+      <p className="imp-mention">Estimation, prix indicatifs TTC relevés en magasin. Quantités arrondies aux unités vendues.</p>
+      {parPiece.map((p) => (
+        <section key={p.nom} className="imp-piece">
+          <h2>{p.nom}</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Matériau</th>
+                <th className="num">Quantité</th>
+                <th className="num">Prix unitaire TTC</th>
+                <th className="num">Total TTC</th>
+              </tr>
+            </thead>
+            <tbody>
+              {p.devis.familles.flatMap((f) => f.lignes).map((l) => (
+                <tr key={l.cle}>
+                  <td>
+                    {l.nom}
+                    <small>{l.unite}</small>
+                  </td>
+                  <td className="num">{fmtNombre(l.quantite, 1)}</td>
+                  <td className="num">{fmtEuro(l.prixUnitaire)}</td>
+                  <td className="num">{fmtEuro(l.total)}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colSpan={3}>Sous-total {p.nom}</td>
+                <td className="num">{fmtEuro(p.devis.total)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </section>
+      ))}
+      <div className="imp-total">
+        <span>Total général TTC</span>
+        <strong>{fmtEuro(devis.total)}</strong>
+      </div>
+      <p className="imp-mention">
+        Estimation, prix indicatifs. Le total général regroupe les achats de tout le chantier avant d’arrondir : il peut être
+        inférieur à la somme des pièces.
+      </p>
+      {avecCourses && (
+        <section className="imp-courses">
+          <h2>Liste de courses</h2>
+          <ul>
+            {devis.familles.flatMap((f) => f.lignes).map((l) => (
+              <li key={l.cle}>
+                <span className="case" aria-hidden="true" />
+                <strong>{fmtNombre(l.quantite, 1)}</strong> × {l.nom} <small>({l.unite})</small>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  )
+}
+
 export function DevisPage() {
   const { cid } = useParams()
   const { etat, prixMap, choisirFormat } = useStore()
   const [message, setMessage] = useState('')
+  const [avecCourses, setAvecCourses] = useState(false)
   const chantier = etat.chantiers.find((c) => c.id === cid)
   const devis = useMemo(() => (chantier ? devisGlobal(chantier, etat.pertes, prixMap) : null), [chantier, etat.pertes, prixMap])
   if (!chantier || !devis) return <Introuvable quoi="Ce chantier" />
@@ -53,10 +127,7 @@ export function DevisPage() {
 
   return (
     <Page titre="Devis" retour={`/chantier/${chantier.id}`}>
-      <div className="entete-impression">
-        <h2>Devis – {chantier.nom}</h2>
-        <p>Édité le {new Date().toLocaleDateString('fr-FR')} · prix TTC indicatifs</p>
-      </div>
+      <div className="no-print ecran-devis">
 
       {devis.familles.length === 0 ? (
         <Vide icone={ClipboardList} titre="Le devis est vide" texte="Ajoutez des travaux dans les pièces du chantier : les matériaux et les prix s’additionnent ici.">
@@ -75,14 +146,20 @@ export function DevisPage() {
           <Link to={`/chantier/${chantier.id}/courses`} className="bouton principal large no-print">
             <ShoppingCart /> Liste de courses
           </Link>
-          <div className="actions no-print">
-            <button className="bouton" onClick={() => window.print()}>
-              <Printer /> PDF
+          <div className="formulaire">
+            <label className="champ interrupteur">
+              <span className="etiquette">Inclure la liste de courses</span>
+              <input type="checkbox" checked={avecCourses} onChange={(ev) => setAvecCourses(ev.target.checked)} />
+              <span className="glissiere" aria-hidden="true" />
+            </label>
+            <button className="bouton large" onClick={() => window.print()}>
+              <Printer /> Exporter en PDF
             </button>
-            <button className="bouton" onClick={partager}>
-              <Share2 /> Partager
-            </button>
+            <p className="note">Choisissez « Enregistrer en PDF » comme imprimante, format A4.</p>
           </div>
+          <button className="bouton large" onClick={partager}>
+            <Share2 /> Partager en texte
+          </button>
         </>
       )}
       {message && (
@@ -182,6 +259,8 @@ export function DevisPage() {
           </table>
         </details>
       )}
+      </div>
+      <DevisImprime chantier={chantier} devis={devis} parPiece={devisParPiece(chantier, etat.pertes, prixMap)} avecCourses={avecCourses} />
     </Page>
   )
 }

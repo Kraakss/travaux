@@ -3,6 +3,7 @@ import { trouverFiche } from './index'
 import { construireDevis, type Devis, type Prix } from './devis'
 import { resultatVide, type Entrees, type Pertes, type Resultat } from './commun'
 import { GROUPES_PAR_ID } from '../data/materiaux'
+import { entreesEffectives } from './ajustements'
 import { appliquerLiens, valeursPiece, type Dimensions } from './piece'
 
 /** Nouvelles dimensions : les champs encore liés de chaque travail suivent la pièce. */
@@ -64,7 +65,7 @@ export function resultatTravail(t: Travail, pertes: Pertes): Resultat {
   const fiche = trouverFiche(t.categorie)
   if (!fiche) return resultatVide()
   // Les valeurs par défaut complètent les travaux enregistrés avant l'ajout de nouveaux champs
-  return fiche.calculer({ ...fiche.defauts(), ...t.entrees }, pertes)
+  return fiche.calculer(entreesEffectives(fiche, { ...fiche.defauts(), ...t.entrees }, pertes), pertes)
 }
 
 /** Devis d'un seul travail (chaque quantité arrondie) */
@@ -106,4 +107,11 @@ export function usagesMateriaux(chantiers: Chantier[], pertes: Pertes): Record<s
         ids.forEach((id) => (n[id] = (n[id] ?? 0) + 1))
       }
   return n
+}
+
+/** Devis de chaque pièce (pour le PDF) : quantités de la pièce additionnées puis arrondies */
+export function devisParPiece(c: Chantier, pertes: Pertes, prix: Prix): { nom: string; devis: Devis }[] {
+  return c.pieces
+    .map((p) => ({ nom: p.nom, devis: construireDevis(p.travaux.map((t) => resultatTravail(t, pertes)), prix, c.formats) }))
+    .filter((x) => x.devis.familles.length > 0)
 }

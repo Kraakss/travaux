@@ -15,6 +15,129 @@ export interface Dimensions {
   formeLibre: boolean
   surfaceSol: number | null
   perimetre: number | null
+  /** Forme dessinée (absente = rectangle, comme avant) ; `formeLibre` reste prioritaire */
+  forme?: Forme
+}
+
+// ---------- Formes dessinées ----------
+
+export type TypeForme = 'L' | 'U' | 'T'
+export interface Mur {
+  longueur: number | null
+  /** Virage à la fin du mur, en tournant le dos à la pièce à gauche : G = gauche, D = droite (90°) */
+  virage: 'G' | 'D'
+}
+export interface Forme {
+  type: 'rectangle' | TypeForme | 'murs'
+  /** Cotes A, B, C, D de chaque forme prête (gardées si on change de forme) */
+  cotes?: Partial<Record<TypeForme, (number | null)[]>>
+  murs?: Mur[]
+}
+export type Mode = 'rectangle' | TypeForme | 'murs' | 'libre'
+export type Point = [number, number]
+
+/** Cotes demandées pour chaque forme prête, dans l'ordre A, B, C, D */
+export const COTES_FORMES: Record<TypeForme, string[]> = {
+  L: ['Longueur totale', 'Largeur totale', 'Longueur du haut', 'Largeur du bas'],
+  U: ['Longueur totale', 'Largeur totale', 'Largeur d’un bras', 'Profondeur du creux'],
+  T: ['Longueur du haut', 'Longueur du pied', 'Largeur du pied', 'Largeur du haut'],
+}
+/** Valeurs d'exemple : servent seulement à dessiner le schéma tant que les cotes manquent */
+export const EXEMPLES_FORMES: Record<TypeForme, number[]> = { L: [5, 4, 2.5, 2], U: [6, 4, 1.5, 2], T: [6, 2.5, 2, 2] }
+export const LETTRES = ['A', 'B', 'C', 'D']
+
+export function modeForme(d: Partial<Dimensions>): Mode {
+  if (d.formeLibre) return 'libre'
+  return d.forme?.type ?? 'rectangle'
+}
+
+/**
+ * Contour d'une forme prête (sens inverse des aiguilles d'une montre, en mètres).
+ * `lettres[i]` = lettre de la cote portée par le côté i (côté i = du point i au point i+1).
+ */
+export function polygoneForme(type: TypeForme, c: number[]): { points: Point[]; lettres: (string | undefined)[] } | { erreur: string } {
+  const [a, b, cc, d] = c
+  if (![a, b, cc, d].every((x) => x > 0)) return { erreur: 'Saisissez les 4 cotes A, B, C et D.' }
+  if (type === 'L') {
+    if (cc >= a) return { erreur: 'C doit être plus petit que A.' }
+    if (d >= b) return { erreur: 'D doit être plus petit que B.' }
+    return { points: [[0, 0], [a, 0], [a, d], [cc, d], [cc, b], [0, b]], lettres: ['A', 'D', undefined, undefined, 'C', 'B'] }
+  }
+  if (type === 'U') {
+    if (2 * cc >= a) return { erreur: 'Les deux bras (2 × C) doivent être plus petits que A.' }
+    if (d >= b) return { erreur: 'D doit être plus petit que B.' }
+    return {
+      points: [[0, 0], [a, 0], [a, b], [a - cc, b], [a - cc, b - d], [cc, b - d], [cc, b], [0, b]],
+      lettres: ['A', 'B', 'C', 'D', undefined, undefined, undefined, undefined],
+    }
+  }
+  if (cc >= a) return { erreur: 'C doit être plus petit que A.' }
+  const s = (a - cc) / 2
+  return {
+    points: [[s, 0], [s + cc, 0], [s + cc, b], [a, b], [a, b + d], [0, b + d], [0, b], [s, b]],
+    lettres: ['C', 'B', undefined, 'D', 'A', undefined, undefined, undefined],
+  }
+}
+
+/**
+ * Mur par mur : chaque mur saisi avance puis tourne de 90°. Le dernier mur, calculé, revient au départ.
+ * La forme se ferme si le départ est droit devant après le dernier virage.
+ */
+export function polygoneMurs(murs: Mur[]): { points: Point[]; ferme: boolean; dernier: number | null; ecart: number } {
+  let x = 0
+  let y = 0
+  let dx = 1
+  let dy = 0
+  const points: Point[] = [[0, 0]]
+  for (const m of murs) {
+    const l = pos(m.longueur)
+    if (!l) return { points, ferme: false, dernier: null, ecart: 0 }
+    x += dx * l
+    y += dy * l
+    points.push([r2(x), r2(y)])
+    ;[dx, dy] = m.virage === 'G' ? [-dy, dx] : [dy, -dx]
+  }
+  const devant = -x * dx - y * dy // distance jusqu'au départ, droit devant
+  const cote = Math.abs(-x * dy + y * dx) // écart sur le côté
+  const ferme = murs.length >= 3 && cote < 0.005 && devant > 0.005
+  return { points, ferme, dernier: ferme ? r2(devant) : null, ecart: r2(Math.hypot(x, y)) }
+}
+
+/** Aire d'un polygone (formule de Gauss, « du lacet ») */
+export function aireGauss(p: Point[]): number {
+  let s = 0
+  for (let i = 0; i < p.length; i++) {
+    const [x1, y1] = p[i]
+    const [x2, y2] = p[(i + 1) % p.length]
+    s += x1 * y2 - x2 * y1
+  }
+  return Math.abs(s) / 2
+}
+
+export function perimetrePolygone(p: Point[]): number {
+  return p.reduce((t, [x, y], i) => {
+    const [x2, y2] = p[(i + 1) % p.length]
+    return t + Math.hypot(x2 - x, y2 - y)
+  }, 0)
+}
+
+const cotesDe = (f: Forme | undefined, t: TypeForme) => (f?.cotes?.[t] ?? []).map((v) => pos(v) ?? 0)
+
+/** Contour de la pièce quand il est connu (rectangle, forme prête valide, murs qui se ferment) */
+export function contourPiece(d: Dimensions): Point[] | null {
+  const mode = modeForme(d)
+  if (mode === 'libre') return null
+  if (mode === 'rectangle') {
+    const L = pos(d.longueur)
+    const l = pos(d.largeur)
+    return L && l ? [[0, 0], [L, 0], [L, l], [0, l]] : null
+  }
+  if (mode === 'murs') {
+    const r = polygoneMurs(d.forme?.murs ?? [])
+    return r.ferme ? r.points : null
+  }
+  const r = polygoneForme(mode, cotesDe(d.forme, mode))
+  return 'points' in r ? r.points : null
 }
 
 export const DIMENSIONS_VIDES: Dimensions = {
@@ -57,9 +180,11 @@ export function deriverPiece(d: Dimensions): Derivees {
   let l = pos(d.largeur)
   let S = L && l ? L * l : null
   let P = L && l ? 2 * (L + l) : null
-  if (d.formeLibre) {
-    S = pos(d.surfaceSol)
-    P = pos(d.perimetre)
+  const mode = modeForme(d)
+  if (mode !== 'rectangle') {
+    const contour = mode === 'libre' ? null : contourPiece(d)
+    S = contour ? aireGauss(contour) : mode === 'libre' ? pos(d.surfaceSol) : null
+    P = contour ? perimetrePolygone(contour) : mode === 'libre' ? pos(d.perimetre) : null
     // L + l = P/2 et L × l = S ; sans solution (périmètre trop court), on garde la surface (carré)
     if (S && P) {
       const delta = (P / 2) ** 2 - 4 * S

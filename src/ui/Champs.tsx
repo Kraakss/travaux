@@ -5,6 +5,7 @@ import {
 import { PRESETS_CARREAU } from '../calculs/carrelage'
 import { Link2, Link2Off, Minus, Plus } from 'lucide-react'
 import { aideChamp } from './aides'
+import { FACTEUR_SUPPORT, FICHES_DECOUPE, pertesDifficulte, type Difficulte, type Support } from '../calculs/ajustements'
 
 const texteDe = (v: number | null | undefined) => (v === null || v === undefined ? '' : String(v).replace('.', ','))
 
@@ -179,9 +180,44 @@ function Lien({ lie, onRelier }: { lie: boolean; onRelier: () => void }) {
   )
 }
 
+const fmtM2 = (x: unknown) => String(Math.round((Number(x) || 0) * 10) / 10).replace('.', ',')
+
+/** Choix en boutons segmentés (un seul actif), avec aide et conseil facultatifs. */
+function ChoixSegments({ label, aide, conseil, valeur, onChange, options }: {
+  label: string
+  aide?: string
+  conseil?: string
+  valeur: string
+  onChange: (v: string) => void
+  options: { valeur: string; label: string; detail?: string; conseille?: boolean }[]
+}) {
+  return (
+    <div className="champ" role="group" aria-label={label}>
+      <span className="etiquette">{label}</span>
+      {aide && <small className="aide">{aide}</small>}
+      <div className="segments trois">
+        {options.map((o) => (
+          <button
+            key={o.valeur}
+            type="button"
+            className={valeur === o.valeur ? 'segment actif' : 'segment'}
+            aria-pressed={valeur === o.valeur}
+            onClick={() => onChange(o.valeur)}
+          >
+            {o.label}
+            {o.detail && <span className="detail">{o.detail}</span>}
+            {o.conseille && <span className="conseille">conseillé</span>}
+          </button>
+        ))}
+      </div>
+      {conseil && <small className="conseil">{conseil}</small>}
+    </div>
+  )
+}
+
 /** Formulaire généré à partir des champs d'une fiche. */
 export function FormulaireFiche({
-  fiche, entrees, onChange, pertes, liens = [], liables = [], onRelier,
+  fiche, entrees, onChange, pertes, liens = [], liables = [], onRelier, suggestion,
 }: {
   fiche: Fiche
   entrees: Entrees
@@ -192,6 +228,8 @@ export function FormulaireFiche({
   /** Champs que la pièce peut remplir */
   liables?: string[]
   onRelier?: (id: string) => void
+  /** Difficulté conseillée (pièce non rectangulaire), affichée sans être imposée */
+  suggestion?: { difficulte: Difficulte; raison: string }
 }) {
   const set = (id: string, v: Entrees[string]) => onChange({ ...entrees, [id]: v })
   const etiquette = (c: ChampDef) => {
@@ -304,6 +342,40 @@ export function FormulaireFiche({
   return (
     <div className="formulaire">
       {principaux.map(rendre)}
+      {FICHES_DECOUPE.has(fiche.id) && perteDef !== null && (
+        <ChoixSegments
+          label="Difficulté de pose"
+          aide={
+            entrees.perte !== null && entrees.perte !== undefined
+              ? `Marge saisie à la main (${entrees.perte} %) dans « Plus d’options » : elle passe avant ce choix.`
+              : 'Plus il y a de découpes (recoins, poteaux, pièce en L), plus il y a de chutes.'
+          }
+          valeur={String(entrees.difficulte ?? 'normale')}
+          onChange={(v) => set('difficulte', v)}
+          options={(['simple', 'normale', 'complexe'] as const).map((d) => ({
+            valeur: d,
+            label: { simple: 'Simple', normale: 'Normale', complexe: 'Complexe' }[d],
+            detail: `${pertesDifficulte(perteDef)[d]} % de chutes`,
+            conseille: suggestion?.difficulte === d,
+          }))}
+          conseil={suggestion && entrees.difficulte !== suggestion.difficulte ? `${suggestion.raison} : « Complexe » est conseillé.` : undefined}
+        />
+      )}
+      {fiche.id === 'peinture' && (
+        <ChoixSegments
+          label="État des murs"
+          aide={`Un mur rugueux ou un plâtre neuf boit plus de peinture : ${fmtM2(entrees.rendement)} m²/L sur le pot donne ${fmtM2(
+            Number(entrees.rendement) * FACTEUR_SUPPORT[(entrees.support as Support) ?? 'normal'] || 0,
+          )} m²/L ici.`}
+          valeur={String(entrees.support ?? 'normal')}
+          onChange={(v) => set('support', v)}
+          options={[
+            { valeur: 'lisse', label: 'Lisse' },
+            { valeur: 'normal', label: 'Normal' },
+            { valeur: 'rugueux', label: 'Rugueux ou neuf' },
+          ]}
+        />
+      )}
       {(options.length > 0 || perteDef !== null) && (
         <details className="options">
           <summary>Plus d’options</summary>

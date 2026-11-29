@@ -4,11 +4,12 @@ import type { Fiche, Entrees } from '../calculs/commun'
 import type { Pertes } from '../calculs/commun'
 import { construireDevis, type Prix } from '../calculs/devis'
 import { fmtEuro, fmtNombre } from '../calculs/format'
+import { entreesEffectives } from '../calculs/ajustements'
 
 /** Résultat d'une fiche : « Quoi acheter » d'abord, détails du calcul repliés. */
 export function ResultatCalcul({ fiche, entrees, pertes, prix }: { fiche: Fiche; entrees: Entrees; pertes: Pertes; prix: Prix }) {
   const { res, devis } = useMemo(() => {
-    const res = fiche.calculer(entrees, pertes)
+    const res = fiche.calculer(entreesEffectives(fiche, entrees, pertes), pertes)
     return { res, devis: construireDevis([res], prix) }
   }, [fiche, entrees, pertes, prix])
   const lignes = devis.familles.flatMap((f) => f.lignes)

@@ -7,7 +7,7 @@ import { trouverFiche } from '../calculs'
 import type { Entrees } from '../calculs/commun'
 import { FormulaireFiche } from '../ui/Champs'
 import { ResultatCalcul } from '../ui/ResultatCalcul'
-import { majLiens, valeursPiece } from '../calculs/piece'
+import { majLiens, modeForme, valeursPiece } from '../calculs/piece'
 
 export function SaisieTravail() {
   const { cid, pid, tid, cat } = useParams()
@@ -27,6 +27,9 @@ export function SaisieTravail() {
 
   if (!piece || !fiche || (tid && !existant)) return <Introuvable quoi="Ce travail" />
   const retour = `/chantier/${cid}/piece/${pid}`
+  const mode = modeForme(piece.dims ?? {})
+  const RAISONS = { L: 'Pièce en L', U: 'Pièce en U', T: 'Pièce en T', murs: 'Pièce dessinée mur par mur', libre: 'Pièce de forme libre' }
+  const suggestion = mode === 'rectangle' ? undefined : { difficulte: 'complexe' as const, raison: RAISONS[mode] }
 
   const valider = () => {
     if (existant) modifierTravail(cid!, pid!, existant.id, entrees, liens)
@@ -49,6 +52,7 @@ export function SaisieTravail() {
           setEntrees(suivant)
         }}
         liens={liens}
+        suggestion={suggestion}
         liables={Object.keys(valeurs)}
         onRelier={(id) => {
           setEntrees({ ...entrees, [id]: valeurs[id] })

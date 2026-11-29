@@ -268,7 +268,6 @@ button.lien.libre { background: var(--surface-2); color: var(--discret); min-hei
 .tableau td small { display: block; color: var(--discret); font-size: .82rem; }
 .tableau .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tableau tfoot td { font-weight: 700; }
-.entete-impression { display: none; }
 
 /* ---------- Liste de courses ---------- */
 .courses { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
@@ -306,18 +305,34 @@ button.lien.libre { background: var(--surface-2); color: var(--discret); min-hei
 .intro .points span { width: 10px; height: 10px; border-radius: 50%; background: var(--trait-fort); }
 .intro .points span.actif { width: 28px; border-radius: 5px; background: var(--texte); }
 
-/* ---------- Impression (Exporter en PDF) ---------- */
+/* ---------- Impression : devis A4 (Exporter en PDF) ---------- */
+.impression { display: none; }
+@page { size: A4; margin: 14mm 14mm 16mm; }
 @media print {
-  :root { font-size: 12px; color-scheme: light; }
-  html, body { background: #fff; }
+  :root { color-scheme: light; font-size: 10.5pt; }
+  :root, html, body, .app { background: #fff !important; color: #000; max-width: none; min-height: 0; }
   .no-print { display: none !important; }
-  .app { max-width: none; }
-  .contenu { padding: 0; gap: 8px; }
-  .entete-impression { display: block; margin-bottom: 6px; }
-  .entete-impression h2 { font-size: 1.6rem; }
-  .famille { border: 0; padding: 0; break-inside: avoid; }
-  .bande-total { background: none; color: #000; border: 2px solid #000; }
-  .bande-total .ligne strong { color: #000; }
+  .contenu { padding: 0; gap: 0; }
+  .impression { display: block; color: #000; }
+  .imp-tete { display: flex; justify-content: space-between; align-items: flex-end; gap: 12pt; border-bottom: 2pt solid #000; padding-bottom: 6pt; }
+  .imp-tete h1 { font-size: 18pt; }
+  .imp-chantier { font-size: 13pt; font-weight: 700; }
+  .imp-mention { font-size: 9pt; color: #333; margin: 6pt 0 10pt; }
+  .imp-piece { break-inside: avoid; margin-bottom: 12pt; }
+  .imp-piece h2, .imp-courses h2 { font-size: 12.5pt; margin-bottom: 4pt; }
+  .impression table { width: 100%; border-collapse: collapse; }
+  .impression th { text-align: left; font-size: 8.5pt; font-weight: 400; color: #333; border-bottom: 1pt solid #000; padding: 3pt 4pt; }
+  .impression td { padding: 4pt; border-bottom: .5pt solid #bbb; vertical-align: top; }
+  .impression td small { display: block; color: #444; font-size: 8.5pt; }
+  .impression .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .impression tfoot td { font-weight: 700; border-bottom: 0; }
+  .imp-total { display: flex; justify-content: space-between; align-items: baseline; border: 2pt solid #000; padding: 6pt 8pt; margin-top: 6pt; break-inside: avoid; }
+  .imp-total strong { font-size: 15pt; }
+  .imp-courses { break-before: page; }
+  .imp-courses ul { list-style: none; margin: 0; padding: 0; }
+  .imp-courses li { break-inside: avoid; padding: 5pt 0; border-bottom: .5pt solid #bbb; }
+  .imp-courses .case { display: inline-block; width: 9pt; height: 9pt; border: 1pt solid #000; margin-right: 6pt; vertical-align: -1pt; }
+  .imp-courses small { color: #444; }
 }
 .textes-interrupteur { display: flex; flex-direction: column; gap: 2px; }
 .collant-bas { position: sticky; bottom: 80px; z-index: 5; padding-top: var(--e-2); background: linear-gradient(transparent, var(--fond) 30%); }
@@ -326,3 +341,28 @@ button.lien.libre { background: var(--surface-2); color: var(--discret); min-hei
 .liste-prix.rangee { padding-bottom: var(--e-3); }
 .vide .ajout { width: 100%; margin-top: var(--e-2); }
 .insecable { white-space: nowrap; }
+.segment { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+.segment .conseille { font-size: .72rem; font-weight: 700; color: inherit; opacity: .85; }
+
+/* ---------- Dessin de la pièce ---------- */
+.mesures { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+.choix-forme { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e-2); padding: var(--e-1) 0 var(--e-3); }
+.forme { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; border-radius: var(--r-s); border: 2px solid var(--trait-fort); background: var(--surface); font-weight: 700; font-size: .9rem; cursor: pointer; }
+.forme.actif { background: var(--texte); border-color: var(--texte); color: var(--surface); }
+.picto polygon { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; }
+.plan-piece { display: block; width: 100%; height: auto; margin-bottom: var(--e-2); }
+.plan-piece .sol { fill: var(--attention-fond); stroke: var(--texte); stroke-width: 3; stroke-linejoin: round; }
+.plan-piece .sol.ouvert { fill: none; }
+.plan-piece .retour { stroke: var(--danger); stroke-width: 2; stroke-dasharray: 6 5; }
+.plan-piece .cote { font-size: 14px; font-weight: 700; fill: var(--texte); dominant-baseline: middle; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+.plan-piece .lettre { fill: var(--attention-texte); font-size: 16px; }
+.plan polygon { fill: var(--attention-fond); stroke: var(--texte); stroke-width: 2.5; stroke-linejoin: round; }
+.cotes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-2) var(--e-3); padding-bottom: var(--e-2); }
+.lettre-cote { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--sur-accent); font-size: .85rem; }
+.murs { list-style: none; margin: 0 0 var(--e-2); padding: 0; display: flex; flex-direction: column; gap: var(--e-2); }
+.mur { display: grid; grid-template-columns: 52px 1fr 112px 48px; align-items: center; gap: var(--e-2); }
+.mur-num { font-weight: 700; font-size: .9rem; }
+.bouton.virage { min-height: 52px; padding: 0 var(--e-2); font-size: .95rem; gap: 4px; }
+.statut-forme { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); padding-bottom: var(--e-2); }
+.segments.trois { display: grid; grid-template-columns: repeat(3, 1fr); }
+.segment .detail { font-size: .78rem; font-weight: 400; }

@@ -9,17 +9,20 @@ import { FICHES, GROUPES_FICHES, trouverFiche } from '../calculs'
 import type { Fiche } from '../calculs/commun'
 import { IconeCategorie } from '../components/icones'
 import { fmtEuro, fmtNombre, normaliser } from '../calculs/format'
-import { DIMENSIONS_VIDES, deriverPiece, type Dimensions } from '../calculs/piece'
+import { DIMENSIONS_VIDES, contourPiece, deriverPiece, modeForme, type Dimensions, type Point } from '../calculs/piece'
+import { ChoixForme, FormePrete, MurParMur, PlanPiece, changerMode } from '../ui/DessinPiece'
 import { ChampNombre } from '../ui/Champs'
 
-/** Petit plan de la pièce à l'échelle (rectangle, ou pointillé en forme libre) */
-function Plan({ L, l, libre }: { L: number; l: number; libre: boolean }) {
-  const k = 44 / Math.max(L, l)
-  const w = Math.max(8, L * k)
-  const h = Math.max(8, l * k)
+/** Petit plan de la pièce à l'échelle (contour connu) */
+function MiniPlan({ points }: { points: Point[] }) {
+  const xs = points.map((p) => p[0])
+  const ys = points.map((p) => p[1])
+  const k = 44 / Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 0.1)
+  const ox = (48 - (Math.max(...xs) - Math.min(...xs)) * k) / 2
+  const oy = (48 - (Math.max(...ys) - Math.min(...ys)) * k) / 2
   return (
     <svg className="plan" viewBox="0 0 48 48" aria-hidden="true">
-      <rect x={(48 - w) / 2} y={(48 - h) / 2} width={w} height={h} rx="1.5" strokeDasharray={libre ? '4 3' : undefined} />
+      <polygon points={points.map(([x, y]) => `${(ox + (x - Math.min(...xs)) * k).toFixed(1)},${(48 - oy - (y - Math.min(...ys)) * k).toFixed(1)}`).join(' ')} />
     </svg>
   )
 }
@@ -56,6 +59,8 @@ function DimensionsPiece({ dims, onChange }: { dims: Dimensions; onChange: (d: D
   const der = deriverPiece(d)
   const vide = der.surfaceSol === null && der.perimetre === null && der.hauteur === null
   const [ouvert, setOuvert] = useState(vide)
+  const mode = modeForme(d)
+  const contour = contourPiece(d)
   const resume = [
     der.surfaceSol !== null && `${fmtNombre(der.surfaceSol, 1)} m²`,
     der.perimetre !== null && `${fmtNombre(der.perimetre, 1)} m de mur`,
@@ -68,8 +73,8 @@ function DimensionsPiece({ dims, onChange }: { dims: Dimensions; onChange: (d: D
       onToggle={(ev) => ev.target === ev.currentTarget && setOuvert(ev.currentTarget.open)}
     >
       <summary>
-        {der.longueur && der.largeur ? (
-          <Plan L={der.longueur} l={der.largeur} libre={d.formeLibre} />
+        {contour ? (
+          <MiniPlan points={contour} />
         ) : (
           <span className="plan vide-plan">
             <Ruler />
@@ -84,13 +89,25 @@ function DimensionsPiece({ dims, onChange }: { dims: Dimensions; onChange: (d: D
           </small>
         </span>
       </summary>
+      <ChoixForme mode={mode} onChange={(m) => onChange(changerMode(d, m))} />
+      {mode === 'rectangle' && contour && <PlanPiece points={contour} />}
+      {(mode === 'L' || mode === 'U' || mode === 'T') && (
+        <FormePrete
+          type={mode}
+          cotes={d.forme?.cotes?.[mode] ?? []}
+          onChange={(c) => set({ forme: { ...d.forme!, cotes: { ...d.forme?.cotes, [mode]: c } } })}
+        />
+      )}
+      {mode === 'murs' && <MurParMur murs={d.forme?.murs ?? []} onChange={(m) => set({ forme: { ...d.forme!, murs: m } })} />}
+      {mode === 'libre' && <p className="aide">En secours, si aucune forme ne convient : surface au sol et tour de la pièce mesurés à part.</p>}
       <div className="mesures">
-        {d.formeLibre ? (
+        {mode === 'libre' && (
           <>
             <Mesure label="Surface" unite="m²" value={d.surfaceSol} onChange={(v) => set({ surfaceSol: v })} />
             <Mesure label="Tour" unite="m" value={d.perimetre} onChange={(v) => set({ perimetre: v })} />
           </>
-        ) : (
+        )}
+        {mode === 'rectangle' && (
           <>
             <Mesure label="Longueur" unite="m" value={d.longueur} onChange={(v) => set({ longueur: v })} />
             <Mesure label="Largeur" unite="m" value={d.largeur} onChange={(v) => set({ largeur: v })} />
@@ -118,14 +135,6 @@ function DimensionsPiece({ dims, onChange }: { dims: Dimensions; onChange: (d: D
             </div>
           ))}
         </div>
-      </details>
-      <details className="options">
-        <summary>Pièce en L ou de forme libre</summary>
-        <label className="champ interrupteur">
-          <span className="etiquette">Saisir la surface et le tour de la pièce à la main</span>
-          <input type="checkbox" checked={d.formeLibre} onChange={(ev) => set({ formeLibre: ev.target.checked })} />
-          <span className="glissiere" aria-hidden="true" />
-        </label>
       </details>
     </details>
   )
