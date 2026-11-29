@@ -44,7 +44,12 @@ export interface SourcePrix {
   date: string
   /** Lien de référence seulement : le script de mise à jour ne le lit pas */
   manuel?: boolean
+  /** Nom du produit relevé (marque, conditionnement) */
+  produit?: string
 }
+
+/** Gamme du produit retenu : le prix par défaut est celui d'un produit « milieu » de gamme */
+export type Gamme = 'entree' | 'milieu' | 'premium'
 
 export interface Materiau extends MateriauDef {
   /** Prix TTC par défaut d'une unité de vente */
@@ -55,6 +60,7 @@ export interface Materiau extends MateriauDef {
   /** Date du relevé quand il n'y a pas de fiche produit (ex. « 2026-11 ») */
   date?: string
   sources: SourcePrix[]
+  gamme: Gamme
 }
 
 /**
@@ -178,6 +184,7 @@ const DEFINITIONS: MateriauDef[] = [
   { id: 'clavette-bois', nom: 'Clavette bois (cloison alvéolaire)', famille: 'placo', unite: 'barre de 2 m' },
   { id: 'vis-ttpc-35-500', nom: 'Vis TTPC 35 mm', famille: 'placo', unite: 'boîte de 500' },
   { id: 'vis-ttpc-70-200', nom: 'Vis TTPC 70 mm', famille: 'placo', unite: 'boîte de 200' },
+  { id: 'eclisse-f530', nom: 'Éclisse de jonction pour fourrure F530', famille: 'placo', unite: 'pièce' },
   { id: 'appui-intermediaire', nom: 'Appui intermédiaire pour fourrure', famille: 'placo', unite: 'pièce' },
   { id: 'doublage-pse-80', nom: 'Doublage PSE TH32 80 mm + plaque', famille: 'isolation', unite: 'panneau 2,5 × 1,2 m' },
   { id: 'doublage-pse-100', nom: 'Doublage PSE TH32 100 mm + plaque', famille: 'isolation', unite: 'panneau 2,5 × 1,2 m' },
@@ -285,6 +292,7 @@ interface Comparaison {
   enseigne: string
   prix: number
   url?: string | null
+  gamme?: Gamme
 }
 
 interface FichierPrix {
@@ -292,7 +300,7 @@ interface FichierPrix {
   dateReleve: string
   materiaux: Record<
     string,
-    { prix: number; statut: 'releve' | 'estime'; note?: string; date?: string; sources: SourcePrix[]; comparaison?: Comparaison[] }
+    { prix: number; statut: 'releve' | 'estime'; note?: string; date?: string; sources: SourcePrix[]; comparaison?: Comparaison[]; gamme?: Gamme }
   >
 }
 const fichierPrix = prixSources as FichierPrix
@@ -304,14 +312,20 @@ const fichierPrix = prixSources as FichierPrix
 export function formatsComparaison(g: GroupeLitres, fichier: FichierPrix = fichierPrix): FormatPot[] {
   const vus = new Set<string>()
   for (const p of g.pots) for (const s of fichier.materiaux[p.materiauId]?.sources ?? []) vus.add(s.url)
+  const volumes = new Set(g.pots.map((p) => p.litres))
   const res: FormatPot[] = []
   for (const p of g.pots) {
+    const gamme = fichier.materiaux[p.materiauId]?.gamme ?? 'milieu'
     for (const c of fichier.materiaux[p.materiauId]?.comparaison ?? []) {
       const m = c.enseigne.match(/(\d+(?:,\d+)?)\s*L\b/)
       const cle = c.url || `${c.enseigne}|${c.prix}`
-      if (!m || !(c.prix > 0) || /ne convient pas/i.test(c.enseigne) || vus.has(cle)) continue
+      // une combinaison ne mélange pas les gammes, et seul un volume absent des pots du groupe s'ajoute
+      if (!m || !(c.prix > 0) || c.gamme !== gamme || vus.has(cle)) continue
+      const litres = Number(m[1].replace(',', '.'))
+      if (volumes.has(litres)) continue
       vus.add(cle)
-      res.push({ materiauId: `${g.id}~${res.length + 1}`, litres: Number(m[1].replace(',', '.')), nom: `${g.nom} – ${c.enseigne}`, prix: c.prix })
+      volumes.add(litres)
+      res.push({ materiauId: `${g.id}~${res.length + 1}`, litres, nom: `${g.nom} – ${c.enseigne}`, prix: c.prix })
     }
   }
   return res
@@ -324,7 +338,7 @@ export const DATE_RELEVE_PRIX = fichierPrix.dateReleve
 
 export const MATERIAUX: Materiau[] = DEFINITIONS.map((d) => {
   const p = fichierPrix.materiaux[d.id]
-  return { ...d, prix: p?.prix ?? 0, statut: p?.statut ?? 'estime', note: p?.note, date: p?.date, sources: p?.sources ?? [] }
+  return { ...d, prix: p?.prix ?? 0, statut: p?.statut ?? 'estime', note: p?.note, date: p?.date, sources: p?.sources ?? [], gamme: p?.gamme ?? 'milieu' }
 })
 
 export const MATERIAUX_PAR_ID: Record<string, Materiau> = Object.fromEntries(

@@ -36,6 +36,7 @@ export function LignePrix({ m, extra }: { m: Materiau; extra?: ReactNode }) {
         <strong>{nom}</strong>
         <small>
           <span>{unite}</span>
+          {m.gamme !== 'milieu' && <Pastille ton="neutre">{m.gamme === 'entree' ? 'premier prix' : 'haut de gamme'}</Pastille>}
           {modifie?.source === 'utilisateur' ? (
             <Pastille ton="info">votre prix, {jour(modifie.modifieLe)}</Pastille>
           ) : modifie ? (

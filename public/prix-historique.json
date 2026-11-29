@@ -1,0 +1,932 @@
+{
+ "plaque-standard-250": [
+  {
+   "date": "2026-11-29",
+   "prix": 7.95
+  }
+ ],
+ "plaque-hydro-250": [
+  {
+   "date": "2026-11-29",
+   "prix": 14.97
+  }
+ ],
+ "plaque-feu-250": [
+  {
+   "date": "2026-11-29",
+   "prix": 33.21
+  }
+ ],
+ "plaque-standard-240": [
+  {
+   "date": "2026-11-29",
+   "prix": 7.63
+  }
+ ],
+ "plaque-standard-300": [
+  {
+   "date": "2026-11-29",
+   "prix": 10.76
+  }
+ ],
+ "plaque-hydro-240": [
+  {
+   "date": "2026-11-29",
+   "prix": 14.37
+  }
+ ],
+ "plaque-hydro-300": [
+  {
+   "date": "2026-11-29",
+   "prix": 17.96
+  }
+ ],
+ "plaque-feu-240": [
+  {
+   "date": "2026-11-29",
+   "prix": 31.88
+  }
+ ],
+ "plaque-feu-300": [
+  {
+   "date": "2026-11-29",
+   "prix": 39.85
+  }
+ ],
+ "fourrure-f530": [
+  {
+   "date": "2026-11-29",
+   "prix": 2.59
+  }
+ ],
+ "suspente": [
+  {
+   "date": "2026-11-29",
+   "prix": 0.189
+  }
+ ],
+ "cheville": [
+  {
+   "date": "2026-11-29",
+   "prix": 0.209
+  }
+ ],
+ "rail-rive": [
+  {
+   "date": "2026-11-29",
+   "prix": 6.1
+  }
+ ],
+ "montant-m48": [
+  {
+   "date": "2026-11-29",
+   "prix": 3.15
+  }
+ ],
+ "rail-r48": [
+  {
+   "date": "2026-11-29",
+   "prix": 2.49
+  }
+ ],
+ "vis-25": [
+  {
+   "date": "2026-11-29",
+   "prix": 19.38
+  }
+ ],
+ "vis-35": [
+  {
+   "date": "2026-11-29",
+   "prix": 16.9
+  }
+ ],
+ "bande-joint": [
+  {
+   "date": "2026-11-29",
+   "prix": 6.99
+  }
+ ],
+ "enduit-poudre": [
+  {
+   "date": "2026-11-29",
+   "prix": 22.3
+  }
+ ],
+ "enduit-pate": [
+  {
+   "date": "2026-11-29",
+   "prix": 27.9
+  }
+ ],
+ "isolant-rouleau": [
+  {
+   "date": "2026-11-29",
+   "prix": 26.91
+  }
+ ],
+ "bande-resiliente": [
+  {
+   "date": "2026-11-29",
+   "prix": 7.5
+  }
+ ],
+ "carrelage-m2": [
+  {
+   "date": "2026-11-29",
+   "prix": 15.9
+  }
+ ],
+ "colle-carrelage": [
+  {
+   "date": "2026-11-29",
+   "prix": 9.9
+  }
+ ],
+ "joint-carrelage": [
+  {
+   "date": "2026-11-29",
+   "prix": 12.9
+  }
+ ],
+ "croisillons": [
+  {
+   "date": "2026-11-29",
+   "prix": 1.75
+  }
+ ],
+ "primaire-accroche": [
+  {
+   "date": "2026-11-29",
+   "prix": 29
+  }
+ ],
+ "plinthe-carrelage": [
+  {
+   "date": "2026-11-29",
+   "prix": 5.89
+  }
+ ],
+ "ragreage": [
+  {
+   "date": "2026-11-29",
+   "prix": 16.9
+  }
+ ],
+ "peinture-murs-1l": [
+  {
+   "date": "2026-11-29",
+   "prix": 24.9
+  }
+ ],
+ "peinture-murs-2_5l": [
+  {
+   "date": "2026-11-29",
+   "prix": 49.5
+  }
+ ],
+ "peinture-murs-5l": [
+  {
+   "date": "2026-11-29",
+   "prix": 38.5
+  }
+ ],
+ "peinture-murs-10l": [
+  {
+   "date": "2026-11-29",
+   "prix": 51.9
+  }
+ ],
+ "peinture-plafond-1l": [
+  {
+   "date": "2026-11-29",
+   "prix": 24.9
+  }
+ ],
+ "peinture-plafond-2_5l": [
+  {
+   "date": "2026-11-29",
+   "prix": 44.9
+  }
+ ],
+ "peinture-plafond-5l": [
+  {
+   "date": "2026-11-29",
+   "prix": 38.5
+  }
+ ],
+ "peinture-plafond-10l": [
+  {
+   "date": "2026-11-29",
+   "prix": 51.9
+  }
+ ],
+ "sous-couche-1l": [
+  {
+   "date": "2026-11-29",
+   "prix": 21.2
+  }
+ ],
+ "sous-couche-2_5l": [
+  {
+   "date": "2026-11-29",
+   "prix": 27.9
+  }
+ ],
+ "sous-couche-5l": [
+  {
+   "date": "2026-11-29",
+   "prix": 31.9
+  }
+ ],
+ "sous-couche-10l": [
+  {
+   "date": "2026-11-29",
+   "prix": 38.5
+  }
+ ],
+ "ruban-masquage": [
+  {
+   "date": "2026-11-29",
+   "prix": 1.59
+  }
+ ],
+ "bache": [
+  {
+   "date": "2026-11-29",
+   "prix": 5.79
+  }
+ ],
+ "papier-peint": [
+  {
+   "date": "2026-11-29",
+   "prix": 19.9
+  }
+ ],
+ "colle-papier-peint": [
+  {
+   "date": "2026-11-29",
+   "prix": 6.7
+  }
+ ],
+ "ciment": [
+  {
+   "date": "2026-11-29",
+   "prix": 9.3
+  }
+ ],
+ "sable": [
+  {
+   "date": "2026-11-29",
+   "prix": 74.9
+  }
+ ],
+ "gravillons": [
+  {
+   "date": "2026-11-29",
+   "prix": 81.9
+  }
+ ],
+ "beton-pret": [
+  {
+   "date": "2026-11-29",
+   "prix": 130
+  }
+ ],
+ "treillis-st25c": [
+  {
+   "date": "2026-11-29",
+   "prix": 65
+  }
+ ],
+ "film-polyane": [
+  {
+   "date": "2026-11-29",
+   "prix": 46
+  }
+ ],
+ "bande-peripherique": [
+  {
+   "date": "2026-11-29",
+   "prix": 11.95
+  }
+ ],
+ "herisson": [
+  {
+   "date": "2026-11-29",
+   "prix": 45
+  }
+ ],
+ "isolant-sous-dalle": [
+  {
+   "date": "2026-11-29",
+   "prix": 12
+  }
+ ],
+ "parpaing-10": [
+  {
+   "date": "2026-11-29",
+   "prix": 0.89
+  }
+ ],
+ "parpaing-15": [
+  {
+   "date": "2026-11-29",
+   "prix": 0.89
+  }
+ ],
+ "parpaing-20": [
+  {
+   "date": "2026-11-29",
+   "prix": 0.89
+  }
+ ],
+ "mortier": [
+  {
+   "date": "2026-11-29",
+   "prix": 4.8
+  }
+ ],
+ "linteau": [
+  {
+   "date": "2026-11-29",
+   "prix": 14.9
+  }
+ ],
+ "carreau-platre-5": [
+  {
+   "date": "2026-11-29",
+   "prix": 5.79
+  }
+ ],
+ "carreau-platre-7": [
+  {
+   "date": "2026-11-29",
+   "prix": 6.79
+  }
+ ],
+ "carreau-platre-10": [
+  {
+   "date": "2026-11-29",
+   "prix": 9.5
+  }
+ ],
+ "carreau-platre-hydro-5": [
+  {
+   "date": "2026-11-29",
+   "prix": 7.69
+  }
+ ],
+ "carreau-platre-hydro-7": [
+  {
+   "date": "2026-11-29",
+   "prix": 8.09
+  }
+ ],
+ "carreau-platre-hydro-10": [
+  {
+   "date": "2026-11-29",
+   "prix": 12
+  }
+ ],
+ "colle-carreaux-platre": [
+  {
+   "date": "2026-11-29",
+   "prix": 18.5
+  }
+ ],
+ "platre-a-enduire": [
+  {
+   "date": "2026-11-29",
+   "prix": 18.9
+  }
+ ],
+ "bande-resiliente-m": [
+  {
+   "date": "2026-11-29",
+   "prix": 0.25
+  }
+ ],
+ "panneau-alveolaire-50": [
+  {
+   "date": "2026-11-29",
+   "prix": 35.7
+  }
+ ],
+ "semelle-bois": [
+  {
+   "date": "2026-11-29",
+   "prix": 4.69
+  }
+ ],
+ "rail-bois": [
+  {
+   "date": "2026-11-29",
+   "prix": 2.99
+  }
+ ],
+ "clavette-bois": [
+  {
+   "date": "2026-11-29",
+   "prix": 8.69
+  }
+ ],
+ "vis-ttpc-35-500": [
+  {
+   "date": "2026-11-29",
+   "prix": 10.9
+  }
+ ],
+ "vis-ttpc-70-200": [
+  {
+   "date": "2026-11-29",
+   "prix": 13.9
+  }
+ ],
+ "appui-intermediaire": [
+  {
+   "date": "2026-11-29",
+   "prix": 1.7
+  }
+ ],
+ "doublage-pse-80": [
+  {
+   "date": "2026-11-29",
+   "prix": 50.9
+  }
+ ],
+ "doublage-pse-100": [
+  {
+   "date": "2026-11-29",
+   "prix": 59.7
+  }
+ ],
+ "doublage-pse-120": [
+  {
+   "date": "2026-11-29",
+   "prix": 68
+  }
+ ],
+ "doublage-pse-140": [
+  {
+   "date": "2026-11-29",
+   "prix": 77
+  }
+ ],
+ "mortier-adhesif": [
+  {
+   "date": "2026-11-29",
+   "prix": 8.89
+  }
+ ],
+ "laine-verre-100": [
+  {
+   "date": "2026-11-29",
+   "prix": 30.75
+  }
+ ],
+ "laine-verre-120": [
+  {
+   "date": "2026-11-29",
+   "prix": 51.35
+  }
+ ],
+ "laine-verre-140": [
+  {
+   "date": "2026-11-29",
+   "prix": 52.8
+  }
+ ],
+ "laine-roche-souffler": [
+  {
+   "date": "2026-11-29",
+   "prix": 57.9
+  }
+ ],
+ "isolant-pse-mm": [
+  {
+   "date": "2026-11-29",
+   "prix": 0.152
+  }
+ ],
+ "isolant-pu-mm": [
+  {
+   "date": "2026-11-29",
+   "prix": 0.36
+  }
+ ],
+ "brique-20": [
+  {
+   "date": "2026-11-29",
+   "prix": 5.5
+  }
+ ],
+ "brique-30": [
+  {
+   "date": "2026-11-29",
+   "prix": 9
+  }
+ ],
+ "brique-36_5": [
+  {
+   "date": "2026-11-29",
+   "prix": 16
+  }
+ ],
+ "mortier-joint-mince": [
+  {
+   "date": "2026-11-29",
+   "prix": 15
+  }
+ ],
+ "beton-cell-15": [
+  {
+   "date": "2026-11-29",
+   "prix": 6.99
+  }
+ ],
+ "beton-cell-17_5": [
+  {
+   "date": "2026-11-29",
+   "prix": 8.3
+  }
+ ],
+ "beton-cell-20": [
+  {
+   "date": "2026-11-29",
+   "prix": 8.95
+  }
+ ],
+ "beton-cell-22_5": [
+  {
+   "date": "2026-11-29",
+   "prix": 10.7
+  }
+ ],
+ "beton-cell-25": [
+  {
+   "date": "2026-11-29",
+   "prix": 11.9
+  }
+ ],
+ "beton-cell-30": [
+  {
+   "date": "2026-11-29",
+   "prix": 14.2
+  }
+ ],
+ "colle-beton-cellulaire": [
+  {
+   "date": "2026-11-29",
+   "prix": 13.9
+  }
+ ],
+ "primaire-litre": [
+  {
+   "date": "2026-11-29",
+   "prix": 16.9
+  }
+ ],
+ "spec": [
+  {
+   "date": "2026-11-29",
+   "prix": 53.45
+  }
+ ],
+ "bande-etancheite": [
+  {
+   "date": "2026-11-29",
+   "prix": 3
+  }
+ ],
+ "stratifie-m2": [
+  {
+   "date": "2026-11-29",
+   "prix": 9.69
+  }
+ ],
+ "sous-couche-parquet": [
+  {
+   "date": "2026-11-29",
+   "prix": 30.5
+  }
+ ],
+ "plinthe-mdf": [
+  {
+   "date": "2026-11-29",
+   "prix": 3.2
+  }
+ ],
+ "barre-seuil": [
+  {
+   "date": "2026-11-29",
+   "prix": 10.5
+  }
+ ],
+ "enduit-monocouche": [
+  {
+   "date": "2026-11-29",
+   "prix": 9.9
+  }
+ ],
+ "profile-depart": [
+  {
+   "date": "2026-11-29",
+   "prix": 1.5
+  }
+ ],
+ "baguette-angle": [
+  {
+   "date": "2026-11-29",
+   "prix": 3.63
+  }
+ ],
+ "lame-pin-21": [
+  {
+   "date": "2026-11-29",
+   "prix": 4
+  }
+ ],
+ "lame-bois-27": [
+  {
+   "date": "2026-11-29",
+   "prix": 6.7
+  }
+ ],
+ "lame-composite": [
+  {
+   "date": "2026-11-29",
+   "prix": 19.26
+  }
+ ],
+ "lambourde-45x70": [
+  {
+   "date": "2026-11-29",
+   "prix": 7.9
+  }
+ ],
+ "plot-reglable": [
+  {
+   "date": "2026-11-29",
+   "prix": 2.49
+  }
+ ],
+ "vis-terrasse-450": [
+  {
+   "date": "2026-11-29",
+   "prix": 29.9
+  }
+ ],
+ "dalle-gres-60x60": [
+  {
+   "date": "2026-11-29",
+   "prix": 11.45
+  }
+ ],
+ "tuile-mecanique": [
+  {
+   "date": "2026-11-29",
+   "prix": 0.99
+  }
+ ],
+ "tuile-grand-moule": [
+  {
+   "date": "2026-11-29",
+   "prix": 1.9
+  }
+ ],
+ "tuile-plate": [
+  {
+   "date": "2026-11-29",
+   "prix": 0.9
+  }
+ ],
+ "liteau-27x40": [
+  {
+   "date": "2026-11-29",
+   "prix": 2.99
+  }
+ ],
+ "contre-liteau": [
+  {
+   "date": "2026-11-29",
+   "prix": 4.5
+  }
+ ],
+ "ecran-hpv": [
+  {
+   "date": "2026-11-29",
+   "prix": 119
+  }
+ ],
+ "faitiere": [
+  {
+   "date": "2026-11-29",
+   "prix": 7
+  }
+ ],
+ "closoir-ventile": [
+  {
+   "date": "2026-11-29",
+   "prix": 34
+  }
+ ],
+ "gouttiere-profile": [
+  {
+   "date": "2026-11-29",
+   "prix": 20.5
+  }
+ ],
+ "crochet-gouttiere": [
+  {
+   "date": "2026-11-29",
+   "prix": 1.99
+  }
+ ],
+ "jonction-gouttiere": [
+  {
+   "date": "2026-11-29",
+   "prix": 5
+  }
+ ],
+ "naissance-gouttiere": [
+  {
+   "date": "2026-11-29",
+   "prix": 8
+  }
+ ],
+ "fond-gouttiere": [
+  {
+   "date": "2026-11-29",
+   "prix": 2.99
+  }
+ ],
+ "tube-descente-80": [
+  {
+   "date": "2026-11-29",
+   "prix": 8.89
+  }
+ ],
+ "collier-descente": [
+  {
+   "date": "2026-11-29",
+   "prix": 2.66
+  }
+ ],
+ "coude-80": [
+  {
+   "date": "2026-11-29",
+   "prix": 4.69
+  }
+ ],
+ "prise-2pt": [
+  {
+   "date": "2026-11-29",
+   "prix": 4.49
+  }
+ ],
+ "interrupteur": [
+  {
+   "date": "2026-11-29",
+   "prix": 4.49
+  }
+ ],
+ "boite-dcl": [
+  {
+   "date": "2026-11-29",
+   "prix": 9.63
+  }
+ ],
+ "boite-encastrement": [
+  {
+   "date": "2026-11-29",
+   "prix": 1.99
+  }
+ ],
+ "cable-3g25-100": [
+  {
+   "date": "2026-11-29",
+   "prix": 139
+  }
+ ],
+ "cable-3g15-100": [
+  {
+   "date": "2026-11-29",
+   "prix": 91.9
+  }
+ ],
+ "cable-3g6-m": [
+  {
+   "date": "2026-11-29",
+   "prix": 4.99
+  }
+ ],
+ "gaine-icta-100": [
+  {
+   "date": "2026-11-29",
+   "prix": 21.9
+  }
+ ],
+ "prise-rj45": [
+  {
+   "date": "2026-11-29",
+   "prix": 13.65
+  }
+ ],
+ "cable-cat6-100": [
+  {
+   "date": "2026-11-29",
+   "prix": 82.9
+  }
+ ],
+ "disjoncteur": [
+  {
+   "date": "2026-11-29",
+   "prix": 8.99
+  }
+ ],
+ "tableau-3-rangees": [
+  {
+   "date": "2026-11-29",
+   "prix": 179
+  }
+ ],
+ "per-16": [
+  {
+   "date": "2026-11-29",
+   "prix": 19.9
+  }
+ ],
+ "per-12": [
+  {
+   "date": "2026-11-29",
+   "prix": 15.9
+  }
+ ],
+ "robinet-arret": [
+  {
+   "date": "2026-11-29",
+   "prix": 7.5
+  }
+ ],
+ "raccord-per": [
+  {
+   "date": "2026-11-29",
+   "prix": 2.35
+  }
+ ],
+ "tube-pvc-32": [
+  {
+   "date": "2026-11-29",
+   "prix": 2.99
+  }
+ ],
+ "tube-pvc-40": [
+  {
+   "date": "2026-11-29",
+   "prix": 3.5
+  }
+ ],
+ "tube-pvc-100": [
+  {
+   "date": "2026-11-29",
+   "prix": 5.25
+  }
+ ],
+ "coude-pvc-32": [
+  {
+   "date": "2026-11-29",
+   "prix": 0.79
+  }
+ ],
+ "coude-pvc-40": [
+  {
+   "date": "2026-11-29",
+   "prix": 0.79
+  }
+ ],
+ "coude-pvc-100": [
+  {
+   "date": "2026-11-29",
+   "prix": 3.79
+  }
+ ],
+ "siphon-bonde": [
+  {
+   "date": "2026-11-29",
+   "prix": 2.99
+  }
+ ],
+ "colle-pvc": [
+  {
+   "date": "2026-11-29",
+   "prix": 6.99
+  }
+ ],
+ "eclisse-f530": [
+  {
+   "date": "2026-11-29",
+   "prix": 0.5
+  }
+ ]
+}

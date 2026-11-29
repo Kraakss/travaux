@@ -91,6 +91,8 @@ export function calculerDoublageOssature(e: EntreesDoublageOssature, _pertes?: P
     { materiauId: 'fourrure-f530', quantite: colonnes * arrondiSup(H / 3) },
     { materiauId: 'rail-r48', quantite: (2 * L) / 3 },
     { materiauId: 'appui-intermediaire', quantite: H > 0 ? colonnes * appuisParColonne : 0 },
+    // fourrures de 3 m : une éclisse par aboutage au-dessus de 3 m de haut
+    { materiauId: 'eclisse-f530', quantite: colonnes * Math.max(0, arrondiSup(H / 3) - 1) },
     { materiauId: `laine-verre-${ep}`, quantite: Sm / 3.24 },
     { materiauId: 'plaque-standard-250', quantite: Sm / 3 },
     { materiauId: 'vis-25', quantite: (Sm * 15) / 1000 },
@@ -126,7 +128,7 @@ export const ficheDoublageOssature: Fiche<EntreesDoublageOssature> = {
   perteDefaut: () => PERTE_DOUBLAGE,
   calculer: calculerDoublageOssature,
   materiaux: [
-    'fourrure-f530', 'rail-r48', 'appui-intermediaire', 'laine-verre-100', 'laine-verre-120', 'laine-verre-140',
+    'fourrure-f530', 'rail-r48', 'appui-intermediaire', 'eclisse-f530', 'laine-verre-100', 'laine-verre-120', 'laine-verre-140',
     'plaque-standard-250', 'vis-25', 'bande-joint', 'enduit-poudre',
   ],
 }

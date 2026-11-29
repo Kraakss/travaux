@@ -67,7 +67,7 @@ export interface PrixAVerifier<M extends APrix> {
 const JOUR = 86_400_000
 
 /**
- * Prix à vérifier : d'abord les prix estimés, puis les relevés de plus de `jours` jours ;
+ * Prix à vérifier : d'abord les prix estimés, puis les relevés de plus de `jours` jours (90 par défaut) ;
  * chacun trié par nombre d'usages (le plus utilisé d'abord). Les prix saisis par vous sont exclus.
  */
 export function prixAVerifier<M extends APrix>(
@@ -75,7 +75,7 @@ export function prixAVerifier<M extends APrix>(
   prix: Record<string, PrixModifie>,
   usages: Record<string, number>,
   aujourdhui: Date,
-  jours = 60,
+  jours = 90,
 ): PrixAVerifier<M>[] {
   const res: PrixAVerifier<M>[] = []
   for (const m of materiaux) {

@@ -59,7 +59,7 @@ export function calculCarreaux(p: ParamCarreaux) {
   const surfCarton = nb(p.surfaceCarton)
   const cartons = div(Sm, surfCarton)
   const k = consoColle(nb(p.carreau?.a) * nb(p.carreau?.b))
-  const colleKg = Sm * k
+  const colleKg = S * k // la colle couvre la surface posée : la marge de perte concerne les carreaux, pas la colle
   const j = nb(p.joint) / 1000
   const ep = nb(p.epaisseur) / 1000
   const jointKg = surfaceCarreau > 0 ? S * ((ca + cb) / surfaceCarreau) * j * ep * 1600 * 1.1 : 0
@@ -94,7 +94,8 @@ export function calculerCarrelage(e: EntreesCarrelage, pertes: Pertes): Resultat
   const c = calculCarreaux({ S, Sm, carreau: e.carreau, surfaceCarton: e.surfaceCarton, joint: e.joint, epaisseur: e.epaisseur })
 
   const lignes = [...c.lignes]
-  if (e.primaire) lignes.push({ materiauId: 'primaire-accroche', quantite: (S * 0.15) / 5 })
+  // un ragréage se pose toujours sur un primaire (fiches Weber, Mapei) : il est ajouté même si l'option n'est pas cochée
+  if (e.primaire || e.ragreage) lignes.push({ materiauId: 'primaire-accroche', quantite: (S * 0.15) / 5 })
   if (e.plinthes)
     lignes.push({
       materiauId: 'plinthe-carrelage',

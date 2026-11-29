@@ -21,22 +21,23 @@ Déployée sur GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Donnée
 - `src/calculs/ajustements.ts` : `entreesEffectives` règle les entrées AVANT les calculateurs (inchangés) : difficulté de pose
   (`difficulte`, ±5 points de perte, fiches de `FICHES_DECOUPE`) et état des murs (`support`, rendement peinture ×1,1 / ×0,7).
   Absent = comportement d'avant. Devis PDF : `.impression` dans DevisPage + `@media print` A4 (`devisParPiece`).
-- `src/data/materiaux.ts` : catalogue, familles, `VERSION_PRIX` ; `src/data/prix-sources.json` : prix par défaut et leurs sources.
-- `src/data/sources-formules.ts` : « Sources des calculs ». `src/store.tsx` : état ; `src/pages/` : écrans ; `src/ui/` : composants.
-- `scripts/maj-prix.mjs` : lit les pages produits (JSON-LD), écrit `public/prix.json`. `--sources` met aussi à jour prix-sources.json (à la main, après vérification).
-- `.github/workflows/` : `deploy.yml` (push sur main → tests, build, Pages) ; `maj-prix.yml` (lundi, redéploie si un prix change).
+- `src/data/` : materiaux.ts (catalogue, `VERSION_PRIX`), prix-sources.json (prix et sources), sources-formules.ts (« Sources des calculs »).
+- `scripts/maj-prix.mjs` : lit les pages produits (JSON-LD), écrit `public/prix.json` (échecs par produit, `aVerifier` si variation
+  > 25 %, non appliquée) et `public/prix-historique.json` (12 derniers prix). `--sources` met aussi à jour prix-sources.json.
+- Workflows : `deploy.yml` (push sur main → tests, build, Pages) ; `maj-prix.yml` (lundi ; GitHub est refusé par Brico Dépôt).
 
 ## Commandes
-- `npm test` (Vitest) ; `npm run build` (TypeScript + `dist/`) ; `npm run dev` ; `npm run prix` (depuis le PC de Kevin)
-- Déploiement : `git push` sur main (automatique) ; vérifier ensuite HTTP 200. Playwright : vider le service worker
-  (`navigator.serviceWorker` + `caches`) avant de tester un nouveau build, sinon l'ancienne version s'affiche.
+- `npm test` ; `npm run build` ; `npm run dev` ; `npm run prix` (depuis le PC). Déploiement : `git push` sur main, puis HTTP 200.
+- Playwright : vider le service worker (`navigator.serviceWorker` + `caches`) avant de tester un nouveau build.
 
 ## Règles du projet
-- Chaque calculateur est une fonction pure (`calculer`) avec un test ; fractions puis `arrondiSup` (tolérance 1e-9).
-- Sable, gravillons, béton prêt et hérisson : arrondis aux 0,5 m³ supérieurs (voir devis.ts).
+- Calculateurs purs (`calculer`) testés ; fractions puis `arrondiSup` (1e-9) ; sable, gravillons, béton prêt, hérisson : au 0,5 m³.
 - Un prix modifié par l'utilisateur n'est JAMAIS écrasé (`migrerPrix`). Prix par défaut mis à jour : incrémenter `version`.
-- Pots de peinture : combinaison la moins chère, « comparaison » avec volume et prix = formats en plus (`formatsComparaison`).
-- Prix TTC, statut « releve » (avec lien) ou « estime ». Brico Dépôt bloque les serveurs GitHub : les prix se mettent à jour depuis le PC, jamais de contournement d'un blocage (403, captcha…).
+- Prix par défaut « milieu de gamme » (`gamme` par matériau) : médiane de 3 produits de marque là où la gamme compte, un produit
+  de référence ailleurs ; premier prix en « comparaison ». Pots : jamais de mélange de gammes (`formatsComparaison`, volume nouveau seulement).
+- Prix TTC, statut « releve » / « estime » ; `lot` = unités de l'appli par prix lu (vérifié par audit.test.ts). « Prix à vérifier » : estimés puis > 90 jours.
+- Jamais de contournement d'un blocage (403, captcha, proxy, fausse identité). Leroy Merlin (403) et Castorama (503) refusent : non utilisés.
+  Brico Dépôt : script depuis le PC ; recherche produit avec Playwright (`?search-term=`), une page à la fois avec pauses.
 - 6 familles de fiches (Cloisons et doublage, Isolation, Maçonnerie, Sols et murs, Extérieur, Réseaux). Ajouter une fiche = un fichier dans src/calculs + l'ajouter dans `FICHES` avec son `groupe` + un test (+ ses liens dans `LIENS_FICHES`).
 - Sauvegardes : `FORMAT_SAUVEGARDE` (donnees.ts, 3) à incrémenter si le format change ; anciens fichiers acceptés ; photos en option.
 
@@ -51,8 +52,7 @@ Déployée sur GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Donnée
 ## Préférences de Kevin
 - Débutant complet en code : réponses simples, en français, sans jargon.
 - Préfère un seul gros prompt autonome à plusieurs petits : travailler seul jusqu'au bout.
-- Vérification minimale : tests, build, HTTP 200. Pas de captures d'écran.
-- Toujours indiquer le modèle et le niveau d'effort conseillés pour la tâche suivante.
+- Vérification minimale : tests, build, HTTP 200, pas de captures. Toujours indiquer le modèle et l'effort conseillés pour la suite.
 
 ## Outils
 - Context7 : l'utiliser d'office pour la documentation de React, Vite, vite-plugin-pwa et Vitest.

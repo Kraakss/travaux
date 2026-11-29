@@ -23,10 +23,10 @@ export function VerifierPrixPage() {
   return (
     <Page titre="Prix à vérifier" retour="/prix">
       <p className="note">
-        {nbEstimes} prix estimé(s), puis {liste.length - nbEstimes} relevé(s) il y a plus de 60 jours. Les plus utilisés dans vos
+        {nbEstimes} prix estimé(s), puis {liste.length - nbEstimes} relevé(s) il y a plus de 90 jours. Les plus utilisés dans vos
         chantiers d’abord. Touchez un prix pour le corriger : il devient votre prix.
       </p>
-      {liste.length === 0 && <Vide icone={BadgeCheck} titre="Tous les prix sont à jour" texte="Aucun prix estimé ni relevé il y a plus de 60 jours." />}
+      {liste.length === 0 && <Vide icone={BadgeCheck} titre="Tous les prix sont à jour" texte="Aucun prix estimé ni relevé il y a plus de 90 jours." />}
       <ul className="liste-prix">
         {liste.map(({ m, usages }) => (
           <LignePrix

@@ -33,7 +33,13 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   },
   {
     id: 'suspentes', fiche: 'Plafond placo', ratio: 'Suspentes',
-    valeur: '2 par m² de plafond (chevilles : autant)', source: 'Guides de pose des fabricants d’ossatures (Placo®, Siniat)', statut: 'verifie',
+    valeur: 'Surface ÷ (entraxe des fourrures × 1,20 m), soit 1,67 par m² à 0,50 m et 1,39 à 0,60 m (chevilles : autant). Corrigé le 30/11/2026 (avant : 2 par m²)',
+    source: 'Fiches techniques Placo des plafonds sur fourrures Stil® F 530 (« distance entre suspentes : 1,20 m »), placo.fr, consultées le 30/11/2026 ; référence NF DTU 25.41 (fiche fabricant)', statut: 'verifie',
+  },
+  {
+    id: 'eclisses', fiche: 'Plafond placo / Doublage sur ossature', ratio: 'Éclisses de jonction des fourrures',
+    valeur: 'Fourrures de 3 m : une éclisse par aboutage (plafond : lignes de fourrures × (longueur ÷ 3 arrondi − 1) ; doublage : colonnes × (hauteur ÷ 3 arrondi − 1)). Ajouté le 30/11/2026',
+    source: 'Fiche technique Placo « Éclisse Stil® F 530 » et fiches de pose des plafonds (fourrures aboutées par éclisses, décalées d’une ligne à l’autre), placo.fr, 30/11/2026', statut: 'verifie',
   },
   {
     id: 'vis-10', fiche: 'Plafond placo', ratio: 'Vis TTPC 25',
@@ -59,7 +65,7 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   // ----- Carrelage -----
   {
     id: 'colle-carrelage', fiche: 'Carrelage sol', ratio: 'Colle à carrelage selon la surface du carreau',
-    valeur: '≤ 500 cm² : 4 kg/m² ; ≤ 1200 cm² : 5 ; ≤ 3600 cm² : 7 ; au-delà : 8 (double encollage conseillé au-dessus de 500 cm²)',
+    valeur: '≤ 500 cm² : 4 kg/m² ; ≤ 1200 cm² : 5 ; ≤ 3600 cm² : 7 ; au-delà : 8 (double encollage conseillé au-dessus de 500 cm²), sur la surface posée et non plus sur la surface avec marge de perte (corrigé le 30/11/2026)',
     source: 'DTU 52.2 et fiches techniques des fabricants de mortiers-colles', statut: 'verifie',
   },
   {
@@ -72,7 +78,7 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   },
   {
     id: 'primaire', fiche: 'Carrelage sol', ratio: 'Primaire d’accroche',
-    valeur: '0,15 L par m²', source: 'Pratique courante de chantier (voir la notice du primaire)', statut: 'a_confirmer',
+    valeur: '0,15 L par m² ; ajouté d’office avec l’option ragréage (corrigé le 30/11/2026)', source: 'Fiches techniques des ragréages (Weber, Mapei : primaire avant ragréage) ; dose : pratique courante, voir la notice du primaire', statut: 'a_confirmer',
   },
   {
     id: 'plinthes', fiche: 'Carrelage sol', ratio: 'Plinthes',
@@ -295,6 +301,12 @@ export const SOURCES_FORMULES: SourceFormule[] = [
     id: 'rendement-support', fiche: 'Peinture', ratio: 'Rendement selon l’état des murs',
     valeur: 'Lisse : rendement du pot × 1,1 ; normal : rendement du pot ; rugueux ou neuf poreux : × 0,7 (10 m²/L devient 11 ou 7 m²/L)',
     source: 'Fiches techniques de peintures (Castorama : 10 à 12 m²/L « selon la porosité du support » ; Hornbach : plus le support est rugueux ou absorbant, plus la consommation augmente), Habitatpresto (6 à 8 m²/L sur murs poreux)',
+    statut: 'fourchette',
+  },
+  {
+    id: 'prix-milieu-gamme', fiche: 'Toutes', ratio: 'Prix par défaut « milieu de gamme »',
+    valeur: 'Peinture, carrelage, sol stratifié, prises et interrupteurs, lames de terrasse, isolants, disjoncteurs : médiane de 3 produits de marque comparables ; produits courants (vis, rails, ciment…) : un produit de référence. Le premier prix reste affiché en comparaison. Une combinaison de pots ne mélange pas les gammes',
+    source: 'Relevé Brico Dépôt du 30/11/2026 (une page à la fois). Leroy Merlin et Castorama refusent les lecteurs automatiques (pages 403 et 503) : non utilisés, aucun contournement',
     statut: 'fourchette',
   },
 ]

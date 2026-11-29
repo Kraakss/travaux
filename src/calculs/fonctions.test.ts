@@ -50,10 +50,11 @@ describe('Formats de pots', () => {
     expect(texteCombinaison([{ nombre: 1, litres: 10 }, { nombre: 1, litres: 2.5 }])).toBe('1 pot de 10 L + 1 de 2,5 L')
     expect(texteCombinaison([{ nombre: 2, litres: 5 }])).toBe('2 pots de 5 L')
   })
-  it('les formats notés en comparaison sont proposés (dont 10 L), sans doublon ni format « ne convient pas »', () => {
+  it('seuls les formats de même gamme et d’un volume nouveau s’ajoutent (le 10 L premier prix reste en comparaison)', () => {
     const g = GROUPES_PAR_ID['peinture-murs']
     const dix = g.pots.filter((p) => p.litres === 10)
-    expect(dix.map((p) => p.prix ?? MATERIAUX_PAR_ID[p.materiauId].prix).sort((a, b) => a - b)).toEqual([10.9, 19.9, 24.5])
+    expect(dix.map((p) => p.prix ?? MATERIAUX_PAR_ID[p.materiauId].prix)).toEqual([51.9])
+    expect(g.pots.every((p) => !p.prix || p.prix !== 10.9)).toBe(true)
     expect(GROUPES_PAR_ID['sous-couche'].pots.some((p) => p.litres === 0.75)).toBe(true)
     expect(GROUPES_PAR_ID['sous-couche'].pots.some((p) => /ne convient pas/.test(p.nom ?? ''))).toBe(false)
   })
@@ -62,7 +63,7 @@ describe('Formats de pots', () => {
     const lignes = pots(d)
     const litres = lignes.reduce((s, l) => s + GROUPES_PAR_ID['peinture-murs'].pots.find((p) => l.cle.endsWith(`:${p.materiauId}`))!.litres * l.quantite, 0)
     expect(litres).toBeGreaterThanOrEqual(7)
-    expect(d.total).toBeCloseTo(10.9, 2) // un pot de 10 L à 10,90 €
+    expect(d.total).toBeCloseTo(51.9, 2) // un pot de 10 L milieu de gamme (Ripolin)
     expect(d.formats[0].combinaison).toBe('1 pot de 10 L')
   })
   it('un format sans prix est ignoré', () => {

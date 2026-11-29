@@ -5,7 +5,9 @@
 //  - si une page est illisible ou bloquée (403, 429, captcha…), on garde l'ancien prix
 //    et on note l'échec : on ne contourne JAMAIS un blocage ;
 //  - les sources marquées « manuel » dans prix-sources.json sont des liens de référence : jamais lues ;
-//  - un prix qui change de façon suspecte (moins de 40 % ou plus de 250 % de l'ancien) est refusé ;
+//  - un prix qui varie de plus de 25 % n'est PAS appliqué : il est noté « à vérifier » (liste aVerifier) ;
+//  - chaque échec est noté produit par produit (journal) avec sa date ;
+//  - public/prix-historique.json garde, par matériau, les derniers prix connus (date → prix) ;
 //  - option --sources : met aussi à jour les prix de src/data/prix-sources.json
 //    (à utiliser à la main après vérification, pas dans l'automatisation).
 //
@@ -17,15 +19,34 @@ import { dirname, join } from 'node:path'
 const racine = join(dirname(fileURLToPath(import.meta.url)), '..')
 const FICHIER_SOURCES = join(racine, 'src', 'data', 'prix-sources.json')
 const FICHIER_SORTIE = join(racine, 'public', 'prix.json')
+const FICHIER_HISTORIQUE = join(racine, 'public', 'prix-historique.json')
 const ECRIRE_SOURCES = process.argv.includes('--sources')
 
 const UA = 'TravauxPrixBot/1.0 (+https://github.com/Kraakss/travaux; mise à jour hebdomadaire de prix)'
 const PAUSE_MS = 1500
 const DELAI_MS = 20000
+export const SEUIL_VARIATION = 0.25
+export const TAILLE_HISTORIQUE = 12
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms))
-const arrondi = (x) => Math.round(x * 100) / 100
+// au centime ; au millième sous 1 € (prix au mm d'isolant, à la pièce en lot…) pour ne pas fausser l'unité
+export const arrondi = (x) => (x < 1 ? Math.round(x * 1000) / 1000 : Math.round(x * 100) / 100)
 const aujourdhui = () => new Date().toISOString().slice(0, 10)
+
+/** Variation relative entre deux prix unitaires ; au-delà du seuil, le nouveau prix est à vérifier à la main. */
+export function variationSuspecte(ancien, nouveau, seuil = SEUIL_VARIATION) {
+  if (!(ancien > 0) || !(nouveau > 0)) return false
+  return Math.abs(nouveau - ancien) / ancien > seuil
+}
+
+/** Ajoute un prix à l'historique d'un matériau s'il change ; garde les `max` derniers. */
+export function ajouterHistorique(historique, id, date, prix, max = TAILLE_HISTORIQUE) {
+  const liste = historique[id] ?? []
+  const dernier = liste[liste.length - 1]
+  if (dernier && dernier.prix === prix) return historique
+  const suite = [...liste.filter((h) => h.date !== date), { date, prix }].slice(-max)
+  return { ...historique, [id]: suite }
+}
 
 /** Cherche un prix dans les données structurées (JSON-LD) d'une page produit. */
 export function extrairePrix(html) {
@@ -88,17 +109,22 @@ async function principal() {
   const ancien = existsSync(FICHIER_SORTIE) ? JSON.parse(readFileSync(FICHIER_SORTIE, 'utf8')) : null
   const date = aujourdhui()
   const echecs = []
+  const aVerifier = []
+  let historique = existsSync(FICHIER_HISTORIQUE) ? JSON.parse(readFileSync(FICHIER_HISTORIQUE, 'utf8')) : {}
   const cachePages = new Map()
   const sortie = {}
   let nbMaj = 0
 
   for (const [id, m] of Object.entries(sources.materiaux)) {
-    const anciensPrix = ancien?.prix?.[id]
+    // nouvelle version des prix par défaut : les prix lus avec l'ancienne version ne servent plus de base
+    const anciensPrix = ancien?.version === sources.version ? ancien?.prix?.[id] : undefined
     const srcs = []
     for (const [i, s] of m.sources.entries()) {
       // dernier prix connu pour cette source : prix.json précédent, sinon prix-sources.json
       const precedent = anciensPrix?.sources?.[i]
-      const base = { ...s, prix: precedent?.url === s.url ? precedent.prix : s.prix, date: precedent?.url === s.url ? precedent.date : s.date }
+      // même page ET même conditionnement (lot) : sinon le prix précédent n'est pas dans la même unité
+      const memeSource = precedent?.url === s.url && (precedent.lot ?? 1) === (s.lot ?? 1)
+      const base = { ...s, prix: memeSource ? precedent.prix : s.prix, date: memeSource ? precedent.date : s.date }
       // lien de référence seulement (page non lisible par le script, ou enseigne qui refuse les robots) : on garde le prix
       if (s.manuel) {
         srcs.push(base)
@@ -111,14 +137,15 @@ async function principal() {
       const res = cachePages.get(s.url)
       const lot = s.lot ?? 1
       if (res.erreur) {
-        echecs.push({ id, url: s.url, raison: res.erreur })
+        echecs.push({ id, produit: s.produit ?? id, url: s.url, raison: res.erreur, date })
         srcs.push(base)
         continue
       }
       const unitaire = res.prix / lot
       const ref = base.prix / lot
-      if (unitaire < ref * 0.4 || unitaire > ref * 2.5) {
-        echecs.push({ id, url: s.url, raison: `prix suspect (${res.prix} € au lieu de ${base.prix} €), ignoré` })
+      if (variationSuspecte(ref, unitaire)) {
+        const variation = `${Math.round(((unitaire - ref) / ref) * 100)} %`
+        aVerifier.push({ id, produit: s.produit ?? id, url: s.url, ancien: base.prix, nouveau: res.prix, variation, date })
         srcs.push(base)
         continue
       }
@@ -129,6 +156,7 @@ async function principal() {
       srcs.length > 0
         ? arrondi(srcs.reduce((t, s) => t + s.prix / (s.lot ?? 1), 0) / srcs.length)
         : m.prix
+    if (prix > 0) historique = ajouterHistorique(historique, id, date, prix)
     sortie[id] = {
       prix,
       statut: m.statut,
@@ -142,8 +170,10 @@ async function principal() {
     misAJour: new Date().toISOString(),
     prix: sortie,
     echecs,
+    aVerifier,
   }
   writeFileSync(FICHIER_SORTIE, JSON.stringify(fichier, null, 2) + '\n')
+  writeFileSync(FICHIER_HISTORIQUE, JSON.stringify(historique, null, 1) + '\n')
 
   if (ECRIRE_SOURCES) {
     for (const [id, s] of Object.entries(sortie)) {
@@ -154,8 +184,9 @@ async function principal() {
     writeFileSync(FICHIER_SOURCES, JSON.stringify(sources, null, 2) + '\n')
   }
 
-  console.log(`Prix lus avec succès : ${nbMaj} source(s). Échecs : ${echecs.length}.`)
-  for (const e of echecs) console.log(`  - ${e.id} : ${e.raison} (${e.url})`)
+  console.log(`Prix lus avec succès : ${nbMaj} source(s). Échecs : ${echecs.length}. À vérifier : ${aVerifier.length}.`)
+  for (const e of echecs) console.log(`  - échec ${e.produit} : ${e.raison} (${e.url})`)
+  for (const v of aVerifier) console.log(`  - à vérifier ${v.produit} : ${v.ancien} € → ${v.nouveau} € (${v.variation}), non appliqué (${v.url})`)
   if (process.env.GITHUB_ACTIONS && echecs.length > 0) {
     console.log(`::warning::${echecs.length} prix non mis à jour (pages inaccessibles depuis GitHub). Les anciens prix sont conservés.`)
   }

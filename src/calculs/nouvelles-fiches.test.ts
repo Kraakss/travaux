@@ -300,7 +300,7 @@ describe('14) Carrelage mural', () => {
   it('3 m x 2 m, carreau 30 x 60, joint 2 mm, 9 mm', () => {
     expect(info(r, 'surface')).toBe(6)
     expect(info(r, 'surfaceMarge')).toBeCloseTo(6.6, 6)
-    expect(info(r, 'colleKg')).toBeCloseTo(46.2, 6)
+    expect(info(r, 'colleKg')).toBeCloseTo(42, 6) // 6 m² posés × 7 kg/m²
     expect(sup(r, 'colle-carrelage')).toBe(2)
     expect(q(r, 'primaire-litre')).toBeCloseTo(0.9, 6)
   })
