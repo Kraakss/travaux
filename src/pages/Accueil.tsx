@@ -3,7 +3,7 @@ import { useStore } from '../store'
 import { Page, AjoutNom } from '../ui/Page'
 
 export function Accueil() {
-  const { etat, ajouterChantier, supprimerChantier } = useStore()
+  const { etat, ajouterChantier, supprimerChantier, dupliquerChantier } = useStore()
   const nav = useNavigate()
 
   return (
@@ -26,6 +26,9 @@ export function Accueil() {
                 {c.pieces.length} pièce{c.pieces.length > 1 ? 's' : ''} · créé le {new Date(c.creeLe).toLocaleDateString('fr-FR')}
               </small>
             </Link>
+            <button className="bouton petit" aria-label={`Dupliquer ${c.nom}`} onClick={() => dupliquerChantier(c.id)}>
+              ⧉
+            </button>
             <button
               className="bouton danger petit"
               aria-label={`Supprimer ${c.nom}`}

@@ -1,13 +1,13 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { Page } from '../ui/Page'
 import { ChampNombre } from '../ui/Champs'
 import { FAMILLES, MATERIAUX, type Materiau } from '../data/materiaux'
-import { fmtEuro } from '../calculs/format'
+import { fmtEuro, normaliser } from '../calculs/format'
+import { Link } from 'react-router-dom'
 
-const normaliser = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
-function LignePrix({ m }: { m: Materiau }) {
+export function LignePrix({ m, extra }: { m: Materiau; extra?: ReactNode }) {
   const { id, nom, unite } = m
   const { etat, prixMap, setPrix } = useStore()
   const [edition, setEdition] = useState(false)
@@ -52,6 +52,7 @@ function LignePrix({ m }: { m: Materiau }) {
               </a>
             </>
           )}
+          {extra}
         </small>
       </div>
       {edition ? (
@@ -92,6 +93,9 @@ export function PrixPage() {
         onChange={(ev) => setRecherche(ev.target.value)}
       />
       <p className="note">Touchez un prix pour le modifier. Les prix sont des moyennes indicatives.</p>
+      <Link to="/prix/verifier" className="bouton large">
+        🔎 Prix à vérifier
+      </Link>
 
       {FAMILLES.map((f) => {
         const liste = MATERIAUX.filter((m) => m.famille === f.id && (q === '' || normaliser(m.nom).includes(q)))

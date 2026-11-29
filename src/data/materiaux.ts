@@ -65,8 +65,16 @@ export interface GroupeLitres {
   id: string
   nom: string
   famille: Famille
-  /** Pots disponibles : chacun est un matériau de la liste (prix modifiable) */
-  pots: { materiauId: string; litres: number }[]
+  /** Pots disponibles : un matériau de la liste (prix modifiable) ou un format noté en « comparaison » (prix fixe) */
+  pots: FormatPot[]
+}
+
+export interface FormatPot {
+  materiauId: string
+  litres: number
+  /** Formats venus des « comparaison » de prix-sources.json : nom et prix fixes */
+  nom?: string
+  prix?: number
 }
 
 const TYPES_PLACO = [
@@ -273,12 +281,42 @@ export const GROUPES_LITRES: GroupeLitres[] = [
   },
 ]
 
+interface Comparaison {
+  enseigne: string
+  prix: number
+  url?: string | null
+}
+
 interface FichierPrix {
   version: number
   dateReleve: string
-  materiaux: Record<string, { prix: number; statut: 'releve' | 'estime'; note?: string; date?: string; sources: SourcePrix[] }>
+  materiaux: Record<
+    string,
+    { prix: number; statut: 'releve' | 'estime'; note?: string; date?: string; sources: SourcePrix[]; comparaison?: Comparaison[] }
+  >
 }
 const fichierPrix = prixSources as FichierPrix
+
+/**
+ * Formats en plus pour un groupe au litre : les « comparaison » dont le nom donne un volume (« 10 L »)
+ * et un prix ; sans doublon avec les pots du groupe (même lien) ; « ne convient pas » est écarté.
+ */
+export function formatsComparaison(g: GroupeLitres, fichier: FichierPrix = fichierPrix): FormatPot[] {
+  const vus = new Set<string>()
+  for (const p of g.pots) for (const s of fichier.materiaux[p.materiauId]?.sources ?? []) vus.add(s.url)
+  const res: FormatPot[] = []
+  for (const p of g.pots) {
+    for (const c of fichier.materiaux[p.materiauId]?.comparaison ?? []) {
+      const m = c.enseigne.match(/(\d+(?:,\d+)?)\s*L\b/)
+      const cle = c.url || `${c.enseigne}|${c.prix}`
+      if (!m || !(c.prix > 0) || /ne convient pas/i.test(c.enseigne) || vus.has(cle)) continue
+      vus.add(cle)
+      res.push({ materiauId: `${g.id}~${res.length + 1}`, litres: Number(m[1].replace(',', '.')), nom: `${g.nom} – ${c.enseigne}`, prix: c.prix })
+    }
+  }
+  return res
+}
+for (const g of GROUPES_LITRES) g.pots.push(...formatsComparaison(g))
 
 /** Numéro de version des prix par défaut (change quand prix-sources.json est mis à jour) */
 export const VERSION_PRIX = fichierPrix.version

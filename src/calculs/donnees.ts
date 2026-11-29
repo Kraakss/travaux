@@ -1,0 +1,85 @@
+// État de l'appli : lecture, sauvegarde dans un fichier et restauration (fonctions pures, testées).
+import { PERTES_DEFAUT, type Pertes } from './commun'
+import type { Chantier } from './chantier'
+import { migrerPrix, type PrixModifie } from './prix'
+
+export interface MajPrix {
+  /** Date du fichier de prix reçu (prix.json) */
+  misAJour: string | null
+  /** Dernière fois où la mise à jour a été lancée avec succès */
+  verifieLe: string | null
+}
+
+export interface Etat {
+  chantiers: Chantier[]
+  prix: Record<string, PrixModifie>
+  pertes: Pertes
+  /** Version des prix par défaut connue au dernier chargement */
+  versionPrix: number
+  majPrix: MajPrix
+}
+
+export function etatVide(versionPrix: number): Etat {
+  return { chantiers: [], prix: {}, pertes: { ...PERTES_DEFAUT }, versionPrix, majPrix: { misAJour: null, verifieLe: null } }
+}
+
+/** Remet en forme un état lu (navigateur ou fichier) ; les prix « auto » d'une ancienne version sont retirés. */
+export function normaliserEtat(o: any, versionPrix: number): Etat {
+  // Les prix enregistrés avant l'ajout du marqueur « source » ont tous été saisis par l'utilisateur.
+  let prix: Record<string, PrixModifie> = {}
+  if (o.prix && typeof o.prix === 'object') {
+    for (const [id, p] of Object.entries(o.prix as Record<string, Partial<PrixModifie>>)) {
+      if (typeof p?.valeur === 'number') {
+        prix[id] = { valeur: p.valeur, modifieLe: p.modifieLe ?? new Date().toISOString(), source: p.source === 'auto' ? 'auto' : 'utilisateur' }
+      }
+    }
+  }
+  prix = migrerPrix(prix, o.versionPrix, versionPrix)
+  return {
+    chantiers: Array.isArray(o.chantiers) ? o.chantiers : [],
+    prix,
+    pertes: { ...PERTES_DEFAUT, ...(o.pertes ?? {}) },
+    versionPrix,
+    majPrix: { misAJour: o.majPrix?.misAJour ?? null, verifieLe: o.majPrix?.verifieLe ?? null },
+  }
+}
+
+/** Nom du fichier de sauvegarde : travaux-AAAA-MM-JJ.json (date locale) */
+export function nomFichierSauvegarde(d = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `travaux-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`
+}
+
+export function exporterDonnees(etat: Etat, d = new Date()): string {
+  return JSON.stringify({ appli: 'travaux', exporteLe: d.toISOString(), ...etat }, null, 1)
+}
+
+const estTexte = (x: unknown) => typeof x === 'string'
+const estObjet = (x: unknown) => !!x && typeof x === 'object' && !Array.isArray(x)
+
+/** Lit un fichier de sauvegarde : vérifie sa forme avant de remplacer quoi que ce soit. */
+export function lireSauvegarde(texte: string, versionPrix: number): { ok: true; etat: Etat } | { ok: false; erreur: string } {
+  let o: any
+  try {
+    o = JSON.parse(texte)
+  } catch {
+    return { ok: false, erreur: 'Ce fichier n’est pas un fichier de sauvegarde (JSON illisible).' }
+  }
+  if (!estObjet(o) || o.appli !== 'travaux' || !Array.isArray(o.chantiers))
+    return { ok: false, erreur: 'Ce fichier ne vient pas de l’appli Travaux.' }
+  const valide = o.chantiers.every(
+    (c: any) =>
+      estObjet(c) && estTexte(c.id) && estTexte(c.nom) && Array.isArray(c.pieces) &&
+      c.pieces.every(
+        (p: any) =>
+          estObjet(p) && estTexte(p.id) && estTexte(p.nom) && Array.isArray(p.travaux) &&
+          p.travaux.every((t: any) => estObjet(t) && estTexte(t.id) && estTexte(t.categorie) && estObjet(t.entrees)),
+      ),
+  )
+  if (!valide) return { ok: false, erreur: 'Le fichier est abîmé : un chantier, une pièce ou un travail est incomplet.' }
+  if (o.prix !== undefined && !estObjet(o.prix)) return { ok: false, erreur: 'Le fichier est abîmé : les prix sont illisibles.' }
+  const etat = normaliserEtat(o, versionPrix)
+  // prix négatifs ou non finis : ignorés
+  for (const [id, p] of Object.entries(etat.prix)) if (!Number.isFinite(p.valeur) || p.valeur < 0) delete etat.prix[id]
+  return { ok: true, etat }
+}

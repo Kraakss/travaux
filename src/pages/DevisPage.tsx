@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useStore } from '../store'
 import { Page, Introuvable } from '../ui/Page'
 import { devisGlobal, totalPiece } from '../calculs/chantier'
@@ -27,7 +27,7 @@ async function copier(texte: string): Promise<boolean> {
 
 export function DevisPage() {
   const { cid } = useParams()
-  const { etat, prixMap } = useStore()
+  const { etat, prixMap, choisirFormat } = useStore()
   const [message, setMessage] = useState('')
   const chantier = etat.chantiers.find((c) => c.id === cid)
   const devis = useMemo(() => (chantier ? devisGlobal(chantier, etat.pertes, prixMap) : null), [chantier, etat.pertes, prixMap])
@@ -65,6 +65,38 @@ export function DevisPage() {
         </button>
       </div>
       {message && <p className="message no-print">{message}</p>}
+      <Link to={`/chantier/${chantier.id}/courses`} className="bouton large no-print">
+        🛒 Liste de courses
+      </Link>
+
+      {devis.formats.length > 0 && (
+        <details className="options no-print">
+          <summary>Formats des pots</summary>
+          <div className="formulaire">
+            {devis.formats.map((f) => (
+              <label key={f.groupe} className="champ">
+                <span className="etiquette">
+                  {f.nom} : {fmtNombre(f.besoin, 2)} L → {f.combinaison}
+                </span>
+                <select
+                  className="choix-format"
+                  value={f.choix ?? ''}
+                  onChange={(ev) => choisirFormat(chantier.id, f.groupe, ev.target.value || undefined)}
+                >
+                  <option value="">Le moins cher (automatique)</option>
+                  {[...f.options]
+                    .sort((a, b) => b.litres - a.litres || a.prix - b.prix)
+                    .map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.nom} – {fmtEuro(o.prix)}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            ))}
+          </div>
+        </details>
+      )}
 
       {devis.familles.length === 0 && <p className="vide">Aucun matériau : ajoutez des travaux dans les pièces.</p>}
 

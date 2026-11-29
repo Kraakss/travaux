@@ -10,3 +10,6 @@ export function fmtNombre(x: number, max = 2): string {
   const v = Number.isFinite(x) ? x : 0
   return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: max }).format(v)
 }
+
+/** Texte sans accents ni majuscules, pour les recherches */
+export const normaliser = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()

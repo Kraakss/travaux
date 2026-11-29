@@ -46,3 +46,51 @@ export function fusionnerPrixEnLigne(
   }
   return { prix: res, changes }
 }
+
+export interface APrix {
+  id: string
+  nom: string
+  statut: 'releve' | 'estime'
+  /** Date au mois (« 2026-11 ») quand il n'y a pas de fiche produit */
+  date?: string
+  sources: { date: string }[]
+}
+
+export interface PrixAVerifier<M extends APrix> {
+  m: M
+  raison: 'estime' | 'ancien'
+  /** Date du dernier relevé (AAAA-MM-JJ) */
+  date?: string
+  usages: number
+}
+
+const JOUR = 86_400_000
+
+/**
+ * Prix à vérifier : d'abord les prix estimés, puis les relevés de plus de `jours` jours ;
+ * chacun trié par nombre d'usages (le plus utilisé d'abord). Les prix saisis par vous sont exclus.
+ */
+export function prixAVerifier<M extends APrix>(
+  materiaux: M[],
+  prix: Record<string, PrixModifie>,
+  usages: Record<string, number>,
+  aujourdhui: Date,
+  jours = 60,
+): PrixAVerifier<M>[] {
+  const res: PrixAVerifier<M>[] = []
+  for (const m of materiaux) {
+    const p = prix[m.id]
+    if (p?.source === 'utilisateur') continue
+    const n = usages[m.id] ?? 0
+    if (!p && m.statut === 'estime') {
+      res.push({ m, raison: 'estime', usages: n })
+      continue
+    }
+    const brut = p ? p.modifieLe : (m.sources[0]?.date ?? m.date)
+    if (!brut) continue
+    const date = (/^\d{4}-\d{2}$/.test(brut) ? `${brut}-01` : brut).slice(0, 10)
+    if (aujourdhui.getTime() - new Date(date).getTime() > jours * JOUR) res.push({ m, raison: 'ancien', date, usages: n })
+  }
+  const rang = (r: PrixAVerifier<M>) => (r.raison === 'estime' ? 0 : 1)
+  return res.sort((a, b) => rang(a) - rang(b) || b.usages - a.usages || a.m.nom.localeCompare(b.m.nom, 'fr'))
+}

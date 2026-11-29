@@ -208,3 +208,13 @@ details.options { border-top: 1px dashed var(--bord); padding-top: 4px; }
 details.options > summary { cursor: pointer; font-weight: 600; color: var(--discret); padding: 10px 0; }
 details.options[open] > summary { color: var(--texte); }
 details.options .formulaire { border: 0; padding: 0; background: none; }
+
+/* ----- Formats, liste de courses, données ----- */
+.choix-format { min-height: 48px; padding: 0 10px; border: 2px solid var(--bord); border-radius: 12px; background: #fff; width: 100%; }
+.courses { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.course { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 2px; border-top: 1px solid var(--bord); cursor: pointer; }
+.course input { flex: none; width: 26px; height: 26px; accent-color: var(--principal); }
+.course .quoi { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.course small { color: var(--discret); font-size: .8rem; }
+.course.fait .quoi { text-decoration: line-through; color: var(--discret); }
+.course .num { white-space: nowrap; font-weight: 600; }

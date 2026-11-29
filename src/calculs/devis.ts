@@ -15,6 +15,8 @@ export interface LigneDevis {
   prixUnitaire: number
   total: number
   note?: string
+  /** Groupe au litre (peinture…) dont vient la ligne */
+  groupe?: string
 }
 
 export interface FamilleDevis {
@@ -24,9 +26,28 @@ export interface FamilleDevis {
   total: number
 }
 
+/** Format choisi pour un groupe au litre : combinaison retenue et formats possibles */
+export interface FormatDevis {
+  groupe: string
+  nom: string
+  besoin: number
+  combinaison: string
+  /** Format imposé par l'utilisateur (absent = le moins cher automatiquement) */
+  choix?: string
+  options: { id: string; nom: string; litres: number; prix: number }[]
+}
+
 export interface Devis {
   familles: FamilleDevis[]
   total: number
+  formats: FormatDevis[]
+}
+
+/** « 1 pot de 10 L + 1 de 2,5 L » */
+export function texteCombinaison(pots: { nombre: number; litres: number }[]): string {
+  return pots
+    .map((p, i) => `${p.nombre}${i === 0 ? ` pot${p.nombre > 1 ? 's' : ''}` : ''} de ${fmtL(p.litres)} L`)
+    .join(' + ')
 }
 
 export function prixDe(id: string, prix: Prix): number {
@@ -35,6 +56,7 @@ export function prixDe(id: string, prix: Prix): number {
 }
 
 const centimes = (x: number) => Math.round(x * 100) / 100
+const fmtL = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',')
 
 interface Pot {
   materiauId: string
@@ -92,14 +114,14 @@ export function meilleureCombinaison(litres: number, pots: Pot[]): { materiauId:
     .map(({ materiauId, nombre }) => ({ materiauId, nombre }))
 }
 
-const fmtL = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',')
 
 /**
  * Fusionne plusieurs résultats de calcul en un devis :
  * 1) on ADDITIONNE les quantités fractionnaires par matériau,
- * 2) PUIS on arrondit au supérieur (peinture : meilleure combinaison de pots).
+ * 2) PUIS on arrondit au supérieur (peinture : meilleure combinaison de pots,
+ *    ou le seul format choisi dans `formats` {groupe: id du pot}).
  */
-export function construireDevis(resultats: Resultat[], prix: Prix): Devis {
+export function construireDevis(resultats: Resultat[], prix: Prix, formats: Record<string, string> = {}): Devis {
   const cumul = new Map<string, { id: string; facteur: number; detail?: string; unite?: string; quantite: number }>()
   for (const r of resultats) {
     for (const l of r.lignes) {
@@ -118,22 +140,41 @@ export function construireDevis(resultats: Resultat[], prix: Prix): Devis {
     parFamille.set(f, liste)
   }
 
+  const formatsDevis: FormatDevis[] = []
   for (const [cle, c] of cumul) {
     const groupe = GROUPES_PAR_ID[c.id]
     if (groupe) {
-      const pots = groupe.pots.map((p) => ({ ...p, prix: prixDe(p.materiauId, prix) }))
-      for (const { materiauId, nombre } of meilleureCombinaison(c.quantite, pots)) {
+      // un format sans prix n'est jamais proposé
+      const pots = groupe.pots
+        .map((p) => ({ ...p, prix: p.prix ?? prixDe(p.materiauId, prix) }))
+        .filter((p) => p.prix > 0)
+      const choisi = pots.find((p) => p.materiauId === formats[groupe.id])
+      const combinaison = meilleureCombinaison(c.quantite, choisi ? [choisi] : pots).map((x) => ({
+        ...x,
+        pot: pots.find((p) => p.materiauId === x.materiauId)!,
+      }))
+      const texte = texteCombinaison(combinaison.map((x) => ({ nombre: x.nombre, litres: x.pot.litres })))
+      if (combinaison.length > 0)
+        formatsDevis.push({
+          groupe: groupe.id,
+          nom: groupe.nom,
+          besoin: c.quantite,
+          combinaison: texte,
+          choix: choisi?.materiauId,
+          options: pots.map((p) => ({ id: p.materiauId, nom: p.nom ?? MATERIAUX_PAR_ID[p.materiauId]?.nom ?? p.materiauId, litres: p.litres, prix: p.prix })),
+        })
+      for (const { materiauId, nombre, pot } of combinaison) {
         const m = MATERIAUX_PAR_ID[materiauId]
-        const pu = prixDe(materiauId, prix)
         ajouter(groupe.famille, {
           cle: `${cle}:${materiauId}`,
-          nom: m?.nom ?? materiauId,
-          unite: m?.unite ?? 'pot',
+          nom: pot.nom ?? m?.nom ?? materiauId,
+          unite: m?.unite ?? `pot de ${fmtL(pot.litres)} L`,
           quantiteExacte: nombre,
           quantite: nombre,
-          prixUnitaire: pu,
-          total: centimes(nombre * pu),
-          note: `besoin : ${fmtL(c.quantite)} L`,
+          prixUnitaire: pot.prix,
+          total: centimes(nombre * pot.prix),
+          note: `besoin : ${fmtL(c.quantite)} L → ${texte}`,
+          groupe: groupe.id,
         })
       }
       continue
@@ -160,5 +201,5 @@ export function construireDevis(resultats: Resultat[], prix: Prix): Devis {
     const lignes = parFamille.get(f.id)!
     return { famille: f.id, nom: f.nom, lignes, total: centimes(lignes.reduce((s, l) => s + l.total, 0)) }
   })
-  return { familles, total: centimes(familles.reduce((s, f) => s + f.total, 0)) }
+  return { familles, total: centimes(familles.reduce((s, f) => s + f.total, 0)), formats: formatsDevis }
 }

@@ -1,62 +1,24 @@
 // État de l'appli, sauvegardé dans le navigateur (localStorage).
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { PERTES_DEFAUT, type Entrees, type Pertes } from './calculs/commun'
-import type { Chantier, Piece, Travail } from './calculs/chantier'
+import { copierChantier, copierPiece, type Chantier, type Piece, type Travail } from './calculs/chantier'
 import type { Prix } from './calculs/devis'
-import { fusionnerPrixEnLigne, migrerPrix, type PrixEnLigne, type PrixModifie } from './calculs/prix'
+import { fusionnerPrixEnLigne, type PrixEnLigne, type PrixModifie } from './calculs/prix'
+import { etatVide, normaliserEtat, type Etat, type MajPrix } from './calculs/donnees'
 import { VERSION_PRIX, PRIX_DEFAUT } from './data/materiaux'
 
 const CLE = 'travaux:v1'
 
-export type { PrixEnLigne, PrixModifie }
+export type { PrixEnLigne, PrixModifie, Etat, MajPrix }
 
-export interface MajPrix {
-  /** Date du fichier de prix reçu (prix.json) */
-  misAJour: string | null
-  /** Dernière fois où la mise à jour a été lancée avec succès */
-  verifieLe: string | null
-}
-
-export interface Etat {
-  chantiers: Chantier[]
-  prix: Record<string, PrixModifie>
-  pertes: Pertes
-  /** Version des prix par défaut connue au dernier chargement */
-  versionPrix: number
-  majPrix: MajPrix
-}
-
-const ETAT_VIDE: Etat = {
-  chantiers: [],
-  prix: {},
-  pertes: { ...PERTES_DEFAUT },
-  versionPrix: VERSION_PRIX,
-  majPrix: { misAJour: null, verifieLe: null },
-}
+const ETAT_VIDE: Etat = etatVide(VERSION_PRIX)
 
 function charger(): Etat {
   try {
     const brut = localStorage.getItem(CLE)
     if (!brut) return ETAT_VIDE
-    const o = JSON.parse(brut)
-    // Les prix enregistrés avant l'ajout du marqueur « source » ont tous été saisis par l'utilisateur.
-    let prix: Record<string, PrixModifie> = {}
-    if (o.prix && typeof o.prix === 'object') {
-      for (const [id, p] of Object.entries(o.prix as Record<string, Partial<PrixModifie>>)) {
-        if (typeof p?.valeur === 'number') {
-          prix[id] = { valeur: p.valeur, modifieLe: p.modifieLe ?? new Date().toISOString(), source: p.source === 'auto' ? 'auto' : 'utilisateur' }
-        }
-      }
-    }
     // Nouvelle version des prix par défaut : on remplace seulement les prix NON modifiés par l'utilisateur.
-    prix = migrerPrix(prix, o.versionPrix, VERSION_PRIX)
-    return {
-      chantiers: Array.isArray(o.chantiers) ? o.chantiers : [],
-      prix,
-      pertes: { ...PERTES_DEFAUT, ...(o.pertes ?? {}) },
-      versionPrix: VERSION_PRIX,
-      majPrix: { misAJour: o.majPrix?.misAJour ?? null, verifieLe: o.majPrix?.verifieLe ?? null },
-    }
+    return normaliserEtat(JSON.parse(brut), VERSION_PRIX)
   } catch {
     return ETAT_VIDE
   }
@@ -81,6 +43,15 @@ interface Store {
   ajouterTravail: (cid: string, pid: string, categorie: string, entrees: Entrees) => void
   modifierTravail: (cid: string, pid: string, tid: string, entrees: Entrees) => void
   supprimerTravail: (cid: string, pid: string, tid: string) => void
+  dupliquerChantier: (cid: string) => void
+  dupliquerPiece: (cid: string, pid: string) => void
+  /** Liste de courses : coche ou décoche une ligne */
+  basculerCoche: (cid: string, cle: string) => void
+  decocherTout: (cid: string) => void
+  /** Format de pot imposé pour un groupe (undefined = le moins cher) */
+  choisirFormat: (cid: string, groupe: string, pot: string | undefined) => void
+  /** Restauration d'une sauvegarde : remplace tout */
+  remplacerEtat: (e: Etat) => void
   setPrix: (id: string, valeur: number) => void
   resetPrix: () => void
   /** Applique prix.json aux prix non modifiés par l'utilisateur ; renvoie le nombre de prix mis à jour */
@@ -93,6 +64,11 @@ const Ctx = createContext<Store | null>(null)
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [etat, setEtat] = useState<Etat>(charger)
+
+  // Demande au navigateur de ne pas effacer les données quand le téléphone manque de place
+  useEffect(() => {
+    navigator.storage?.persist?.().catch(() => {})
+  }, [])
 
   useEffect(() => {
     try {
@@ -136,6 +112,36 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         majPiece(cid, pid, (p) => ({ ...p, travaux: p.travaux.map((t) => (t.id === tid ? { ...t, entrees } : t)) })),
       supprimerTravail: (cid, pid, tid) =>
         majPiece(cid, pid, (p) => ({ ...p, travaux: p.travaux.filter((t) => t.id !== tid) })),
+      dupliquerChantier: (cid) =>
+        setEtat((e) => {
+          const i = e.chantiers.findIndex((c) => c.id === cid)
+          if (i < 0) return e
+          const chantiers = [...e.chantiers]
+          chantiers.splice(i + 1, 0, copierChantier(e.chantiers[i], nouvelId))
+          return { ...e, chantiers }
+        }),
+      dupliquerPiece: (cid, pid) =>
+        majChantier(cid, (c) => {
+          const i = c.pieces.findIndex((p) => p.id === pid)
+          if (i < 0) return c
+          const pieces = [...c.pieces]
+          pieces.splice(i + 1, 0, copierPiece(c.pieces[i], nouvelId))
+          return { ...c, pieces }
+        }),
+      basculerCoche: (cid, cle) =>
+        majChantier(cid, (c) => {
+          const coches = c.coches ?? []
+          return { ...c, coches: coches.includes(cle) ? coches.filter((x) => x !== cle) : [...coches, cle] }
+        }),
+      decocherTout: (cid) => majChantier(cid, (c) => ({ ...c, coches: [] })),
+      choisirFormat: (cid, groupe, pot) =>
+        majChantier(cid, (c) => {
+          const formats = { ...c.formats }
+          if (pot) formats[groupe] = pot
+          else delete formats[groupe]
+          return { ...c, formats }
+        }),
+      remplacerEtat: (nouvel) => setEtat(nouvel),
       setPrix: (id, valeur) =>
         setEtat((e) => ({ ...e, prix: { ...e.prix, [id]: { valeur, modifieLe: new Date().toISOString(), source: 'utilisateur' } } })),
       resetPrix: () => setEtat((e) => ({ ...e, prix: {}, majPrix: { misAJour: null, verifieLe: null } })),

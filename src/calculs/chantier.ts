@@ -2,6 +2,7 @@
 import { trouverFiche } from './index'
 import { construireDevis, type Devis, type Prix } from './devis'
 import { resultatVide, type Entrees, type Pertes, type Resultat } from './commun'
+import { GROUPES_PAR_ID } from '../data/materiaux'
 
 export interface Travail {
   id: string
@@ -20,6 +21,28 @@ export interface Chantier {
   nom: string
   creeLe: string
   pieces: Piece[]
+  /** Liste de courses : clés des lignes du devis déjà achetées */
+  coches?: string[]
+  /** Format de pot imposé par groupe au litre {groupe: id du pot} */
+  formats?: Record<string, string>
+}
+
+/** Copie d'une pièce avec de nouveaux identifiants */
+export function copierPiece(p: Piece, id: () => string, nom = `${p.nom} (copie)`): Piece {
+  return { ...p, id: id(), nom, travaux: p.travaux.map((t) => ({ ...t, id: id(), entrees: structuredClone(t.entrees) })) }
+}
+
+/** Copie d'un chantier (sans la liste de courses cochée) */
+export function copierChantier(c: Chantier, id: () => string): Chantier {
+  return {
+    ...c,
+    id: id(),
+    nom: `${c.nom} (copie)`,
+    creeLe: new Date().toISOString(),
+    pieces: c.pieces.map((p) => copierPiece(p, id, p.nom)),
+    coches: [],
+    formats: { ...c.formats },
+  }
 }
 
 export function resultatTravail(t: Travail, pertes: Pertes): Resultat {
@@ -46,9 +69,26 @@ export function tousLesResultats(c: Chantier, pertes: Pertes): Resultat[] {
 
 /** Devis global : quantités additionnées PUIS arrondies */
 export function devisGlobal(c: Chantier, pertes: Pertes, prix: Prix): Devis {
-  return construireDevis(tousLesResultats(c, pertes), prix)
+  return construireDevis(tousLesResultats(c, pertes), prix, c.formats)
 }
 
 export function nomTravail(t: Travail): string {
   return trouverFiche(t.categorie)?.nom ?? 'Travail'
+}
+
+/** Nombre de travaux (tous chantiers) qui utilisent chaque matériau ; un groupe au litre compte pour tous ses pots. */
+export function usagesMateriaux(chantiers: Chantier[], pertes: Pertes): Record<string, number> {
+  const n: Record<string, number> = {}
+  for (const c of chantiers)
+    for (const p of c.pieces)
+      for (const t of p.travaux) {
+        const ids = new Set<string>()
+        for (const l of resultatTravail(t, pertes).lignes) {
+          const g = GROUPES_PAR_ID[l.materiauId]
+          if (g) g.pots.forEach((x) => ids.add(x.materiauId))
+          else ids.add(l.materiauId)
+        }
+        ids.forEach((id) => (n[id] = (n[id] ?? 0) + 1))
+      }
+  return n
 }

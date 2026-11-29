@@ -8,7 +8,10 @@ Déployée sur GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Donnée
 ## Où est quoi
 - `src/calculs/` : une fiche de calcul par fichier (plafond.ts, cloison.ts, sols.ts…), liste dans `index.ts` (`FICHES`, `GROUPES_FICHES`).
   Outils communs (`arrondiSup`, `nb`, `div`) dans `commun.ts` ; devis et regroupement des quantités dans `devis.ts` ; prix dans `prix.ts`.
-  Tests : `calculs.test.ts` et `nouvelles-fiches.test.ts`.
+  Sauvegarde / restauration (fichier JSON) dans `donnees.ts` ; duplication et usages dans `chantier.ts` ; tri « prix à vérifier » dans `prix.ts`.
+  Tests : `calculs.test.ts`, `nouvelles-fiches.test.ts`, `fonctions.test.ts`.
+- Écrans ajoutés : Données (`/reglages/donnees`), Liste de courses (`/chantier/:cid/courses`, cases cochées dans `chantier.coches`),
+  Prix à vérifier (`/prix/verifier`), choix des formats de pots dans le devis (`chantier.formats`).
 - `src/data/materiaux.ts` : catalogue des matériaux, familles, `VERSION_PRIX`.
 - `src/data/prix-sources.json` : prix par défaut (version, date, statut, liens enseignes).
 - `src/data/sources-formules.ts` + `src/pages/SourcesPage.tsx` : écran « Sources des calculs » (route `/reglages/sources`).
@@ -31,6 +34,8 @@ Déployée sur GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Donnée
 - Sable, gravillons, béton prêt et hérisson : arrondis aux 0,5 m³ supérieurs (voir devis.ts).
 - Un prix modifié par l'utilisateur n'est JAMAIS écrasé (`migrerPrix` ne remplace que les prix non modifiés).
 - À chaque mise à jour des prix par défaut : incrémenter `version` dans prix-sources.json.
+- Peinture, plafond, sous-couche : combinaison de pots la moins chère ; les « comparaison » avec un volume (« 10 L ») et un prix
+  deviennent des formats en plus (`formatsComparaison` dans materiaux.ts) ; un format sans prix est ignoré.
 - Tous les prix sont TTC ; statut « releve » (avec lien) ou « estime ».
 - Brico Dépôt bloque les serveurs GitHub : les prix se mettent à jour depuis le PC, jamais de contournement d'un blocage (403, captcha…).
 - Menu des fiches en 6 familles : Cloisons et doublage, Isolation, Maçonnerie, Sols et murs, Extérieur, Réseaux.

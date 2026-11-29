@@ -69,17 +69,9 @@ export function ReglagesPage() {
       </div>
 
       {estimes.length > 0 && (
-        <>
-          <h2 className="sous-titre">Prix estimés ({estimes.length})</h2>
-          <p className="note">Ces matériaux n’ont pas de prix relevé sur une fiche produit : le prix est une estimation.</p>
-          <ul className="liste-estimes">
-            {estimes.map((m) => (
-              <li key={m.id}>
-                <span className="badge orange">estimé</span> {m.nom} <small>({m.unite})</small>
-              </li>
-            ))}
-          </ul>
-        </>
+        <Link to="/prix/verifier" className="bouton large">
+          🔎 Prix à vérifier ({estimes.length} estimés)
+        </Link>
       )}
 
       <h2 className="sous-titre">Pertes par défaut</h2>
@@ -106,6 +98,10 @@ export function ReglagesPage() {
         📚 Sources des calculs
       </Link>
 
+      <h2 className="sous-titre">Données</h2>
+      <Link to="/reglages/donnees" className="bouton large">
+        💾 Sauvegarder ou restaurer
+      </Link>
       <p className="note">
         Vos chantiers sont enregistrés uniquement sur ce téléphone, dans le navigateur. L’appli fonctionne sans connexion.
       </p>

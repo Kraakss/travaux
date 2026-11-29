@@ -7,7 +7,7 @@ import { fmtEuro } from '../calculs/format'
 
 export function ChantierPage() {
   const { cid } = useParams()
-  const { etat, prixMap, ajouterPiece, supprimerPiece } = useStore()
+  const { etat, prixMap, ajouterPiece, supprimerPiece, dupliquerPiece } = useStore()
   const chantier = etat.chantiers.find((c) => c.id === cid)
   const total = useMemo(
     () => (chantier ? devisGlobal(chantier, etat.pertes, prixMap).total : 0),
@@ -42,6 +42,9 @@ export function ChantierPage() {
                 {fmtEuro(totalPiece(p, etat.pertes, prixMap))}
               </small>
             </Link>
+            <button className="bouton petit" aria-label={`Dupliquer ${p.nom}`} onClick={() => dupliquerPiece(chantier.id, p.id)}>
+              ⧉
+            </button>
             <button
               className="bouton danger petit"
               aria-label={`Supprimer ${p.nom}`}
