@@ -22,9 +22,8 @@ Déployée sur GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Donnée
   (`difficulte`, ±5 points de perte, fiches de `FICHES_DECOUPE`) et état des murs (`support`, rendement peinture ×1,1 / ×0,7).
   Absent = comportement d'avant. Devis PDF : `.impression` dans DevisPage + `@media print` A4 (`devisParPiece`).
 - `src/data/materiaux.ts` : catalogue, familles, `VERSION_PRIX` ; `src/data/prix-sources.json` : prix par défaut et leurs sources.
-- `src/data/sources-formules.ts` : écran « Sources des calculs » (`/reglages/sources`).
+- `src/data/sources-formules.ts` : « Sources des calculs ». `src/store.tsx` : état ; `src/pages/` : écrans ; `src/ui/` : composants.
 - `scripts/maj-prix.mjs` : lit les pages produits (JSON-LD), écrit `public/prix.json`. `--sources` met aussi à jour prix-sources.json (à la main, après vérification).
-- `src/store.tsx` : état de l'appli ; `src/pages/` : écrans ; `src/ui/` : composants.
 - `.github/workflows/` : `deploy.yml` (push sur main → tests, build, Pages) ; `maj-prix.yml` (lundi, redéploie si un prix change).
 
 ## Commandes
