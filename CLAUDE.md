@@ -1,0 +1,43 @@
+# Travaux — mémo pour Claude
+
+## L'appli
+PWA React + TypeScript (Vite) qui calcule les matériaux des travaux de maison et un devis global TTC.
+Organisation : chantier → pièces → travaux (un travail = une fiche de calcul remplie).
+Déployée sur GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données gardées dans le navigateur (localStorage, clé `travaux:v1`).
+
+## Où est quoi
+- `src/calculs/` : une fiche de calcul par fichier (plafond.ts, cloison.ts, sols.ts…), liste dans `index.ts` (`FICHES`, `GROUPES_FICHES`).
+  Outils communs (`arrondiSup`, `nb`, `div`) dans `commun.ts` ; devis et regroupement des quantités dans `devis.ts` ; prix dans `prix.ts`.
+  Tests : `calculs.test.ts` et `nouvelles-fiches.test.ts`.
+- `src/data/materiaux.ts` : catalogue des matériaux, familles, `VERSION_PRIX`.
+- `src/data/prix-sources.json` : prix par défaut (version, date, statut, liens enseignes).
+- `src/data/sources-formules.ts` + `src/pages/SourcesPage.tsx` : écran « Sources des calculs » (route `/reglages/sources`).
+- `scripts/maj-prix.mjs` : lit les pages produits (JSON-LD), écrit `public/prix.json`. `--sources` met aussi à jour prix-sources.json (à la main, après vérification).
+- `src/store.tsx` : état de l'appli, migration des prix quand la version change.
+- `src/pages/` : écrans ; `src/ui/` : composants ; `src/components/icones/` : icônes SVG.
+- `.github/workflows/deploy.yml` : à chaque push sur main → tests, build, déploiement Pages.
+- `.github/workflows/maj-prix.yml` : chaque lundi, relance maj-prix et redéploie seulement si un prix change.
+
+## Commandes
+- `npm test` : tests Vitest
+- `npm run build` : vérification TypeScript + build dans `dist/`
+- `npm run dev` : appli en local
+- `npm run prix` : mise à jour des prix (à lancer depuis le PC de Kevin)
+- Déploiement : `git push` sur main (automatique) ; vérifier ensuite que la page renvoie HTTP 200.
+
+## Règles du projet
+- Chaque calculateur est une fonction pure (`calculer`) avec au moins un test.
+- Quantités calculées en fractions, puis arrondies à l'unité supérieure avec `arrondiSup` (tolérance 1e-9).
+- Sable, gravillons, béton prêt et hérisson : arrondis aux 0,5 m³ supérieurs (voir devis.ts).
+- Un prix modifié par l'utilisateur n'est JAMAIS écrasé (`migrerPrix` ne remplace que les prix non modifiés).
+- À chaque mise à jour des prix par défaut : incrémenter `version` dans prix-sources.json.
+- Tous les prix sont TTC ; statut « releve » (avec lien) ou « estime ».
+- Brico Dépôt bloque les serveurs GitHub : les prix se mettent à jour depuis le PC, jamais de contournement d'un blocage (403, captcha…).
+- Menu des fiches en 6 familles : Cloisons et doublage, Isolation, Maçonnerie, Sols et murs, Extérieur, Réseaux.
+  Ajouter une fiche = un fichier dans src/calculs + l'ajouter dans `FICHES` avec son `groupe` + un test.
+
+## Préférences de Kevin
+- Débutant complet en code : réponses simples, en français, sans jargon.
+- Préfère un seul gros prompt autonome à plusieurs petits : travailler seul jusqu'au bout.
+- Vérification minimale : tests, build, HTTP 200. Pas de captures d'écran.
+- Toujours indiquer le modèle et le niveau d'effort conseillés pour la tâche suivante.
