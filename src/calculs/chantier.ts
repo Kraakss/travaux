@@ -41,6 +41,52 @@ export interface Chantier {
   coches?: string[]
   /** Format de pot imposé par groupe au litre {groupe: id du pot} */
   formats?: Record<string, string>
+  /** Suivi réel : dépenses saisies à la main */
+  depenses?: Depense[]
+  /** Liste de courses : prix payé (TTC) d'une ligne cochée {clé de la ligne: montant} */
+  payes?: Record<string, number>
+}
+
+export interface Depense {
+  id: string
+  /** AAAA-MM-JJ */
+  date: string
+  libelle: string
+  magasin: string
+  /** TTC */
+  montant: number
+  /** Pièce concernée (facultatif) */
+  pieceId?: string
+}
+
+export interface LigneBilan {
+  id: string
+  nom: string
+  /** Prévu au devis (null : pas de prévision pour cette ligne) */
+  prevu: number | null
+  depense: number
+}
+
+const cent = (x: number) => Math.round(x * 100) / 100
+
+/** Écart dépensé − prévu, en € et en % du prévu */
+export function ecartBudget(prevu: number, depense: number): { euros: number; pourcent: number | null } {
+  return { euros: cent(depense - prevu), pourcent: prevu > 0 ? Math.round(((depense - prevu) / prevu) * 1000) / 10 : null }
+}
+
+/**
+ * Prévu / dépensé : une ligne par pièce (dépenses rattachées à la pièce), une ligne « sans pièce »
+ * (dépenses non rattachées + prix payés dans la liste de courses), et le total (prévu = devis global).
+ */
+export function bilanDepenses(c: Chantier, pertes: Pertes, prix: Prix): { pieces: LigneBilan[]; horsPiece: LigneBilan; total: { prevu: number; depense: number } } {
+  const depenses = c.depenses ?? []
+  const ids = new Set(c.pieces.map((p) => p.id))
+  const somme = (l: Depense[]) => cent(l.reduce((s, d) => s + d.montant, 0))
+  const coches = new Set(c.coches ?? [])
+  const courses = cent(Object.entries(c.payes ?? {}).reduce((s, [cle, v]) => s + (coches.has(cle) ? v : 0), 0))
+  const pieces = c.pieces.map((p) => ({ id: p.id, nom: p.nom, prevu: totalPiece(p, pertes, prix), depense: somme(depenses.filter((d) => d.pieceId === p.id)) }))
+  const horsPiece = { id: '', nom: 'Sans pièce', prevu: null, depense: cent(somme(depenses.filter((d) => !d.pieceId || !ids.has(d.pieceId))) + courses) }
+  return { pieces, horsPiece, total: { prevu: devisGlobal(c, pertes, prix).total, depense: cent(somme(depenses) + courses) } }
 }
 
 /** Copie d'une pièce avec de nouveaux identifiants */
@@ -58,6 +104,8 @@ export function copierChantier(c: Chantier, id: () => string): Chantier {
     pieces: c.pieces.map((p) => copierPiece(p, id, p.nom)),
     coches: [],
     formats: { ...c.formats },
+    depenses: [],
+    payes: {},
   }
 }
 

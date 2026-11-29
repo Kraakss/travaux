@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { RotateCcw, ShoppingCart } from 'lucide-react'
 import { Vide } from '../ui/Composants'
+import { ChampNombre } from '../ui/Champs'
 import { useStore } from '../store'
 import { Page, Introuvable } from '../ui/Page'
 import { devisGlobal } from '../calculs/chantier'
@@ -9,7 +10,7 @@ import { fmtEuro, fmtNombre } from '../calculs/format'
 
 export function CoursesPage() {
   const { cid } = useParams()
-  const { etat, prixMap, basculerCoche, decocherTout } = useStore()
+  const { etat, prixMap, basculerCoche, decocherTout, setPaye } = useStore()
   const chantier = etat.chantiers.find((c) => c.id === cid)
   const devis = useMemo(() => (chantier ? devisGlobal(chantier, etat.pertes, prixMap) : null), [chantier, etat.pertes, prixMap])
   if (!chantier || !devis) return <Introuvable quoi="Ce chantier" />
@@ -18,6 +19,8 @@ export function CoursesPage() {
   const lignes = devis.familles.flatMap((f) => f.lignes)
   const restant = lignes.filter((l) => !coches.has(l.cle)).reduce((s, l) => s + l.total, 0)
   const nbCoches = lignes.filter((l) => coches.has(l.cle)).length
+  const payes = chantier.payes ?? {}
+  const totalPaye = lignes.reduce((s, l) => s + (coches.has(l.cle) ? (payes[l.cle] ?? 0) : 0), 0)
 
   return (
     <Page titre="Liste de courses" retour={`/chantier/${chantier.id}`}>
@@ -35,6 +38,12 @@ export function CoursesPage() {
             </span>
             <strong>{fmtEuro(restant)}</strong>
           </div>
+          {totalPaye > 0 && (
+            <div className="ligne">
+              <span>Prix payés notés</span>
+              <span>{fmtEuro(totalPaye)}</span>
+            </div>
+          )}
         </div>
       )}
 
@@ -61,6 +70,15 @@ export function CoursesPage() {
                     </span>
                     <span className="num">{fmtEuro(l.total)}</span>
                   </label>
+                  {coches.has(l.cle) && (
+                    <label className="paye">
+                      <span className="note">Prix payé (facultatif)</span>
+                      <span className="avec-unite">
+                        <ChampNombre value={payes[l.cle] ?? null} placeholder={String(l.total).replace('.', ',')} onChange={(v) => setPaye(chantier.id, l.cle, v)} />
+                        <span>€</span>
+                      </span>
+                    </label>
+                  )}
                 </li>
               ))}
             </ul>

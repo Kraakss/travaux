@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Check } from 'lucide-react'
+import { Photos } from '../ui/Photos'
 import { useStore } from '../store'
 import { Page, Introuvable } from '../ui/Page'
 import { trouverFiche } from '../calculs'
@@ -59,6 +60,7 @@ export function SaisieTravail() {
           setLiens([...liens, id])
         }}
       />
+      {existant && <Photos cid={cid!} pid={pid!} tid={existant.id} titre="Photos du travail" />}
       <div className="collant-bas">
         <button className="bouton principal large" onClick={valider}>
           <Check /> {existant ? 'Enregistrer' : 'Ajouter à la pièce'}

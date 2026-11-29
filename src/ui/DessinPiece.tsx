@@ -13,7 +13,7 @@ const MX = 58 // place pour les cotes écrites à côté des murs verticaux
 const MY = 30
 
 /** Plan à l'échelle avec la cote de chaque mur. `ferme` = false : contour ouvert, retour au départ en pointillé. */
-export function PlanPiece({ points, lettres = [], valeurs = true, ferme = true }: { points: Point[]; lettres?: (string | undefined)[]; valeurs?: boolean; ferme?: boolean }) {
+export function PlanPiece({ points, lettres = [], valeurs = true, ferme = true, rouges = [] }: { points: Point[]; lettres?: (string | undefined)[]; valeurs?: boolean; ferme?: boolean; rouges?: number[] }) {
   if (points.length < 2) return null
   const xs = points.map((p) => p[0])
   const ys = points.map((p) => p[1])
@@ -42,6 +42,10 @@ export function PlanPiece({ points, lettres = [], valeurs = true, ferme = true }
           x1={px(points[points.length - 1])[0]} y1={px(points[points.length - 1])[1]} x2={px(points[0])[0]} y2={px(points[0])[1]}
         />
       )}
+      {rouges.map((i) => {
+        const [a, b] = [px(points[i]), px(points[(i + 1) % points.length])]
+        return <line key={`r${i}`} className="croise" x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />
+      })}
       {Array.from({ length: nbCotes }, (_, i) => {
         const a = points[i]
         const b = points[(i + 1) % points.length]
@@ -142,6 +146,7 @@ export function MurParMur({ murs, onChange }: { murs: Mur[]; onChange: (m: Mur[]
   const lignes: Mur[] = [...murs, { longueur: null, virage: 'G' }]
   const r = polygoneMurs(murs)
   const incomplet = murs.some((m) => m.longueur === null)
+  const nomMur = (i: number) => (i < murs.length ? String(i + 1) : `${i + 1} (calculé)`)
   // on enregistre sans les lignes vides de la fin : la dernière ligne vide attend le mur suivant
   const enregistrer = (l: Mur[]) => {
     let n = l.length
@@ -151,7 +156,12 @@ export function MurParMur({ murs, onChange }: { murs: Mur[]; onChange: (m: Mur[]
   const maj = (i: number, m: Partial<Mur>) => enregistrer(lignes.map((x, j) => (j === i ? { ...x, ...m } : x)))
   return (
     <>
-      {r.points.length >= 2 && <PlanPiece points={r.points} ferme={r.ferme} />}
+      {r.points.length >= 2 && <PlanPiece points={r.points} ferme={r.ferme} rouges={r.croise ?? []} />}
+      {r.croise && (
+        <p className="alerte" role="alert">
+          {`Le mur ${nomMur(r.croise[0])} et le mur ${nomMur(r.croise[1])} se croisent (en rouge sur le plan) : une pièce ne peut pas se couper elle-même. Corrigez une longueur ou le sens d’un virage ; la surface sera calculée ensuite.`}
+        </p>
+      )}
       <p className="aide">Partez d’un coin et faites le tour de la pièce. Pour chaque mur : sa longueur, puis le sens où vous tournez au coin.</p>
       <ol className="murs">
         {lignes.map((m, i) => (
@@ -184,7 +194,7 @@ export function MurParMur({ murs, onChange }: { murs: Mur[]; onChange: (m: Mur[]
         <p className="note">Il manque la longueur d’un mur.</p>
       ) : murs.length < 3 ? (
         <p className="note">Saisissez au moins 3 murs : le dernier se calcule tout seul.</p>
-      ) : r.ferme ? (
+      ) : r.croise ? null : r.ferme ? (
         <p className="statut-forme">
           <Pastille ton="ok">La pièce se ferme</Pastille> Dernier mur calculé : {fmtNombre(r.dernier ?? 0, 2)} m · {fmtNombre(aireGauss(r.points), 2)} m²
         </p>

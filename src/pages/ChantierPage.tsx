@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { Copy, DoorOpen, Trash2 } from 'lucide-react'
 import { useStore } from '../store'
 import { Page, AjoutNom, Introuvable } from '../ui/Page'
-import { BandeTotal, Vide } from '../ui/Composants'
+import { BandeTotal, OngletsChantier, Vide } from '../ui/Composants'
 import { devisGlobal, totalPiece } from '../calculs/chantier'
 import { fmtEuro, fmtNombre } from '../calculs/format'
 import { deriverPiece, DIMENSIONS_VIDES } from '../calculs/piece'
@@ -23,6 +23,7 @@ export function ChantierPage() {
 
   return (
     <Page titre={chantier.nom} retour="/">
+      <OngletsChantier cid={chantier.id} />
       <BandeTotal libelle="Total du chantier TTC" total={total} cid={chantier.id} />
 
       <h2 className="titre-section">Pièces</h2>

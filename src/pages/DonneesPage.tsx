@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { FolderOpen, Save, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { photosPourSauvegarde, remplacerPhotos, toutesLesPhotos } from '../ui/photosStockage'
+import { tailleBase64 } from '../calculs/photos'
 import { useStore } from '../store'
 import { Page } from '../ui/Page'
 import { exporterDonnees, lireSauvegarde, nomFichierSauvegarde } from '../calculs/donnees'
@@ -9,6 +11,14 @@ export function DonneesPage() {
   const { etat, remplacerEtat } = useStore()
   const [message, setMessage] = useState<{ texte: string; ok: boolean } | null>(null)
   const [protege, setProtege] = useState<boolean | null>(null)
+  const [avecPhotos, setAvecPhotos] = useState(false)
+  const [photos, setPhotos] = useState<{ nb: number; octets: number }>({ nb: 0, octets: 0 })
+  const [enCours, setEnCours] = useState(false)
+
+  useEffect(() => {
+    toutesLesPhotos().then((l) => setPhotos({ nb: l.length, octets: l.reduce((s, p) => s + p.blob.size, 0) }), () => {})
+  }, [])
+  const mo = (o: number) => `${(o / 1_000_000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Mo`
 
   useEffect(() => {
     navigator.storage?.persist?.().then(setProtege, () => setProtege(null))
@@ -16,7 +26,17 @@ export function DonneesPage() {
 
   const exporter = async () => {
     const nom = nomFichierSauvegarde()
-    const fichier = new File([exporterDonnees(etat)], nom, { type: 'application/json' })
+    setEnCours(true)
+    let texte: string
+    try {
+      texte = exporterDonnees(etat, new Date(), avecPhotos ? await photosPourSauvegarde() : undefined)
+    } catch {
+      setMessage({ ok: false, texte: 'Les photos n’ont pas pu être lues : décochez « Inclure les photos » pour sauvegarder le reste.' })
+      return
+    } finally {
+      setEnCours(false)
+    }
+    const fichier = new File([texte], nom, { type: 'application/json' })
     if (navigator.canShare?.({ files: [fichier] })) {
       try {
         await navigator.share({ files: [fichier], title: nom })
@@ -43,9 +63,18 @@ export function DonneesPage() {
       return
     }
     const n = lu.etat.chantiers.length
-    if (!window.confirm(`Remplacer toutes vos données (${etat.chantiers.length} chantier(s)) par celles du fichier (${n} chantier(s)) ?`)) return
+    const np = lu.photos.length
+    const question = np
+      ? `Remplacer toutes vos données et vos photos par celles du fichier (${n} chantier(s), ${np} photo(s)) ?`
+      : `Remplacer toutes vos données (${etat.chantiers.length} chantier(s)) par celles du fichier (${n} chantier(s)) ? Vos photos actuelles sont gardées.`
+    if (!window.confirm(question)) return
     remplacerEtat(lu.etat)
-    setMessage({ ok: true, texte: `Sauvegarde restaurée : ${n} chantier(s).` })
+    try {
+      if (np) await remplacerPhotos(lu.photos)
+      setMessage({ ok: true, texte: `Sauvegarde restaurée : ${n} chantier(s)${np ? `, ${np} photo(s)` : ''}.` })
+    } catch {
+      setMessage({ ok: false, texte: `Chantiers restaurés, mais les photos n’ont pas pu être enregistrées (place insuffisante ?).` })
+    }
   }
 
   return (
@@ -54,7 +83,20 @@ export function DonneesPage() {
         Chantiers, pièces, travaux, vos prix et vos marges sont enregistrés seulement sur ce téléphone. Envoyez la sauvegarde
         ailleurs (Drive, e-mail…) pour la retrouver sur un autre téléphone.
       </p>
-      <button className="bouton principal large" onClick={exporter}>
+      {photos.nb > 0 && (
+        <label className="champ interrupteur">
+          <span className="textes-interrupteur">
+            <span className="etiquette">Inclure les photos</span>
+            <small className="aide">
+              {photos.nb} photo(s) : le fichier passera d’environ {mo(new Blob([exporterDonnees(etat)]).size)} à{' '}
+              {mo(new Blob([exporterDonnees(etat)]).size + tailleBase64(photos.octets))}. Un gros fichier peut être refusé par certaines messageries.
+            </small>
+          </span>
+          <input type="checkbox" checked={avecPhotos} onChange={(ev) => setAvecPhotos(ev.target.checked)} />
+          <span className="glissiere" aria-hidden="true" />
+        </label>
+      )}
+      <button className="bouton principal large" onClick={exporter} disabled={enCours}>
         <Save /> Sauvegarder dans un fichier
       </button>
       <label className="bouton large">

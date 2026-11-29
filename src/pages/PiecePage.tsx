@@ -12,6 +12,7 @@ import { fmtEuro, fmtNombre, normaliser } from '../calculs/format'
 import { DIMENSIONS_VIDES, contourPiece, deriverPiece, modeForme, type Dimensions, type Point } from '../calculs/piece'
 import { ChoixForme, FormePrete, MurParMur, PlanPiece, changerMode } from '../ui/DessinPiece'
 import { ChampNombre } from '../ui/Champs'
+import { Photos } from '../ui/Photos'
 
 /** Petit plan de la pièce à l'échelle (contour connu) */
 function MiniPlan({ points }: { points: Point[] }) {
@@ -243,6 +244,8 @@ export function PiecePage() {
           <div className="collant-bas">{boutonAjout}</div>
         </>
       )}
+
+      <Photos cid={chantier.id} pid={piece.id} titre="Photos de la pièce" />
 
       <FeuilleBasse titre="Ajouter un travail" ouvert={params.has('ajout')} onFermer={fermer}>
         <ChoixTravail base={base} />

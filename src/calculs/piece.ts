@@ -83,7 +83,7 @@ export function polygoneForme(type: TypeForme, c: number[]): { points: Point[]; 
  * Mur par mur : chaque mur saisi avance puis tourne de 90°. Le dernier mur, calculé, revient au départ.
  * La forme se ferme si le départ est droit devant après le dernier virage.
  */
-export function polygoneMurs(murs: Mur[]): { points: Point[]; ferme: boolean; dernier: number | null; ecart: number } {
+export function polygoneMurs(murs: Mur[]): { points: Point[]; ferme: boolean; dernier: number | null; ecart: number; croise: [number, number] | null } {
   let x = 0
   let y = 0
   let dx = 1
@@ -91,7 +91,7 @@ export function polygoneMurs(murs: Mur[]): { points: Point[]; ferme: boolean; de
   const points: Point[] = [[0, 0]]
   for (const m of murs) {
     const l = pos(m.longueur)
-    if (!l) return { points, ferme: false, dernier: null, ecart: 0 }
+    if (!l) return { points, ferme: false, dernier: null, ecart: 0, croise: croisement(points, false) }
     x += dx * l
     y += dy * l
     points.push([r2(x), r2(y)])
@@ -100,7 +100,46 @@ export function polygoneMurs(murs: Mur[]): { points: Point[]; ferme: boolean; de
   const devant = -x * dx - y * dy // distance jusqu'au départ, droit devant
   const cote = Math.abs(-x * dy + y * dx) // écart sur le côté
   const ferme = murs.length >= 3 && cote < 0.005 && devant > 0.005
-  return { points, ferme, dernier: ferme ? r2(devant) : null, ecart: r2(Math.hypot(x, y)) }
+  return { points, ferme, dernier: ferme ? r2(devant) : null, ecart: r2(Math.hypot(x, y)), croise: croisement(points, ferme) }
+}
+
+const EPS = 1e-6
+const orient = (p: Point, q: Point, r: Point) => {
+  const v = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+  return Math.abs(v) < EPS ? 0 : Math.sign(v)
+}
+const surSegment = (p: Point, q: Point, r: Point) =>
+  Math.min(p[0], r[0]) - EPS <= q[0] && q[0] <= Math.max(p[0], r[0]) + EPS && Math.min(p[1], r[1]) - EPS <= q[1] && q[1] <= Math.max(p[1], r[1]) + EPS
+
+/** Les segments [a b] et [c d] se coupent ou se touchent (extrémités comprises) */
+export function segmentsSeCoupent(a: Point, b: Point, c: Point, d: Point): boolean {
+  const [o1, o2, o3, o4] = [orient(a, b, c), orient(a, b, d), orient(c, d, a), orient(c, d, b)]
+  if (o1 * o2 < 0 && o3 * o4 < 0) return true
+  return (o1 === 0 && surSegment(a, c, b)) || (o2 === 0 && surSegment(a, d, b)) || (o3 === 0 && surSegment(c, a, d)) || (o4 === 0 && surSegment(c, b, d))
+}
+
+/**
+ * Premiers murs (numérotés à partir de 0) qui se croisent, se touchent ou se superposent, sinon null.
+ * `ferme` : le mur calculé qui revient au départ compte aussi (dernier numéro).
+ */
+export function croisement(points: Point[], ferme: boolean): [number, number] | null {
+  const segs: [Point, Point][] = points.slice(0, -1).map((p, i) => [p, points[i + 1]])
+  if (ferme && points.length > 2) segs.push([points[points.length - 1], points[0]])
+  const n = segs.length
+  for (let i = 0; i < n; i++)
+    for (let j = i + 1; j < n; j++) {
+      const [a, b] = segs[i]
+      const [c, d] = segs[j]
+      const voisins = j === i + 1 || (ferme && i === 0 && j === n - 1)
+      if (voisins) {
+        // deux murs qui se suivent ne partagent qu'un coin, sauf s'ils repartent l'un sur l'autre
+        const [u, v] = [[b[0] - a[0], b[1] - a[1]], [d[0] - c[0], d[1] - c[1]]]
+        if (Math.abs(u[0] * v[1] - u[1] * v[0]) < EPS && u[0] * v[0] + u[1] * v[1] < 0) return [i, j]
+        continue
+      }
+      if (segmentsSeCoupent(a, b, c, d)) return [i, j]
+    }
+  return null
 }
 
 /** Aire d'un polygone (formule de Gauss, « du lacet ») */
@@ -134,7 +173,7 @@ export function contourPiece(d: Dimensions): Point[] | null {
   }
   if (mode === 'murs') {
     const r = polygoneMurs(d.forme?.murs ?? [])
-    return r.ferme ? r.points : null
+    return r.ferme && !r.croise ? r.points : null
   }
   const r = polygoneForme(mode, cotesDe(d.forme, mode))
   return 'points' in r ? r.points : null

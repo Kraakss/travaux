@@ -1,7 +1,8 @@
 // État de l'appli, sauvegardé dans le navigateur (localStorage).
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { PERTES_DEFAUT, type Entrees, type Pertes } from './calculs/commun'
-import { changerDimensions, copierChantier, copierPiece, type Chantier, type Piece, type Travail } from './calculs/chantier'
+import { changerDimensions, copierChantier, copierPiece, type Chantier, type Depense, type Piece, type Travail } from './calculs/chantier'
+import { supprimerPhotosDe } from './ui/photosStockage'
 import { DIMENSIONS_VIDES, type Dimensions } from './calculs/piece'
 import type { Prix } from './calculs/devis'
 import { fusionnerPrixEnLigne, type PrixEnLigne, type PrixModifie } from './calculs/prix'
@@ -25,6 +26,11 @@ function charger(): Etat {
   }
 }
 
+// photos rangées à part (IndexedDB) : effacées en arrière-plan avec ce qui les porte
+const nettoyerPhotos = (cid: string, pid?: string, tid?: string) => {
+  if (typeof indexedDB !== 'undefined') supprimerPhotosDe(cid, pid, tid).catch(() => {})
+}
+
 export function nouvelId(): string {
   try {
     if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
@@ -46,6 +52,10 @@ interface Store {
   /** Nouvelles dimensions de la pièce : met à jour les champs liés des travaux */
   modifierDimensions: (cid: string, pid: string, dims: Dimensions) => void
   supprimerTravail: (cid: string, pid: string, tid: string) => void
+  ajouterDepense: (cid: string, d: Omit<Depense, 'id'>) => void
+  supprimerDepense: (cid: string, id: string) => void
+  /** Prix payé d'une ligne cochée de la liste de courses (null = effacer) */
+  setPaye: (cid: string, cle: string, montant: number | null) => void
   dupliquerChantier: (cid: string) => void
   dupliquerPiece: (cid: string, pid: string) => void
   /** Liste de courses : coche ou décoche une ligne */
@@ -102,20 +112,37 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setEtat((e) => ({ ...e, chantiers: [c, ...e.chantiers] }))
         return id
       },
-      supprimerChantier: (id) => setEtat((e) => ({ ...e, chantiers: e.chantiers.filter((c) => c.id !== id) })),
+      supprimerChantier: (id) => {
+        setEtat((e) => ({ ...e, chantiers: e.chantiers.filter((c) => c.id !== id) }))
+        nettoyerPhotos(id)
+      },
       ajouterPiece: (cid, nom) => {
         const id = nouvelId()
         majChantier(cid, (c) => ({ ...c, pieces: [...c.pieces, { id, nom: nom.trim() || 'Pièce sans nom', travaux: [], dims: { ...DIMENSIONS_VIDES } }] }))
         return id
       },
-      supprimerPiece: (cid, pid) => majChantier(cid, (c) => ({ ...c, pieces: c.pieces.filter((p) => p.id !== pid) })),
+      supprimerPiece: (cid, pid) => {
+        majChantier(cid, (c) => ({ ...c, pieces: c.pieces.filter((p) => p.id !== pid) }))
+        nettoyerPhotos(cid, pid)
+      },
       ajouterTravail: (cid, pid, categorie, entrees, liens) =>
         majPiece(cid, pid, (p) => ({ ...p, travaux: [...p.travaux, { id: nouvelId(), categorie, entrees, liens } as Travail] })),
       modifierTravail: (cid, pid, tid, entrees, liens) =>
         majPiece(cid, pid, (p) => ({ ...p, travaux: p.travaux.map((t) => (t.id === tid ? { ...t, entrees, liens } : t)) })),
       modifierDimensions: (cid, pid, dims) => majPiece(cid, pid, (p) => changerDimensions(p, dims)),
-      supprimerTravail: (cid, pid, tid) =>
-        majPiece(cid, pid, (p) => ({ ...p, travaux: p.travaux.filter((t) => t.id !== tid) })),
+      supprimerTravail: (cid, pid, tid) => {
+        majPiece(cid, pid, (p) => ({ ...p, travaux: p.travaux.filter((t) => t.id !== tid) }))
+        nettoyerPhotos(cid, pid, tid)
+      },
+      ajouterDepense: (cid, d) => majChantier(cid, (c) => ({ ...c, depenses: [{ ...d, id: nouvelId() }, ...(c.depenses ?? [])] })),
+      supprimerDepense: (cid, id) => majChantier(cid, (c) => ({ ...c, depenses: (c.depenses ?? []).filter((d) => d.id !== id) })),
+      setPaye: (cid, cle, montant) =>
+        majChantier(cid, (c) => {
+          const payes = { ...c.payes }
+          if (montant === null) delete payes[cle]
+          else payes[cle] = montant
+          return { ...c, payes }
+        }),
       dupliquerChantier: (cid) =>
         setEtat((e) => {
           const i = e.chantiers.findIndex((c) => c.id === cid)

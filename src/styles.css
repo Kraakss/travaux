@@ -329,6 +329,9 @@ button.lien.libre { background: var(--surface-2); color: var(--discret); min-hei
   .imp-total { display: flex; justify-content: space-between; align-items: baseline; border: 2pt solid #000; padding: 6pt 8pt; margin-top: 6pt; break-inside: avoid; }
   .imp-total strong { font-size: 15pt; }
   .imp-courses { break-before: page; }
+  .imp-depenses { break-inside: avoid; margin-top: 14pt; }
+  .imp-depenses h2 { font-size: 12.5pt; margin-bottom: 4pt; }
+  .imp-liste-depenses { margin-top: 8pt; }
   .imp-courses ul { list-style: none; margin: 0; padding: 0; }
   .imp-courses li { break-inside: avoid; padding: 5pt 0; border-bottom: .5pt solid #bbb; }
   .imp-courses .case { display: inline-block; width: 9pt; height: 9pt; border: 1pt solid #000; margin-right: 6pt; vertical-align: -1pt; }
@@ -366,3 +369,44 @@ button.lien.libre { background: var(--surface-2); color: var(--discret); min-hei
 .statut-forme { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); padding-bottom: var(--e-2); }
 .segments.trois { display: grid; grid-template-columns: repeat(3, 1fr); }
 .segment .detail { font-size: .78rem; font-weight: 400; }
+.plan-piece .croise { stroke: var(--danger); stroke-width: 5; stroke-linecap: round; }
+
+/* ---------- Dépenses : onglets et jauge prévu / dépensé ---------- */
+:root { --vert: light-dark(#1a7f37, #4ade80); --orange: light-dark(#c2410c, #fb923c); --orange-fond: light-dark(#ffedd5, #431407); --orange-texte: light-dark(#9a3412, #fdba74); }
+.onglets-chantier { display: grid; grid-template-columns: 1fr 1fr; }
+.onglets-chantier a { display: grid; place-items: center; text-decoration: none; color: var(--texte); }
+.onglets-chantier a.actif { color: var(--surface); }
+.pastille.depasse { background: var(--orange-fond); color: var(--orange-texte); }
+.jauge { display: flex; flex-direction: column; gap: var(--e-2); }
+.jauge-chiffres { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--e-1) var(--e-2); font-size: .95rem; }
+.jauge-barre { position: relative; height: 12px; border-radius: 6px; background: var(--surface-2); }
+.jauge.grande .jauge-barre { height: 22px; border-radius: 11px; }
+.jauge.grande .jauge-chiffres strong { font-size: 1.6rem; }
+.jauge-barre .rempli { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--vert); }
+.jauge-barre .rempli.depasse { background: var(--orange); }
+.jauge-barre .repere { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--texte); }
+.bilan { background: var(--surface); border: 2px solid var(--texte); border-radius: var(--r-l); padding: var(--e-4); }
+.ligne-bilan { display: flex; flex-direction: column; gap: var(--e-2); padding: var(--e-3) 0; border-top: 1px solid var(--trait); }
+.ligne-bilan:first-child { border-top: 0; }
+.ligne-bilan strong.nom { font-size: 1.02rem; }
+input[type='date'] { width: 100%; min-height: 52px; padding: 0 var(--e-3); font-size: 1.1rem; border: 2px solid var(--trait-fort); border-radius: var(--r-s); background: var(--surface); color: var(--texte); }
+.paye { display: flex; align-items: center; gap: var(--e-2); padding: 0 0 var(--e-2) 40px; }
+.paye .avec-unite { max-width: 170px; }
+.paye input { min-height: 48px; font-size: 1rem; }
+
+/* ---------- Photos ---------- */
+.photos .titre-section { display: flex; align-items: center; gap: var(--e-2); }
+.photos .nb { color: var(--discret); font-weight: 400; }
+.photo-grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e-2); }
+.photo-vignette, .photo-ajout { aspect-ratio: 1; border-radius: var(--r-m); overflow: hidden; padding: 0; border: 0; cursor: pointer; }
+.photo-vignette img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-ajout { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 2px dashed var(--trait-fort); background: var(--surface); font-weight: 700; }
+.photo-ajout.occupe { opacity: .6; }
+.visionneuse { width: 100%; max-width: 640px; max-height: 100dvh; margin: auto; padding: var(--e-3); border: 0; background: #000; color: #fff; }
+.visionneuse::backdrop { background: rgb(0 0 0 / .85); }
+.visionneuse img { display: block; width: 100%; max-height: 72dvh; object-fit: contain; }
+.visionneuse-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-2); padding-top: var(--e-3); }
+.visionneuse .bouton { background: #1b1e23; color: #fff; border-color: #6b747e; }
+.visionneuse .bouton.danger { color: #ff8a80; border-color: #ff8a80; }
+.formulaire.sans-cadre { border: 0; padding: 0; background: none; }
+.deux-champs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-3); }

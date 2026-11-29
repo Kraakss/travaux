@@ -14,6 +14,7 @@ import { SourcesPage } from './pages/SourcesPage'
 import { CoursesPage } from './pages/CoursesPage'
 import { DonneesPage } from './pages/DonneesPage'
 import { VerifierPrixPage } from './pages/VerifierPrixPage'
+import { DepensesPage } from './pages/DepensesPage'
 import { Introuvable } from './ui/Page'
 
 export default function App() {
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="/chantier/:cid" element={<ChantierPage />} />
           <Route path="/chantier/:cid/devis" element={<DevisPage />} />
           <Route path="/chantier/:cid/courses" element={<CoursesPage />} />
+          <Route path="/chantier/:cid/depenses" element={<DepensesPage />} />
           <Route path="/chantier/:cid/piece/:pid" element={<PiecePage />} />
           <Route path="/chantier/:cid/piece/:pid/nouveau/:cat" element={<SaisieTravail />} />
           <Route path="/chantier/:cid/piece/:pid/travail/:tid" element={<SaisieTravail />} />

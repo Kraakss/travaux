@@ -2,12 +2,13 @@
 import { PERTES_DEFAUT, type Pertes } from './commun'
 import type { Chantier } from './chantier'
 import { migrerPrix, type PrixModifie } from './prix'
+import { lirePhotosSauvegarde, type PhotoSauvegardee } from './photos'
 
 /**
  * Version du format des fichiers de sauvegarde. 1 = sans dimensions de pièce : toujours accepté,
  * car `piece.dims` et `travail.liens` absents veulent dire « pièce sans dimensions, travail non lié ».
  */
-export const FORMAT_SAUVEGARDE = 2
+export const FORMAT_SAUVEGARDE = 3 // 2 : dimensions de pièce ; 3 : dépenses (photos à part, facultatives)
 
 export interface MajPrix {
   /** Date du fichier de prix reçu (prix.json) */
@@ -56,15 +57,19 @@ export function nomFichierSauvegarde(d = new Date()): string {
   return `travaux-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`
 }
 
-export function exporterDonnees(etat: Etat, d = new Date()): string {
-  return JSON.stringify({ appli: 'travaux', format: FORMAT_SAUVEGARDE, exporteLe: d.toISOString(), ...etat }, null, 1)
+/** `photos` : seulement si l'utilisateur choisit « Inclure les photos » */
+export function exporterDonnees(etat: Etat, d = new Date(), photos?: PhotoSauvegardee[]): string {
+  return JSON.stringify({ appli: 'travaux', format: FORMAT_SAUVEGARDE, exporteLe: d.toISOString(), ...etat, ...(photos ? { photos } : {}) }, null, 1)
 }
 
 const estTexte = (x: unknown) => typeof x === 'string'
 const estObjet = (x: unknown) => !!x && typeof x === 'object' && !Array.isArray(x)
+const depenseValide = (d: any) =>
+  estObjet(d) && estTexte(d.id) && estTexte(d.date) && estTexte(d.libelle) && estTexte(d.magasin) &&
+  typeof d.montant === 'number' && Number.isFinite(d.montant) && d.montant >= 0 && (d.pieceId === undefined || estTexte(d.pieceId))
 
 /** Lit un fichier de sauvegarde : vérifie sa forme avant de remplacer quoi que ce soit. */
-export function lireSauvegarde(texte: string, versionPrix: number): { ok: true; etat: Etat } | { ok: false; erreur: string } {
+export function lireSauvegarde(texte: string, versionPrix: number): { ok: true; etat: Etat; photos: PhotoSauvegardee[] } | { ok: false; erreur: string } {
   let o: any
   try {
     o = JSON.parse(texte)
@@ -79,6 +84,8 @@ export function lireSauvegarde(texte: string, versionPrix: number): { ok: true; 
   const valide = o.chantiers.every(
     (c: any) =>
       estObjet(c) && estTexte(c.id) && estTexte(c.nom) && Array.isArray(c.pieces) &&
+      (c.depenses === undefined || (Array.isArray(c.depenses) && c.depenses.every(depenseValide))) &&
+      (c.payes === undefined || (estObjet(c.payes) && Object.values(c.payes).every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0))) &&
       c.pieces.every(
         (p: any) =>
           estObjet(p) && estTexte(p.id) && estTexte(p.nom) && Array.isArray(p.travaux) &&
@@ -95,5 +102,5 @@ export function lireSauvegarde(texte: string, versionPrix: number): { ok: true; 
   const etat = normaliserEtat(o, versionPrix)
   // prix négatifs ou non finis : ignorés
   for (const [id, p] of Object.entries(etat.prix)) if (!Number.isFinite(p.valeur) || p.valeur < 0) delete etat.prix[id]
-  return { ok: true, etat }
+  return { ok: true, etat, photos: lirePhotosSauvegarde(o.photos) }
 }

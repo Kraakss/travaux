@@ -1,8 +1,9 @@
 // Composants réutilisables du système de design (voir docs/design.md et styles.css).
 import { useEffect, useRef, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { FileText, Search, ShoppingCart, X, type LucideIcon } from 'lucide-react'
-import { fmtEuro } from '../calculs/format'
+import { fmtEuro, fmtNombre } from '../calculs/format'
+import { ecartBudget } from '../calculs/chantier'
 
 /** Écran vide : dit quoi faire, avec une seule action. */
 export function Vide({ icone: Icone, titre, texte, children }: { icone: LucideIcon; titre: string; texte: string; children?: ReactNode }) {
@@ -82,5 +83,53 @@ export function Recherche({ valeur, onChange, placeholder }: { valeur: string; o
       <Search size={22} />
       <input type="search" placeholder={placeholder} aria-label={placeholder} value={valeur} onChange={(ev) => onChange(ev.target.value)} />
     </label>
+  )
+}
+
+/** Onglets d'un chantier : pièces et dépenses */
+export function OngletsChantier({ cid }: { cid: string }) {
+  const classe = ({ isActive }: { isActive: boolean }) => (isActive ? 'segment actif' : 'segment')
+  return (
+    <nav className="segments onglets-chantier" aria-label="Vue du chantier">
+      <NavLink to={`/chantier/${cid}`} end className={classe}>
+        Pièces
+      </NavLink>
+      <NavLink to={`/chantier/${cid}/depenses`} className={classe}>
+        Dépenses
+      </NavLink>
+    </nav>
+  )
+}
+
+/** Jauge prévu / dépensé : trait à 100 % du prévu, vert en dessous, orange au-dessus. */
+export function Jauge({ prevu, depense, grande }: { prevu: number; depense: number; grande?: boolean }) {
+  const { euros, pourcent } = ecartBudget(prevu, depense)
+  const depasse = euros > 0
+  const ratio = prevu > 0 ? depense / prevu : depense > 0 ? 2 : 0
+  const PLAFOND = 1.25 // la jauge montre jusqu'à 125 % du prévu
+  return (
+    <div className={grande ? 'jauge grande' : 'jauge'}>
+      <div className="jauge-chiffres">
+        <span>
+          <strong>{fmtEuro(depense)}</strong> dépensés sur {fmtEuro(prevu)} prévus
+        </span>
+        <span className={depasse ? 'pastille depasse' : 'pastille ok'}>
+          {euros > 0 ? '+' : ''}
+          {fmtEuro(euros)}
+          {pourcent !== null && ` (${pourcent > 0 ? '+' : ''}${fmtNombre(pourcent, 1)} %)`}
+        </span>
+      </div>
+      <div
+        className="jauge-barre"
+        role="meter"
+        aria-valuemin={0}
+        aria-valuemax={Math.max(prevu, depense)}
+        aria-valuenow={depense}
+        aria-label={depasse ? 'Dépenses au-dessus du prévu' : 'Dépenses sous le prévu'}
+      >
+        <span className={depasse ? 'rempli depasse' : 'rempli'} style={{ width: `${(Math.min(ratio, PLAFOND) / PLAFOND) * 100}%` }} />
+        <span className="repere" style={{ left: `${(1 / PLAFOND) * 100}%` }} />
+      </div>
+    </div>
   )
 }

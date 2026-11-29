@@ -4,7 +4,7 @@ import { Check, ClipboardList, Printer, Share2, ShoppingCart } from 'lucide-reac
 import { Vide } from '../ui/Composants'
 import { useStore } from '../store'
 import { Page, Introuvable } from '../ui/Page'
-import { devisGlobal, devisParPiece, totalPiece, type Chantier } from '../calculs/chantier'
+import { bilanDepenses, devisGlobal, devisParPiece, ecartBudget, totalPiece, type Chantier } from '../calculs/chantier'
 import type { Devis } from '../calculs/devis'
 import { fmtEuro, fmtNombre } from '../calculs/format'
 import { texteDevis } from '../calculs/texte'
@@ -29,7 +29,7 @@ async function copier(texte: string): Promise<boolean> {
 }
 
 /** Version imprimable A4 du devis (cachée à l'écran) */
-function DevisImprime({ chantier, devis, parPiece, avecCourses }: { chantier: Chantier; devis: Devis; parPiece: { nom: string; devis: Devis }[]; avecCourses: boolean }) {
+function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan }: { chantier: Chantier; devis: Devis; parPiece: { nom: string; devis: Devis }[]; avecCourses: boolean; bilan: ReturnType<typeof bilanDepenses> | null }) {
   const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
   return (
     <div className="impression">
@@ -83,6 +83,69 @@ function DevisImprime({ chantier, devis, parPiece, avecCourses }: { chantier: Ch
         Estimation, prix indicatifs. Le total général regroupe les achats de tout le chantier avant d’arrondir : il peut être
         inférieur à la somme des pièces.
       </p>
+      {bilan && (
+        <section className="imp-depenses">
+          <h2>Suivi des dépenses</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Pièce</th>
+                <th className="num">Prévu TTC</th>
+                <th className="num">Dépensé TTC</th>
+                <th className="num">Écart</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...bilan.pieces, bilan.horsPiece].filter((l) => l.prevu || l.depense).map((l) => {
+                const e = l.prevu !== null ? ecartBudget(l.prevu, l.depense) : null
+                return (
+                  <tr key={l.id || 'hors'}>
+                    <td>{l.nom}</td>
+                    <td className="num">{l.prevu !== null ? fmtEuro(l.prevu) : '–'}</td>
+                    <td className="num">{fmtEuro(l.depense)}</td>
+                    <td className="num">{e ? `${e.euros > 0 ? '+' : ''}${fmtEuro(e.euros)}${e.pourcent !== null ? ` (${e.pourcent > 0 ? '+' : ''}${fmtNombre(e.pourcent, 1)} %)` : ''}` : '–'}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>Total</td>
+                <td className="num">{fmtEuro(bilan.total.prevu)}</td>
+                <td className="num">{fmtEuro(bilan.total.depense)}</td>
+                <td className="num">
+                  {(() => {
+                    const e = ecartBudget(bilan.total.prevu, bilan.total.depense)
+                    return `${e.euros > 0 ? '+' : ''}${fmtEuro(e.euros)}${e.pourcent !== null ? ` (${e.pourcent > 0 ? '+' : ''}${fmtNombre(e.pourcent, 1)} %)` : ''}`
+                  })()}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+          {(chantier.depenses ?? []).length > 0 && (
+            <table className="imp-liste-depenses">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Achat</th>
+                  <th>Magasin</th>
+                  <th className="num">Montant TTC</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...(chantier.depenses ?? [])].sort((a, b) => a.date.localeCompare(b.date)).map((d) => (
+                  <tr key={d.id}>
+                    <td>{new Date(`${d.date}T12:00`).toLocaleDateString('fr-FR')}</td>
+                    <td>{d.libelle}</td>
+                    <td>{d.magasin}</td>
+                    <td className="num">{fmtEuro(d.montant)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      )}
       {avecCourses && (
         <section className="imp-courses">
           <h2>Liste de courses</h2>
@@ -105,6 +168,7 @@ export function DevisPage() {
   const { etat, prixMap, choisirFormat } = useStore()
   const [message, setMessage] = useState('')
   const [avecCourses, setAvecCourses] = useState(false)
+  const [avecDepenses, setAvecDepenses] = useState(false)
   const chantier = etat.chantiers.find((c) => c.id === cid)
   const devis = useMemo(() => (chantier ? devisGlobal(chantier, etat.pertes, prixMap) : null), [chantier, etat.pertes, prixMap])
   if (!chantier || !devis) return <Introuvable quoi="Ce chantier" />
@@ -150,6 +214,11 @@ export function DevisPage() {
             <label className="champ interrupteur">
               <span className="etiquette">Inclure la liste de courses</span>
               <input type="checkbox" checked={avecCourses} onChange={(ev) => setAvecCourses(ev.target.checked)} />
+              <span className="glissiere" aria-hidden="true" />
+            </label>
+            <label className="champ interrupteur">
+              <span className="etiquette">Inclure le suivi des dépenses</span>
+              <input type="checkbox" checked={avecDepenses} onChange={(ev) => setAvecDepenses(ev.target.checked)} />
               <span className="glissiere" aria-hidden="true" />
             </label>
             <button className="bouton large" onClick={() => window.print()}>
@@ -260,7 +329,13 @@ export function DevisPage() {
         </details>
       )}
       </div>
-      <DevisImprime chantier={chantier} devis={devis} parPiece={devisParPiece(chantier, etat.pertes, prixMap)} avecCourses={avecCourses} />
+      <DevisImprime
+        chantier={chantier}
+        devis={devis}
+        parPiece={devisParPiece(chantier, etat.pertes, prixMap)}
+        avecCourses={avecCourses}
+        bilan={avecDepenses ? bilanDepenses(chantier, etat.pertes, prixMap) : null}
+      />
     </Page>
   )
 }
