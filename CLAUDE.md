@@ -46,3 +46,8 @@ Déployée sur GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Donnée
 - Préfère un seul gros prompt autonome à plusieurs petits : travailler seul jusqu'au bout.
 - Vérification minimale : tests, build, HTTP 200. Pas de captures d'écran.
 - Toujours indiquer le modèle et le niveau d'effort conseillés pour la tâche suivante.
+
+## Outils
+- Context7 : l'utiliser d'office pour la documentation de React, Vite, vite-plugin-pwa et Vitest.
+- Travail d'interface : skill frontend-design, avec ces contraintes : appli de chantier sur téléphone, lisible, gros boutons, peu d'informations par écran, rapide.
+- Playwright : seulement si Kevin le demande explicitement (consomme ses limites d'usage).
