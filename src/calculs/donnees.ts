@@ -3,6 +3,12 @@ import { PERTES_DEFAUT, type Pertes } from './commun'
 import type { Chantier } from './chantier'
 import { migrerPrix, type PrixModifie } from './prix'
 
+/**
+ * Version du format des fichiers de sauvegarde. 1 = sans dimensions de pièce : toujours accepté,
+ * car `piece.dims` et `travail.liens` absents veulent dire « pièce sans dimensions, travail non lié ».
+ */
+export const FORMAT_SAUVEGARDE = 2
+
 export interface MajPrix {
   /** Date du fichier de prix reçu (prix.json) */
   misAJour: string | null
@@ -51,7 +57,7 @@ export function nomFichierSauvegarde(d = new Date()): string {
 }
 
 export function exporterDonnees(etat: Etat, d = new Date()): string {
-  return JSON.stringify({ appli: 'travaux', exporteLe: d.toISOString(), ...etat }, null, 1)
+  return JSON.stringify({ appli: 'travaux', format: FORMAT_SAUVEGARDE, exporteLe: d.toISOString(), ...etat }, null, 1)
 }
 
 const estTexte = (x: unknown) => typeof x === 'string'
@@ -67,13 +73,21 @@ export function lireSauvegarde(texte: string, versionPrix: number): { ok: true; 
   }
   if (!estObjet(o) || o.appli !== 'travaux' || !Array.isArray(o.chantiers))
     return { ok: false, erreur: 'Ce fichier ne vient pas de l’appli Travaux.' }
+  // fichiers sans numéro de format = version 1, acceptés
+  if (typeof o.format === 'number' && o.format > FORMAT_SAUVEGARDE)
+    return { ok: false, erreur: 'Ce fichier vient d’une version plus récente de l’appli : mettez-la à jour.' }
   const valide = o.chantiers.every(
     (c: any) =>
       estObjet(c) && estTexte(c.id) && estTexte(c.nom) && Array.isArray(c.pieces) &&
       c.pieces.every(
         (p: any) =>
           estObjet(p) && estTexte(p.id) && estTexte(p.nom) && Array.isArray(p.travaux) &&
-          p.travaux.every((t: any) => estObjet(t) && estTexte(t.id) && estTexte(t.categorie) && estObjet(t.entrees)),
+          (p.dims === undefined || estObjet(p.dims)) &&
+          p.travaux.every(
+            (t: any) =>
+              estObjet(t) && estTexte(t.id) && estTexte(t.categorie) && estObjet(t.entrees) &&
+              (t.liens === undefined || (Array.isArray(t.liens) && t.liens.every(estTexte))),
+          ),
       ),
   )
   if (!valide) return { ok: false, erreur: 'Le fichier est abîmé : un chantier, une pièce ou un travail est incomplet.' }

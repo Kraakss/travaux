@@ -54,7 +54,7 @@ export function ChampNombre({
   )
 }
 
-function Pas({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+export function Pas({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   return (
     <div className="pas">
       <button type="button" onClick={() => onChange(Math.max(0, value - 1))} aria-label="Moins">
@@ -164,16 +164,48 @@ function ChampMulti({ options, value, onChange }: { options: { valeur: string; l
   )
 }
 
+/** Lien avec la pièce : icône (champ lié) ou bouton barré (champ libre, un tap reprend la valeur de la pièce). */
+function Lien({ lie, onRelier }: { lie: boolean; onRelier: () => void }) {
+  const icone = (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+      {!lie && <path d="M4 4l16 16" />}
+    </svg>
+  )
+  return lie ? (
+    <span className="lien" title="Lié à la pièce" aria-label="Lié à la pièce">
+      {icone} pièce
+    </span>
+  ) : (
+    <button type="button" className="lien libre" onClick={onRelier} aria-label="Reprendre la valeur de la pièce">
+      {icone} pièce
+    </button>
+  )
+}
+
 /** Formulaire généré à partir des champs d'une fiche. */
 export function FormulaireFiche({
-  fiche, entrees, onChange, pertes,
+  fiche, entrees, onChange, pertes, liens = [], liables = [], onRelier,
 }: {
   fiche: Fiche
   entrees: Entrees
   onChange: (e: Entrees) => void
   pertes: Pertes
+  /** Champs liés à la pièce */
+  liens?: string[]
+  /** Champs que la pièce peut remplir */
+  liables?: string[]
+  onRelier?: (id: string) => void
 }) {
   const set = (id: string, v: Entrees[string]) => onChange({ ...entrees, [id]: v })
+  const etiquette = (c: ChampDef) => (
+    <span className="etiquette">
+      {c.label}
+      {liables.includes(c.id) && <Lien lie={liens.includes(c.id)} onRelier={() => onRelier?.(c.id)} />}
+    </span>
+  )
+  // un bouton dans un <label> recevrait les taps du libellé : champ liable = <div>
+  const Bloc = (c: ChampDef) => (liables.includes(c.id) ? 'div' : 'label')
   const perteDef = fiche.perteDefaut ? fiche.perteDefaut(entrees, pertes) : null
 
   const rendre = (c: ChampDef) => {
@@ -186,21 +218,23 @@ export function FormulaireFiche({
             {c.label}
           </h3>
         )
-      case 'nombre':
+      case 'nombre': {
+        const Tag = Bloc(c)
         return (
-          <label key={c.id} className="champ">
-            <span className="etiquette">{c.label}</span>
+          <Tag key={c.id} className="champ">
+            {etiquette(c)}
             {c.aide && <small className="aide">{c.aide}</small>}
             <span className="avec-unite">
               <ChampNombre value={v as number | null} entier={c.entier} onChange={(x) => set(c.id, x)} />
               {c.unite ? <span>{c.unite}</span> : null}
             </span>
-          </label>
+          </Tag>
         )
+      }
       case 'choix':
         return (
           <div key={c.id} className="champ">
-            <span className="etiquette">{c.label}</span>
+            {etiquette(c)}
             <div className="segments">
               {c.options.map((o) => (
                 <button
@@ -247,7 +281,7 @@ export function FormulaireFiche({
       case 'ouvertures':
         return (
           <div key={c.id} className="champ">
-            <span className="etiquette">{c.label}</span>
+            {etiquette(c)}
             <ChampOuvertures def={c} value={v as Ouvertures} onChange={(x) => set(c.id, x)} />
           </div>
         )

@@ -218,3 +218,21 @@ details.options .formulaire { border: 0; padding: 0; background: none; }
 .course small { color: var(--discret); font-size: .8rem; }
 .course.fait .quoi { text-decoration: line-through; color: var(--discret); }
 .course .num { white-space: nowrap; font-weight: 600; }
+
+/* ----- Dimensions de la pièce ----- */
+.dims { background: var(--carte); border: 2px solid var(--principal); border-radius: var(--rayon); padding: 4px 12px; }
+.dims > summary { list-style: none; display: flex; align-items: center; gap: 12px; min-height: 64px; cursor: pointer; }
+.dims > summary::-webkit-details-marker { display: none; }
+.dims-resume { display: flex; flex-direction: column; min-width: 0; }
+.dims-resume strong { font-size: 1.35rem; color: var(--principal-fonce); }
+.dims-resume small { color: var(--discret); font-size: .85rem; }
+.plan { flex: none; width: 48px; height: 48px; }
+.plan rect { fill: #fff7ed; stroke: var(--principal); stroke-width: 2.5; }
+.plan.vide { display: grid; place-items: center; font-size: 1.8rem; }
+.mesures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 4px 0 10px; }
+.mesure { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: .9rem; }
+.mesure .avec-unite { gap: 4px; }
+.mesure .avec-unite input { padding: 0 8px; font-size: 1.15rem; }
+.dims .options .groupe, .dims .options .interrupteur { padding-bottom: 10px; }
+.lien { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 700; vertical-align: middle; background: #ffedd5; color: var(--principal-fonce); border: 0; }
+button.lien.libre { background: var(--fond); color: var(--discret); min-height: 32px; cursor: pointer; border: 1px dashed var(--bord); }

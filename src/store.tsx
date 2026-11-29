@@ -1,7 +1,8 @@
 // État de l'appli, sauvegardé dans le navigateur (localStorage).
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { PERTES_DEFAUT, type Entrees, type Pertes } from './calculs/commun'
-import { copierChantier, copierPiece, type Chantier, type Piece, type Travail } from './calculs/chantier'
+import { changerDimensions, copierChantier, copierPiece, type Chantier, type Piece, type Travail } from './calculs/chantier'
+import { DIMENSIONS_VIDES, type Dimensions } from './calculs/piece'
 import type { Prix } from './calculs/devis'
 import { fusionnerPrixEnLigne, type PrixEnLigne, type PrixModifie } from './calculs/prix'
 import { etatVide, normaliserEtat, type Etat, type MajPrix } from './calculs/donnees'
@@ -40,8 +41,10 @@ interface Store {
   supprimerChantier: (id: string) => void
   ajouterPiece: (cid: string, nom: string) => string
   supprimerPiece: (cid: string, pid: string) => void
-  ajouterTravail: (cid: string, pid: string, categorie: string, entrees: Entrees) => void
-  modifierTravail: (cid: string, pid: string, tid: string, entrees: Entrees) => void
+  ajouterTravail: (cid: string, pid: string, categorie: string, entrees: Entrees, liens: string[]) => void
+  modifierTravail: (cid: string, pid: string, tid: string, entrees: Entrees, liens: string[]) => void
+  /** Nouvelles dimensions de la pièce : met à jour les champs liés des travaux */
+  modifierDimensions: (cid: string, pid: string, dims: Dimensions) => void
   supprimerTravail: (cid: string, pid: string, tid: string) => void
   dupliquerChantier: (cid: string) => void
   dupliquerPiece: (cid: string, pid: string) => void
@@ -102,14 +105,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       supprimerChantier: (id) => setEtat((e) => ({ ...e, chantiers: e.chantiers.filter((c) => c.id !== id) })),
       ajouterPiece: (cid, nom) => {
         const id = nouvelId()
-        majChantier(cid, (c) => ({ ...c, pieces: [...c.pieces, { id, nom: nom.trim() || 'Pièce sans nom', travaux: [] }] }))
+        majChantier(cid, (c) => ({ ...c, pieces: [...c.pieces, { id, nom: nom.trim() || 'Pièce sans nom', travaux: [], dims: { ...DIMENSIONS_VIDES } }] }))
         return id
       },
       supprimerPiece: (cid, pid) => majChantier(cid, (c) => ({ ...c, pieces: c.pieces.filter((p) => p.id !== pid) })),
-      ajouterTravail: (cid, pid, categorie, entrees) =>
-        majPiece(cid, pid, (p) => ({ ...p, travaux: [...p.travaux, { id: nouvelId(), categorie, entrees } as Travail] })),
-      modifierTravail: (cid, pid, tid, entrees) =>
-        majPiece(cid, pid, (p) => ({ ...p, travaux: p.travaux.map((t) => (t.id === tid ? { ...t, entrees } : t)) })),
+      ajouterTravail: (cid, pid, categorie, entrees, liens) =>
+        majPiece(cid, pid, (p) => ({ ...p, travaux: [...p.travaux, { id: nouvelId(), categorie, entrees, liens } as Travail] })),
+      modifierTravail: (cid, pid, tid, entrees, liens) =>
+        majPiece(cid, pid, (p) => ({ ...p, travaux: p.travaux.map((t) => (t.id === tid ? { ...t, entrees, liens } : t)) })),
+      modifierDimensions: (cid, pid, dims) => majPiece(cid, pid, (p) => changerDimensions(p, dims)),
       supprimerTravail: (cid, pid, tid) =>
         majPiece(cid, pid, (p) => ({ ...p, travaux: p.travaux.filter((t) => t.id !== tid) })),
       dupliquerChantier: (cid) =>

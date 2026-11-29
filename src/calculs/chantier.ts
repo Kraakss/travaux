@@ -3,17 +3,32 @@ import { trouverFiche } from './index'
 import { construireDevis, type Devis, type Prix } from './devis'
 import { resultatVide, type Entrees, type Pertes, type Resultat } from './commun'
 import { GROUPES_PAR_ID } from '../data/materiaux'
+import { appliquerLiens, valeursPiece, type Dimensions } from './piece'
+
+/** Nouvelles dimensions : les champs encore liés de chaque travail suivent la pièce. */
+export function changerDimensions(p: Piece, dims: Dimensions): Piece {
+  return {
+    ...p,
+    dims,
+    travaux: p.travaux.map((t) =>
+      t.liens?.length ? { ...t, entrees: appliquerLiens(t.entrees, t.liens, valeursPiece(t.categorie, dims, p.nom)) } : t,
+    ),
+  }
+}
 
 export interface Travail {
   id: string
   categorie: string
   entrees: Entrees
+  /** Champs remplis par les dimensions de la pièce (absent = aucun, travaux d'avant) */
+  liens?: string[]
 }
 
 export interface Piece {
   id: string
   nom: string
   travaux: Travail[]
+  dims?: Dimensions
 }
 
 export interface Chantier {
