@@ -26,7 +26,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # 1) diagnostic (échecs, prix à vérifier, date du passage) : publié à chaque passage
+          # 1) diagnostic (échecs, prix à vérifier) : le script ne le réécrit que si son contenu change (dates ignorées),
+          #    donc il n'est publié (et le site redéployé) que dans ce cas
           git add public/prix-diagnostic.json
           # 2) prix : seulement si au moins un PRIX a changé (pas pour les seules dates)
           ancien=$(git show HEAD:public/prix.json | jq -c '.prix | map_values(.prix)')

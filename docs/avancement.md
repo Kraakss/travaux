@@ -69,3 +69,12 @@ Résultat : 278 tests unitaires et 9 tests navigateur réussis.
 
 ## Restant
 Aucune phase bloquée. Points à valider par l'utilisateur : voir le rapport final.
+
+---
+
+# Mission du 30/11/2026 (2) : diagnostic, plusieurs pièces, nouvelles fiches, main-d'œuvre
+
+## Phase 1 : diagnostic de prix (terminée)
+- Le script ne réécrit `public/prix-diagnostic.json` que si son contenu change, hors `verifieLe`, `date` et `lu` (`memeDiagnostic`, testé).
+  Le workflow ne publie donc (et ne redéploie) le diagnostic que dans ce cas ; les prix restent publiés seulement s'ils changent.
+- Choix simple noté : la comparaison est faite dans le script (testable) plutôt qu'en `jq` dans le workflow.

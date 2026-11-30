@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { ajouterHistorique, controlerOffre, extraireOffre, extrairePrix, mediane, variationSuspecte } from './maj-prix.mjs'
+import { ajouterHistorique, controlerOffre, extraireOffre, extrairePrix, mediane, memeDiagnostic, variationSuspecte } from './maj-prix.mjs'
 
 describe('Script de mise à jour des prix', () => {
   it('variation de plus de 25 % : à vérifier, pas appliquée', () => {
@@ -23,6 +23,15 @@ describe('Script de mise à jour des prix', () => {
     const page = (offres) => `<script type="application/ld+json">${JSON.stringify({ '@type': 'Product', offers: offres })}</script>`
     expect(extrairePrix(page({ price: '51.90' }))).toBe(51.9)
     expect(extrairePrix(page([{ price: 10 }, { price: 12 }]))).toBeNull()
+  })
+  it('diagnostic : seules les dates changent → identique (pas de publication) ; un échec en plus → différent', () => {
+    const echec = (date, lu) => ({ id: 'ciment', produit: 'Ciment', url: 'https://x', raison: 'accès refusé (HTTP 403)', date, lu })
+    const a = { version: 7, verifieLe: '2026-12-07T05:20:00Z', lus: 0, echecs: [echec('2026-12-07', '2026-12-07T05:20:00Z')], aVerifier: [] }
+    const b = { ...a, verifieLe: '2026-12-14T05:21:00Z', echecs: [echec('2026-12-14', '2026-12-14T05:21:00Z')] }
+    expect(memeDiagnostic(a, b)).toBe(true)
+    expect(memeDiagnostic(a, { ...b, echecs: [...b.echecs, { ...echec('2026-12-14'), id: 'sable' }] })).toBe(false)
+    expect(memeDiagnostic(a, { ...b, lus: 3 })).toBe(false)
+    expect(memeDiagnostic(null, b)).toBe(false)
   })
   it('médiane des produits comparables, jamais la moyenne', () => {
     expect(mediane([10, 50, 12])).toBe(12)

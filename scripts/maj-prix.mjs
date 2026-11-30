@@ -8,7 +8,7 @@
 //  - un prix qui varie de plus de 25 %, en promotion ou dans une autre unité n'est PAS appliqué : il est noté
 //    « à vérifier » (liste aVerifier) ; une devise autre que l'euro est un échec ;
 //  - prix d'un matériau = MÉDIANE des prix unitaires de ses sources (pas la moyenne) ;
-//  - public/prix-diagnostic.json (échecs, à vérifier, date et heure du passage) est écrit à chaque passage ;
+//  - public/prix-diagnostic.json (échecs, à vérifier) n'est réécrit que si son contenu change (dates ignorées) ;
 //  - chaque échec est noté produit par produit (journal) avec sa date ;
 //  - public/prix-historique.json garde, par matériau, les derniers prix connus (date → prix) ;
 //  - option --sources : met aussi à jour les prix de src/data/prix-sources.json
@@ -42,6 +42,18 @@ export function variationSuspecte(ancien, nouveau, seuil = SEUIL_VARIATION) {
   if (!(ancien > 0) || !(nouveau > 0)) return false
   return Math.abs(nouveau - ancien) / ancien > seuil
 }
+
+/** Contenu d'un diagnostic sans ses dates et heures de lecture (verifieLe, date, lu) */
+const sansDates = (d) =>
+  d && JSON.stringify({
+    ...d,
+    verifieLe: undefined,
+    echecs: (d.echecs ?? []).map(({ date, lu, ...e }) => e),
+    aVerifier: (d.aVerifier ?? []).map(({ date, lu, ...v }) => v),
+  })
+
+/** Deux diagnostics identiques à part les dates : le fichier n'est pas réécrit. */
+export const memeDiagnostic = (a, b) => !!a && !!b && sansDates(a) === sansDates(b)
 
 /** Ajoute un prix à l'historique d'un matériau s'il change ; garde les `max` derniers. */
 export function ajouterHistorique(historique, id, date, prix, max = TAILLE_HISTORIQUE) {
@@ -203,7 +215,10 @@ async function principal() {
 
   // prix et diagnostic séparés : le diagnostic est publié à chaque passage, les prix seulement s'ils changent
   writeFileSync(FICHIER_SORTIE, JSON.stringify({ version: sources.version, misAJour: lu, prix: sortie }, null, 2) + '\n')
-  writeFileSync(FICHIER_DIAGNOSTIC, JSON.stringify({ version: sources.version, verifieLe: lu, lus: nbMaj, echecs, aVerifier }, null, 2) + '\n')
+  // diagnostic réécrit seulement si son contenu change (dates et heures de lecture ignorées) : pas de commit ni de redéploiement inutile
+  const diagnostic = { version: sources.version, verifieLe: lu, lus: nbMaj, echecs, aVerifier }
+  const ancienDiagnostic = existsSync(FICHIER_DIAGNOSTIC) ? JSON.parse(readFileSync(FICHIER_DIAGNOSTIC, 'utf8')) : null
+  if (!memeDiagnostic(ancienDiagnostic, diagnostic)) writeFileSync(FICHIER_DIAGNOSTIC, JSON.stringify(diagnostic, null, 2) + '\n')
   writeFileSync(FICHIER_HISTORIQUE, JSON.stringify(historique, null, 1) + '\n')
 
   if (ECRIRE_SOURCES) {
