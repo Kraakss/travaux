@@ -307,6 +307,7 @@ button.lien.libre { background: var(--surface-2); color: var(--discret); min-hei
 .ligne-prix { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-m); padding: var(--e-2) var(--e-2) var(--e-2) var(--e-3); }
 .prix-nom { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .prix-nom small { color: var(--discret); font-size: .85rem; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.prix-nom .pastille { white-space: normal; }
 .prix-bouton { flex: none; min-height: var(--cible); min-width: 100px; padding: 0 var(--e-3); border-radius: var(--r-s); border: 2px solid var(--trait-fort); background: var(--surface); font-weight: 700; cursor: pointer; }
 .prix-bouton.modifie { border-color: var(--info-texte); color: var(--info-texte); background: var(--info-fond); }
 .prix-bouton.estime { border-style: dashed; }

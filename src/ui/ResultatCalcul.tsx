@@ -46,6 +46,9 @@ export function ResultatCalcul({ fiche, entrees, pertes, prix }: { fiche: Fiche;
           <TriangleAlert size={20} /> <span>{a}</span>
         </p>
       ))}
+      {lignes.length > 0 && d.marge !== null && (
+        <p className="note">Quantités avec {fmtNombre(d.marge, 1)} % de marge de perte, arrondies au conditionnement vendu.</p>
+      )}
       {lignes.length === 0 ? (
         <p className="note">Remplissez les mesures ci-dessous : la liste des matériaux s’affiche ici.</p>
       ) : (
@@ -67,12 +70,6 @@ export function ResultatCalcul({ fiche, entrees, pertes, prix }: { fiche: Fiche;
                         <dt>Besoin calculé</dt>
                         <dd>{fmtNombre(x.besoin, 1)}</dd>
                       </div>
-                      {d.marge !== null && (
-                        <div>
-                          <dt>Avec {fmtNombre(d.marge, 1)} % de perte</dt>
-                          <dd>{fmtNombre(x.avecMarge, 1)}</dd>
-                        </div>
-                      )}
                       <div>
                         <dt>Surplus</dt>
                         <dd>{fmtNombre(x.surplus, 1)}</dd>

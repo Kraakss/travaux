@@ -50,5 +50,16 @@ Tests : `src/calculs/prix-structure.test.ts` (4) + script (2).
 
 Tests : `src/calculs/experience.test.ts` (6).
 
+## Phase 5 : tests (terminée)
+
+| Demande | Fait |
+|---|---|
+| Parcours Playwright dans le dépôt | `e2e/parcours.spec.ts` (`npm run e2e`, Chrome installé) : chantier, pièce, dimensions modifiées (le travail lié suit), travail Peinture et ses quantités, devis, achat coché, dépense, export puis restauration de la sauvegarde. Même parcours hors ligne après une première visite (service worker) |
+| Tests de propriétés | `src/calculs/proprietes.test.ts` (73) : sur chaque fiche, plus de surface ne réduit aucun besoin, plus de perte ne réduit aucune quantité, unités cohérentes (matériau connu et déclaré, quantité finie ≥ 0). Plomberie (compteurs, sans mesure) n'est couverte que par la cohérence des unités |
+| Débordements à 360, 390 et 430 px, clair et sombre | `e2e/affichage.spec.ts` (13 écrans, détails ouverts). **Un vrai débordement trouvé et corrigé** : pastille de prix trop longue à 360 px (écran Prix) |
+| Captures (6 au plus) | 5 prises : accueil, fiche, devis, icône, puis la fiche après correction (détail du besoin ramené sur une ligne) |
+
+Résultat : 278 tests unitaires et 9 tests navigateur réussis.
+
 ## Phases restantes
-5 Tests · 6 Documentation
+6 Documentation
