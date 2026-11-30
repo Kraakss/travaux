@@ -143,13 +143,14 @@ function DimensionsPiece({ dims, onChange }: { dims: Dimensions; onChange: (d: D
 }
 
 /** Contenu de la feuille « Ajouter un travail » : recherche, puis familles repliées. */
-function ChoixTravail({ base }: { base: string }) {
+/** Choix d'une fiche par famille ou par recherche ; `lien` donne l'adresse de chaque fiche */
+export function ChoixTravail({ lien }: { lien: (ficheId: string) => string }) {
   const [recherche, setRecherche] = useState('')
   const q = normaliser(recherche.trim())
   const tuiles = (fiches: Fiche[]) => (
     <div className="tuiles">
       {fiches.map((f) => (
-        <Link key={f.id} to={`${base}/nouveau/${f.id}`} className="tuile" replace state={{ depuisFeuille: true }}>
+        <Link key={f.id} to={lien(f.id)} className="tuile" replace state={{ depuisFeuille: true }}>
           <IconeCategorie nom={f.icone} taille={40} />
           <span>{f.nom}</span>
         </Link>
@@ -249,7 +250,7 @@ export function PiecePage() {
       <Photos cid={chantier.id} pid={piece.id} titre="Photos de la pièce" />
 
       <FeuilleBasse titre="Ajouter un travail" ouvert={params.has('ajout')} onFermer={fermer}>
-        <ChoixTravail base={base} />
+        <ChoixTravail lien={(id) => `${base}/nouveau/${id}`} />
       </FeuilleBasse>
     </Page>
   )

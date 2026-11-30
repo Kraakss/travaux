@@ -1,7 +1,7 @@
 import { prixDuChantier } from '../calculs/versions'
 import { Link, useParams } from 'react-router-dom'
 import { useMemo } from 'react'
-import { Copy, DoorOpen, Trash2 } from 'lucide-react'
+import { Copy, CopyPlus, DoorOpen, Trash2 } from 'lucide-react'
 import { useStore } from '../store'
 import { Page, AjoutNom, Introuvable } from '../ui/Page'
 import { BandeTotal, OngletsChantier, Vide } from '../ui/Composants'
@@ -65,6 +65,11 @@ export function ChantierPage() {
               )
             })}
           </ul>
+          {chantier.pieces.length > 1 && (
+            <Link to={`/chantier/${chantier.id}/plusieurs`} className="bouton large">
+              <CopyPlus /> Un travail pour plusieurs pièces
+            </Link>
+          )}
           {ajout}
         </>
       )}

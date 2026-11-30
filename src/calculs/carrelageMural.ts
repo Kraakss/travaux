@@ -71,8 +71,8 @@ export const ficheCarrelageMural: Fiche<EntreesCarrelageMural> = {
     { type: 'nombre', id: 'joint', label: 'Largeur de joint', unite: 'mm' },
     { type: 'nombre', id: 'epaisseur', label: 'Épaisseur du carreau', unite: 'mm' },
     { type: 'oui_non', id: 'zoneEau', label: 'Zone d’eau (douche, baignoire)' },
-    { type: 'nombre', id: 'surfaceEau', label: 'Surface de la zone d’eau', unite: 'm²', visible: (e: EntreesCarrelageMural) => e.zoneEau },
-    { type: 'nombre', id: 'longueurEau', label: 'Longueur de la zone d’eau au sol', unite: 'm', visible: (e: EntreesCarrelageMural) => e.zoneEau },
+    { type: 'nombre', id: 'surfaceEau', facultatif: true, label: 'Surface de la zone d’eau', unite: 'm²', visible: (e: EntreesCarrelageMural) => e.zoneEau },
+    { type: 'nombre', id: 'longueurEau', facultatif: true, label: 'Longueur de la zone d’eau au sol', unite: 'm', visible: (e: EntreesCarrelageMural) => e.zoneEau },
     { type: 'nombre', id: 'anglesEau', label: 'Nombre d’angles', entier: true, visible: (e: EntreesCarrelageMural) => e.zoneEau },
   ],
   defauts: () => ({

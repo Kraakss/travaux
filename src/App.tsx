@@ -15,6 +15,7 @@ import { CoursesPage } from './pages/CoursesPage'
 import { DonneesPage } from './pages/DonneesPage'
 import { VerifierPrixPage } from './pages/VerifierPrixPage'
 import { DepensesPage } from './pages/DepensesPage'
+import { PlusieursPiecesPage } from './pages/PlusieursPiecesPage'
 import { Introuvable } from './ui/Page'
 import { MiseAJour } from './ui/Alertes'
 
@@ -39,6 +40,8 @@ export default function App() {
           <Route path="/chantier/:cid/courses" element={<CoursesPage />} />
           <Route path="/chantier/:cid/depenses" element={<DepensesPage />} />
           <Route path="/chantier/:cid/piece/:pid" element={<PiecePage />} />
+          <Route path="/chantier/:cid/plusieurs" element={<PlusieursPiecesPage />} />
+          <Route path="/chantier/:cid/plusieurs/:cat" element={<PlusieursPiecesPage />} />
           <Route path="/chantier/:cid/piece/:pid/nouveau/:cat" element={<SaisieTravail />} />
           <Route path="/chantier/:cid/piece/:pid/travail/:tid" element={<SaisieTravail />} />
           <Route path="/prix" element={<PrixPage />} />

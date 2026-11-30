@@ -83,6 +83,8 @@ interface ChampBase {
   aide?: string
   /** Si défini et renvoie false, le champ est masqué */
   visible?: (e: any) => boolean
+  /** Mesure sans valeur par défaut mais non obligatoire (ex. surface à retirer) */
+  facultatif?: boolean
 }
 export type ChampDef =
   | (ChampBase & { type: 'nombre'; unite?: string; entier?: boolean })

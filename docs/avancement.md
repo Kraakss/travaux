@@ -78,3 +78,15 @@ Aucune phase bloquée. Points à valider par l'utilisateur : voir le rapport fin
 - Le script ne réécrit `public/prix-diagnostic.json` que si son contenu change, hors `verifieLe`, `date` et `lu` (`memeDiagnostic`, testé).
   Le workflow ne publie donc (et ne redéploie) le diagnostic que dans ce cas ; les prix restent publiés seulement s'ils changent.
 - Choix simple noté : la comparaison est faite dans le script (testable) plutôt qu'en `jq` dans le workflow.
+
+## Phase 2 : un travail sur plusieurs pièces (terminée)
+- Écran `PlusieursPiecesPage` (`/chantier/:cid/plusieurs[/:fiche]`), ouvert depuis une fiche (« Appliquer à plusieurs pièces », réglages
+  en cours repris) ou depuis le chantier (« Un travail pour plusieurs pièces », choix de la fiche). Pièces à cocher, réglages communs saisis
+  une fois (champs non fournis par la pièce), un travail indépendant par pièce (copie, `liens` vides), modifiable seul.
+- Pièce sans mesure requise : signalée avec un lien « Compléter les dimensions », les autres sont créées.
+- Doublons de matériaux : déjà regroupés au devis et dans la liste de courses (vérifié par test : quantités additionnées puis arrondies).
+- Correction trouvée en route : la pastille « obligatoire » (mission précédente) marquait aussi des champs facultatifs à valeur vide
+  (surface à retirer, zone d'eau, volume du mélange, faîtage…). Marqueur `facultatif` ajouté sur 11 champs, sans changer aucun calcul.
+- Choix simples notés : une mesure obligatoire que la pièce ne fournit pas (ex. longueur d'une cloison) est un réglage commun ;
+  une fiche déjà présente dans une pièce n'empêche pas d'en ajouter une seconde (pièce décochée par défaut si l'on vient de son travail).
+- Tests : `src/calculs/plusieurs.test.ts` (3 pièces, mesures différentes, quantités, regroupement, pièce incomplète). 1 capture.

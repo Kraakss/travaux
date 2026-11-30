@@ -235,7 +235,7 @@ export function FormulaireFiche({
   const set = (id: string, v: Entrees[string]) => onChange({ ...entrees, [id]: v })
   const defauts = useMemo(() => fiche.defauts() as Entrees, [fiche])
   // obligatoire : mesure sans valeur par défaut (le calcul reste vide sans elle)
-  const requis = (c: ChampDef) => c.type === 'nombre' && defauts[c.id] === null
+  const requis = (c: ChampDef) => c.type === 'nombre' && !c.facultatif && defauts[c.id] === null
   const etiquette = (c: ChampDef) => {
     const aide = aideChamp(fiche.id, c.id, c.aide)
     return (

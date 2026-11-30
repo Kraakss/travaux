@@ -84,7 +84,7 @@ export const ficheLambourdes: Fiche<EntreesLambourdes> = {
     { type: 'titre', id: 'options', label: 'Options' },
     { type: 'nombre', id: 'largeurLame', label: 'Largeur d’une lame', unite: 'm' },
     { type: 'nombre', id: 'longueurLame', label: 'Longueur d’une lame', unite: 'm' },
-    { type: 'nombre', id: 'hauteurSol', label: 'Hauteur sous la structure (facultatif)', unite: 'cm' },
+    { type: 'nombre', id: 'hauteurSol', facultatif: true, label: 'Hauteur sous la structure (facultatif)', unite: 'cm' },
   ],
   defauts: () => ({ longueur: null, largeur: null, type: 'pin', largeurLame: 0.145, longueurLame: 3, hauteurSol: null, perte: null }),
   perteDefaut: () => PERTE,

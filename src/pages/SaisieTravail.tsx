@@ -1,7 +1,7 @@
 import { prixDuChantier } from '../calculs/versions'
 import { useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Check, History } from 'lucide-react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Check, CopyPlus, History } from 'lucide-react'
 import { brouillonAProposer, cleBrouillon, lireBrouillon, CLE_BROUILLON, type Brouillon } from '../calculs/brouillon'
 import { effacerStockage, ecrireStockage, lireStockage } from '../ui/affichage'
 import { Photos } from '../ui/Photos'
@@ -105,6 +105,15 @@ export function SaisieTravail() {
           setLiens([...liens, id])
         }}
       />
+      {(etat.chantiers.find((c) => c.id === cid)?.pieces.length ?? 0) > 1 && (
+        <Link
+          to={`/chantier/${cid}/plusieurs/${fiche.id}`}
+          state={{ reglages: entrees, exclure: existant ? pid : undefined }}
+          className="bouton large"
+        >
+          <CopyPlus /> Appliquer à plusieurs pièces
+        </Link>
+      )}
       {existant && <Photos cid={cid!} pid={pid!} tid={existant.id} titre="Photos du travail" />}
       <div className="collant-bas">
         <button className="bouton principal large" onClick={valider}>

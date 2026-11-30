@@ -426,6 +426,10 @@ input[type='date'] { width: 100%; min-height: 52px; padding: 0 var(--e-3); font-
 .paye input { min-height: 48px; font-size: 1rem; }
 .stock summary { display: flex; align-items: center; min-height: var(--cible); padding-left: 40px; color: var(--lien); font-size: .95rem; cursor: pointer; }
 .stock[open] summary { color: var(--discret); }
+.liste-pieces-choix { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-m); padding: 0 var(--e-3); }
+.liste-pieces-choix li:first-child .course { border-top: 0; }
+.course .manque { display: flex; gap: 4px; align-items: flex-start; color: var(--attention-texte); }
+.lien-completer { display: flex; align-items: center; min-height: var(--cible); padding-left: 40px; font-weight: 700; }
 
 /* ---------- Photos ---------- */
 .photos .titre-section { display: flex; align-items: center; gap: var(--e-2); }

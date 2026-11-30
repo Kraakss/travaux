@@ -125,7 +125,7 @@ export const ficheCarrelage: Fiche<EntreesCarrelage> = {
   champs: [
     { type: 'nombre', id: 'longueur', label: 'Longueur', unite: 'm' },
     { type: 'nombre', id: 'largeur', label: 'Largeur', unite: 'm' },
-    { type: 'nombre', id: 'retire', label: 'Surface à retirer (meuble, baignoire…)', unite: 'm²' },
+    { type: 'nombre', id: 'retire', facultatif: true, label: 'Surface à retirer (meuble, baignoire…)', unite: 'm²' },
     { type: 'carreau', id: 'carreau', label: 'Taille du carreau' },
     { type: 'nombre', id: 'surfaceCarton', label: 'Surface par carton', unite: 'm²' },
     { type: 'nombre', id: 'joint', label: 'Largeur de joint', unite: 'mm' },

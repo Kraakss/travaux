@@ -114,7 +114,7 @@ export const ficheElectricite: Fiche<EntreesElectricite> = {
   icone: 'electricite',
   champs: [
     { type: 'choix', id: 'piece', label: 'Type de pièce', options: TYPES_PIECE },
-    { type: 'nombre', id: 'surface', label: 'Surface de la pièce', unite: 'm²' },
+    { type: 'nombre', id: 'surface', facultatif: true, label: 'Surface de la pièce', unite: 'm²' },
     {
       type: 'choix', id: 'section', label: 'Section des prises',
       options: [
