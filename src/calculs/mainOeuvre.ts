@@ -75,15 +75,17 @@ export const TEMPS: Record<string, DefTemps> = {
   'toiture-tuiles': { unite: 'm²', defaut: { min: 0.42, max: 2.33 }, quantite: (e) => L(e, 'rampant') * L(e, 'largeur') * Math.max(1, L(e, 'pans')), source: 'mo-toiture', statut: 'estimee' },
   electricite: { unite: 'm² de pièce', defaut: { min: 0.58, max: 0.88 }, quantite: (e) => L(e, 'surface'), source: 'mo-electricite', statut: 'estimee' },
   ragreage: { unite: 'm²', defaut: { min: 0.07, max: 0.093 }, quantite: surface, source: 'mo-ragreage', statut: 'estimee' },
-  plomberie: { unite: 'appareil', defaut: { min: 1.5, max: 4 }, quantite: (e) => APPAREILS.reduce((n, id) => n + Math.floor(L(e, id)), 0), source: 'mo-plomberie', statut: 'estimee' },
+  // cloison complète 2 faces 1 peau (ossature, plaques, bandes) : deux sources converties (« mo-cloison »)
+  'cloison-placo': { unite: 'm² de cloison', defaut: { min: 1, max: 1.6 }, quantite: mur, source: 'mo-cloison', statut: 'estimee' },
   // ----- valeurs déduites par analogie (règle écrite dans « mo-analogies ») -----
-  'cloison-placo': { unite: 'm² de cloison', defaut: { min: 0.6, max: 0.8 }, quantite: mur, source: 'mo-analogies', statut: 'deduite' },
-  'doublage-ossature': { unite: 'm²', defaut: { min: 0.6, max: 0.8 }, quantite: mur, source: 'mo-analogies', statut: 'deduite' },
+  'doublage-ossature': { unite: 'm²', defaut: { min: 0.6, max: 1.2 }, quantite: mur, source: 'mo-analogies', statut: 'deduite' },
+  // durées lues pour WC, lavabo, douche, baignoire (« mo-plomberie ») ; évier, lave-linge, lave-vaisselle déduits
+  plomberie: { unite: 'appareil', defaut: { min: 1, max: 4 }, quantite: (e) => APPAREILS.reduce((n, id) => n + Math.floor(L(e, id)), 0), source: 'mo-analogies', statut: 'deduite' },
   'cloison-alveolaire': { unite: 'm²', defaut: { min: 0.6, max: 0.8 }, quantite: mur, source: 'mo-analogies', statut: 'deduite' },
   'carreaux-platre': { unite: 'm²', defaut: { min: 0.8, max: 1.5 }, quantite: mur, source: 'mo-analogies', statut: 'deduite' },
-  'mur-beton-cellulaire': { unite: 'm²', defaut: { min: 1, max: 2 }, quantite: mur, source: 'mo-analogies', statut: 'deduite' },
+  'mur-beton-cellulaire': { unite: 'm²', defaut: { min: 0.6, max: 0.9 }, quantite: mur, source: 'mo-analogies', statut: 'deduite' },
   'isolation-sous-chape': { unite: 'm²', defaut: { min: 0.04, max: 0.08 }, quantite: surface, source: 'mo-analogies', statut: 'deduite' },
-  'toile-de-verre': { unite: 'm² au sol', defaut: { min: 0.35, max: 0.47 }, quantite: surface, source: 'mo-analogies', statut: 'deduite' },
+  'toile-de-verre': { unite: 'm² de mur (et plafond)', defaut: { min: 0.15, max: 0.18 }, quantite: mursEtPlafond, source: 'mo-analogies', statut: 'deduite' },
   'paves-sable': { unite: 'm²', defaut: { min: 1, max: 1.5 }, quantite: surface, source: 'mo-analogies', statut: 'deduite' },
   // ----- ordres de grandeur sans source (justification dans « mo-indicatives ») -----
   'doublage-colle': { unite: 'm²', defaut: { min: 0.4, max: 0.6 }, quantite: mur, source: 'mo-indicatives', statut: 'indicative' },
