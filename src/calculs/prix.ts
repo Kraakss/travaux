@@ -6,13 +6,67 @@ export interface PrixModifie {
   modifieLe: string
   /** 'utilisateur' = saisi par vous ; 'auto' = venu d'une mise à jour des prix */
   source: 'utilisateur' | 'auto'
+  /** Magasin où l'utilisateur a vu ce prix (prix magasin saisi à la main) */
+  magasin?: string
 }
 
-/** Contenu de public/prix.json */
+/** Prix lu par le script mais non appliqué (variation > 25 %, promotion, unité différente) */
+export interface SignalementPrix {
+  id: string
+  produit: string
+  url: string
+  ancien: number
+  nouveau: number
+  variation: string
+  raison?: string
+  date: string
+}
+
+/** Page que le script n'a pas pu lire (blocage, prix introuvable, devise) */
+export interface EchecPrix {
+  id: string
+  produit: string
+  url: string
+  raison: string
+  date: string
+}
+
+/** Contenu de public/prix.json (les anciens fichiers contiennent aussi echecs et aVerifier) */
 export interface PrixEnLigne {
   version: number
   misAJour: string
   prix: Record<string, { prix: number; date: string; statut: string }>
+  echecs?: EchecPrix[]
+  aVerifier?: SignalementPrix[]
+}
+
+/** Contenu de public/prix-diagnostic.json, publié à chaque passage du script */
+export interface DiagnosticPrix {
+  verifieLe: string
+  echecs: EchecPrix[]
+  aVerifier: SignalementPrix[]
+}
+
+const texte = (x: unknown): x is string => typeof x === 'string'
+const nombre = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x)
+
+/**
+ * Lit un diagnostic reçu du réseau (prix-diagnostic.json, ou un ancien prix.json) en ne gardant que les entrées valides.
+ * Les prix saisis par l'utilisateur et les matériaux inconnus sont retirés de la liste « à vérifier ».
+ */
+export function lireDiagnostic(o: any, prixUtilisateur: Record<string, PrixModifie>, connus: Set<string>): DiagnosticPrix | null {
+  if (!o || typeof o !== 'object') return null
+  const verifieLe = texte(o.verifieLe) ? o.verifieLe : texte(o.misAJour) ? o.misAJour : null
+  if (!verifieLe) return null
+  const aVerifier: SignalementPrix[] = (Array.isArray(o.aVerifier) ? o.aVerifier : []).filter(
+    (s: any) =>
+      s && texte(s.id) && connus.has(s.id) && prixUtilisateur[s.id]?.source !== 'utilisateur' &&
+      texte(s.produit) && texte(s.url) && /^https:\/\//.test(s.url) && nombre(s.ancien) && nombre(s.nouveau) && texte(s.variation),
+  )
+  const echecs: EchecPrix[] = (Array.isArray(o.echecs) ? o.echecs : []).filter(
+    (e: any) => e && texte(e.id) && texte(e.produit) && texte(e.url) && texte(e.raison),
+  )
+  return { verifieLe, echecs, aVerifier }
 }
 
 /**

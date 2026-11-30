@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { ajouterHistorique, extrairePrix, variationSuspecte } from './maj-prix.mjs'
+import { ajouterHistorique, controlerOffre, extraireOffre, extrairePrix, mediane, variationSuspecte } from './maj-prix.mjs'
 
 describe('Script de mise à jour des prix', () => {
   it('variation de plus de 25 % : à vérifier, pas appliquée', () => {
@@ -23,5 +23,22 @@ describe('Script de mise à jour des prix', () => {
     const page = (offres) => `<script type="application/ld+json">${JSON.stringify({ '@type': 'Product', offers: offres })}</script>`
     expect(extrairePrix(page({ price: '51.90' }))).toBe(51.9)
     expect(extrairePrix(page([{ price: 10 }, { price: 12 }]))).toBeNull()
+  })
+  it('médiane des produits comparables, jamais la moyenne', () => {
+    expect(mediane([10, 50, 12])).toBe(12)
+    expect(mediane([10, 12])).toBe(11)
+    expect(mediane([7.95])).toBe(7.95)
+    expect(mediane([])).toBeNull()
+  })
+  it('contrôles : devise EUR, prix normal ou promotion, unité de vente', () => {
+    const page = (offre, unite = 'La pièce') =>
+      `<p>7€95 TTC/${unite}</p><script type="application/ld+json">${JSON.stringify({ '@type': 'Product', offers: offre })}</script>`
+    const normal = extraireOffre(page({ price: 7.95, priceCurrency: 'EUR' }))
+    expect(normal).toEqual({ prix: 7.95, devise: 'EUR', promo: false, unite: 'La pièce' })
+    expect(controlerOffre(normal, {})).toEqual({})
+    expect(controlerOffre(extraireOffre(page({ price: 7.95, priceCurrency: 'CHF' })), {}).echec).toMatch(/devise CHF/)
+    const promo = extraireOffre(page({ price: 6, priceCurrency: 'EUR', priceSpecification: { priceType: 'https://schema.org/StrikethroughPrice', price: 7.95 } }))
+    expect(controlerOffre(promo, {}).aVerifier).toMatch(/promotion/)
+    expect(controlerOffre(extraireOffre(page({ price: 7.95 }, 'Le M2')), { unite: 'La pièce' }).aVerifier).toMatch(/unité/)
   })
 })

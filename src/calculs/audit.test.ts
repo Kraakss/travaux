@@ -19,11 +19,13 @@ describe('Prix : version 7, gamme et cohérence des unités', () => {
   it('chaque matériau a une gamme connue', () => {
     for (const m of MATERIAUX) expect(['entree', 'milieu', 'premium'], m.id).toContain(m.gamme)
   })
-  it('prix relevé = prix unitaire de ses sources (même unité de vente, à 1 % près)', () => {
+  it('prix relevé = médiane des prix unitaires de ses sources (même unité de vente, à 1 % près)', () => {
     for (const [id, m] of Object.entries(fichier.materiaux)) {
       if (m.statut !== 'releve' || m.sources.length === 0) continue
-      const moyenne = m.sources.reduce((s, x) => s + x.prix / (x.lot ?? 1), 0) / m.sources.length
-      expect(Math.abs(moyenne - m.prix) / m.prix, id).toBeLessThan(0.01)
+      const u = m.sources.map((x) => x.prix / (x.lot ?? 1)).sort((a, b) => a - b)
+      const k = Math.floor(u.length / 2)
+      const med = u.length % 2 ? u[k] : (u[k - 1] + u[k]) / 2
+      expect(Math.abs(med - m.prix) / m.prix, id).toBeLessThan(0.01)
     }
   })
   it('chaque matériau d’une fiche a un prix', () => {

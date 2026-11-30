@@ -25,5 +25,18 @@ Tests : `src/calculs/securite.test.ts` (8 tests).
 
 Tests : `src/calculs/fiabilite-versions.test.ts` (7 tests) + dalle (1).
 
+## Phase 3 : prix, structure seulement (terminée, aucun prix modifié)
+
+| Constat | Vérification | Fait |
+|---|---|---|
+| `aVerifier` du script non exploité | Confirmé (aucune lecture dans src) | Types `SignalementPrix`, `EchecPrix`, `DiagnosticPrix` (et `PrixEnLigne` complété) ; `lireDiagnostic` valide les entrées (liens https, matériaux connus, prix de l'utilisateur exclus). « Prix à vérifier » affiche « Signalés par la mise à jour automatique » et le nombre de pages non lues |
+| Diagnostics publiés seulement si un prix change | Confirmé (workflow : `exit 0` sans commit) | Script : `public/prix-diagnostic.json` écrit à chaque passage. Workflow : diagnostic toujours publié, prix seulement s'ils changent |
+| Moyenne (script) contre médiane (documentation) | Confirmé (`reduce / length`) | Script : `mediane()`. Sans effet sur les prix actuels : chaque matériau a une seule source (le produit médian choisi à la main). L'appli affiche « médiane de N produits » ou « produit de référence » |
+| Contrôles du script | Confirmé (prix seul lu) | `extraireOffre` / `controlerOffre` : devise non EUR = échec ; promotion (prix barré JSON-LD) ou unité différente = à vérifier, non appliqué ; date et heure de lecture (`lu`) |
+| 3 notions de prix | Partiel (prix utilisateur sans magasin ; prix payé déjà dans courses et dépenses) | « Prix de référence », « Votre prix magasin » (magasin + date, champ `magasin`), « Prix payé » nommé dans la note de l'écran Prix |
+| Expression de date `/^\d{4}-\d{2}$/` dans PrixPage | **Confirmé** : l'antislash manquait (`/^d{4}-d{2}$/`), les dates au mois s'affichaient « relevé le 01/11/2026 » | Corrigé |
+
+Tests : `src/calculs/prix-structure.test.ts` (4) + script (2).
+
 ## Phases restantes
-3 Prix (structure) · 4 Expérience · 5 Tests · 6 Documentation
+4 Expérience · 5 Tests · 6 Documentation

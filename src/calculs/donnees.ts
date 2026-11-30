@@ -37,7 +37,12 @@ export function normaliserEtat(o: any, versionPrix: number): Etat {
   if (o.prix && typeof o.prix === 'object') {
     for (const [id, p] of Object.entries(o.prix as Record<string, Partial<PrixModifie>>)) {
       if (typeof p?.valeur === 'number') {
-        prix[id] = { valeur: p.valeur, modifieLe: p.modifieLe ?? new Date().toISOString(), source: p.source === 'auto' ? 'auto' : 'utilisateur' }
+        prix[id] = {
+          valeur: p.valeur,
+          modifieLe: p.modifieLe ?? new Date().toISOString(),
+          source: p.source === 'auto' ? 'auto' : 'utilisateur',
+          ...(typeof p.magasin === 'string' && p.magasin ? { magasin: p.magasin } : {}),
+        }
       }
     }
   }

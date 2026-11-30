@@ -74,7 +74,8 @@ interface Store {
   choisirFormat: (cid: string, groupe: string, pot: string | undefined) => void
   /** Restauration d'une sauvegarde : remplace tout */
   remplacerEtat: (e: Etat) => void
-  setPrix: (id: string, valeur: number) => void
+  /** Votre prix magasin (magasin facultatif) : jamais remplacé par une mise à jour */
+  setPrix: (id: string, valeur: number, magasin?: string) => void
   resetPrix: () => void
   /** Applique prix.json aux prix non modifiés par l'utilisateur ; renvoie le nombre de prix mis à jour */
   appliquerPrixEnLigne: (donnees: PrixEnLigne) => number
@@ -202,8 +203,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           return { ...c, formats }
         }),
       remplacerEtat: (nouvel) => setEtat(nouvel),
-      setPrix: (id, valeur) =>
-        setEtat((e) => ({ ...e, prix: { ...e.prix, [id]: { valeur, modifieLe: new Date().toISOString(), source: 'utilisateur' } } })),
+      setPrix: (id, valeur, magasin) =>
+        setEtat((e) => ({
+          ...e,
+          prix: { ...e.prix, [id]: { valeur, modifieLe: new Date().toISOString(), source: 'utilisateur', ...(magasin ? { magasin } : {}) } },
+        })),
       resetPrix: () => setEtat((e) => ({ ...e, prix: {}, majPrix: { misAJour: null, verifieLe: null } })),
       appliquerPrixEnLigne: (donnees) => {
         const { prix, changes } = fusionnerPrixEnLigne(etat.prix, donnees, PRIX_DEFAUT)

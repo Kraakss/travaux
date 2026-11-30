@@ -5,7 +5,10 @@
 //  - si une page est illisible ou bloquée (403, 429, captcha…), on garde l'ancien prix
 //    et on note l'échec : on ne contourne JAMAIS un blocage ;
 //  - les sources marquées « manuel » dans prix-sources.json sont des liens de référence : jamais lues ;
-//  - un prix qui varie de plus de 25 % n'est PAS appliqué : il est noté « à vérifier » (liste aVerifier) ;
+//  - un prix qui varie de plus de 25 %, en promotion ou dans une autre unité n'est PAS appliqué : il est noté
+//    « à vérifier » (liste aVerifier) ; une devise autre que l'euro est un échec ;
+//  - prix d'un matériau = MÉDIANE des prix unitaires de ses sources (pas la moyenne) ;
+//  - public/prix-diagnostic.json (échecs, à vérifier, date et heure du passage) est écrit à chaque passage ;
 //  - chaque échec est noté produit par produit (journal) avec sa date ;
 //  - public/prix-historique.json garde, par matériau, les derniers prix connus (date → prix) ;
 //  - option --sources : met aussi à jour les prix de src/data/prix-sources.json
@@ -20,6 +23,7 @@ const racine = join(dirname(fileURLToPath(import.meta.url)), '..')
 const FICHIER_SOURCES = join(racine, 'src', 'data', 'prix-sources.json')
 const FICHIER_SORTIE = join(racine, 'public', 'prix.json')
 const FICHIER_HISTORIQUE = join(racine, 'public', 'prix-historique.json')
+const FICHIER_DIAGNOSTIC = join(racine, 'public', 'prix-diagnostic.json')
 const ECRIRE_SOURCES = process.argv.includes('--sources')
 
 const UA = 'TravauxPrixBot/1.0 (+https://github.com/Kraakss/travaux; mise à jour hebdomadaire de prix)'
@@ -48,8 +52,20 @@ export function ajouterHistorique(historique, id, date, prix, max = TAILLE_HISTO
   return { ...historique, [id]: suite }
 }
 
-/** Cherche un prix dans les données structurées (JSON-LD) d'une page produit. */
-export function extrairePrix(html) {
+/** Médiane des prix unitaires des produits comparables (règle de la documentation : jamais la moyenne). */
+export function mediane(valeurs) {
+  const v = valeurs.filter((x) => Number.isFinite(x)).sort((a, b) => a - b)
+  if (v.length === 0) return null
+  const m = Math.floor(v.length / 2)
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2
+}
+
+/**
+ * Lit l'offre d'une page produit (JSON-LD) : prix, devise, promotion, unité affichée.
+ * shortcut: promotion repérée seulement par un prix barré dans le JSON-LD (priceSpecification),
+ * à compléter si une enseigne l'affiche autrement.
+ */
+export function extraireOffre(html) {
   const trouves = []
   const blocs = html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)
   const parcourir = (o) => {
@@ -61,7 +77,9 @@ export function extrairePrix(html) {
     if (offre && /Product/i.test(type)) {
       for (const of of Array.isArray(offre) ? offre : [offre]) {
         const v = Number(String(of?.price ?? of?.lowPrice ?? '').replace(',', '.'))
-        if (Number.isFinite(v) && v > 0) trouves.push(v)
+        if (!(Number.isFinite(v) && v > 0)) continue
+        const barres = [of?.priceSpecification ?? []].flat().filter((p) => /Strikethrough|ListPrice/i.test(String(p?.priceType ?? '')))
+        trouves.push({ prix: v, devise: of?.priceCurrency ?? null, promo: barres.some((p) => Number(p?.price) > v) })
       }
     }
     for (const v of Object.values(o)) parcourir(v)
@@ -73,15 +91,31 @@ export function extrairePrix(html) {
       /* bloc illisible : on passe au suivant */
     }
   }
-  const distincts = [...new Set(trouves)]
-  if (distincts.length === 1) return distincts[0]
+  // unité de vente affichée à côté du premier prix (« 7€95 TTC/La pièce »)
+  const unite = html.match(/TTC\s*\/\s*([^<]{2,20}?)\s*</)?.[1]?.trim() ?? null
+  const distincts = [...new Map(trouves.map((t) => [t.prix, t])).values()]
+  if (distincts.length === 1) return { ...distincts[0], unite }
   if (distincts.length > 1) return null // plusieurs prix : on ne devine pas
   const meta = html.match(/<meta[^>]+(?:product:price:amount|itemprop=["']price["'])[^>]*content=["']([0-9.,]+)["']/i)
   if (meta) {
     const v = Number(meta[1].replace(',', '.'))
-    if (Number.isFinite(v) && v > 0) return v
+    if (Number.isFinite(v) && v > 0) return { prix: v, devise: null, promo: false, unite }
   }
   return null
+}
+
+export const extrairePrix = (html) => extraireOffre(html)?.prix ?? null
+
+/**
+ * Contrôles d'une offre lue avant de l'appliquer. Renvoie { echec } (offre refusée), { aVerifier } (lue mais
+ * non appliquée) ou {} (appliquée). `s.unite` : unité attendue sur la page (facultative, ex. « La pièce »).
+ */
+export function controlerOffre(offre, s) {
+  if (offre.devise && offre.devise !== 'EUR') return { echec: `devise ${offre.devise} (EUR attendu)` }
+  if (offre.promo) return { aVerifier: 'prix en promotion : le prix normal reste la référence' }
+  if (s.unite && offre.unite && offre.unite.toLowerCase() !== s.unite.toLowerCase())
+    return { aVerifier: `unité « ${offre.unite} » au lieu de « ${s.unite} » : conditionnement changé ?` }
+  return {}
 }
 
 async function lirePage(url) {
@@ -95,8 +129,8 @@ async function lirePage(url) {
     if (/captcha|datadome|access denied|are you a robot/i.test(html.slice(0, 5000)) && !/application\/ld\+json/.test(html)) {
       return { erreur: 'page de vérification anti-robot (non contournée)' }
     }
-    const prix = extrairePrix(html)
-    return prix === null ? { erreur: 'prix introuvable dans la page' } : { prix }
+    const offre = extraireOffre(html)
+    return offre === null ? { erreur: 'prix introuvable dans la page' } : { offre }
   } catch (e) {
     return { erreur: e?.name === 'AbortError' ? 'délai dépassé' : `réseau : ${e?.message ?? e}` }
   } finally {
@@ -108,6 +142,7 @@ async function principal() {
   const sources = JSON.parse(readFileSync(FICHIER_SOURCES, 'utf8'))
   const ancien = existsSync(FICHIER_SORTIE) ? JSON.parse(readFileSync(FICHIER_SORTIE, 'utf8')) : null
   const date = aujourdhui()
+  const lu = new Date().toISOString()
   const echecs = []
   const aVerifier = []
   let historique = existsSync(FICHIER_HISTORIQUE) ? JSON.parse(readFileSync(FICHIER_HISTORIQUE, 'utf8')) : {}
@@ -136,26 +171,27 @@ async function principal() {
       }
       const res = cachePages.get(s.url)
       const lot = s.lot ?? 1
-      if (res.erreur) {
-        echecs.push({ id, produit: s.produit ?? id, url: s.url, raison: res.erreur, date })
+      const controle = res.erreur ? { echec: res.erreur } : controlerOffre(res.offre, s)
+      if (controle.echec) {
+        echecs.push({ id, produit: s.produit ?? id, url: s.url, raison: controle.echec, date, lu })
         srcs.push(base)
         continue
       }
-      const unitaire = res.prix / lot
+      const unitaire = res.offre.prix / lot
       const ref = base.prix / lot
-      if (variationSuspecte(ref, unitaire)) {
+      const raison = controle.aVerifier ?? (variationSuspecte(ref, unitaire) ? 'variation de plus de 25 %' : null)
+      if (raison) {
         const variation = `${Math.round(((unitaire - ref) / ref) * 100)} %`
-        aVerifier.push({ id, produit: s.produit ?? id, url: s.url, ancien: base.prix, nouveau: res.prix, variation, date })
+        aVerifier.push({ id, produit: s.produit ?? id, url: s.url, ancien: base.prix, nouveau: res.offre.prix, variation, raison, date, lu })
         srcs.push(base)
         continue
       }
-      srcs.push({ ...s, prix: res.prix, date })
+      // date et heure de lecture gardées avec le prix
+      srcs.push({ ...s, prix: res.offre.prix, date, lu })
       nbMaj++
     }
-    const prix =
-      srcs.length > 0
-        ? arrondi(srcs.reduce((t, s) => t + s.prix / (s.lot ?? 1), 0) / srcs.length)
-        : m.prix
+    const med = mediane(srcs.map((s) => s.prix / (s.lot ?? 1)))
+    const prix = med !== null ? arrondi(med) : m.prix
     if (prix > 0) historique = ajouterHistorique(historique, id, date, prix)
     sortie[id] = {
       prix,
@@ -165,14 +201,9 @@ async function principal() {
     }
   }
 
-  const fichier = {
-    version: sources.version,
-    misAJour: new Date().toISOString(),
-    prix: sortie,
-    echecs,
-    aVerifier,
-  }
-  writeFileSync(FICHIER_SORTIE, JSON.stringify(fichier, null, 2) + '\n')
+  // prix et diagnostic séparés : le diagnostic est publié à chaque passage, les prix seulement s'ils changent
+  writeFileSync(FICHIER_SORTIE, JSON.stringify({ version: sources.version, misAJour: lu, prix: sortie }, null, 2) + '\n')
+  writeFileSync(FICHIER_DIAGNOSTIC, JSON.stringify({ version: sources.version, verifieLe: lu, lus: nbMaj, echecs, aVerifier }, null, 2) + '\n')
   writeFileSync(FICHIER_HISTORIQUE, JSON.stringify(historique, null, 1) + '\n')
 
   if (ECRIRE_SOURCES) {
@@ -186,7 +217,7 @@ async function principal() {
 
   console.log(`Prix lus avec succès : ${nbMaj} source(s). Échecs : ${echecs.length}. À vérifier : ${aVerifier.length}.`)
   for (const e of echecs) console.log(`  - échec ${e.produit} : ${e.raison} (${e.url})`)
-  for (const v of aVerifier) console.log(`  - à vérifier ${v.produit} : ${v.ancien} € → ${v.nouveau} € (${v.variation}), non appliqué (${v.url})`)
+  for (const v of aVerifier) console.log(`  - à vérifier ${v.produit} : ${v.ancien} € → ${v.nouveau} € (${v.variation}, ${v.raison}), non appliqué (${v.url})`)
   if (process.env.GITHUB_ACTIONS && echecs.length > 0) {
     console.log(`::warning::${echecs.length} prix non mis à jour (pages inaccessibles depuis GitHub). Les anciens prix sont conservés.`)
   }

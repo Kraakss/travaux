@@ -303,6 +303,9 @@ button.lien.libre { background: var(--surface-2); color: var(--discret); min-hei
 .prix-bouton.modifie { border-color: var(--info-texte); color: var(--info-texte); background: var(--info-fond); }
 .prix-bouton.estime { border-style: dashed; }
 .prix-saisie { flex: none; width: 140px; }
+.ligne-prix:has(.prix-saisie-form) { flex-wrap: wrap; }
+.prix-saisie-form { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.prix-saisie-form input[type="text"] { flex: 1 1 140px; min-width: 0; min-height: var(--cible); padding: 0 var(--e-3); border: 2px solid var(--trait-fort); border-radius: var(--r-s); background: var(--surface); }
 
 /* ---------- Sources ---------- */
 .source { display: flex; flex-direction: column; gap: var(--e-1); background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-m); padding: var(--e-3); }

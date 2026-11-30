@@ -20,20 +20,28 @@ jobs:
           node-version: 22
       - name: Lire les prix sur les fiches produits
         run: node scripts/maj-prix.mjs
-      - name: Enregistrer public/prix.json et redéployer s'il a changé
+      - name: Publier le diagnostic, et les prix seulement s'ils ont changé
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # on ne commite que si au moins un PRIX a changé (pas les dates ni la liste d'échecs)
-          ancien=$(git show HEAD:public/prix.json | jq -c '.prix | map_values(.prix)')
-          nouveau=$(jq -c '.prix | map_values(.prix)' public/prix.json)
-          if [ "$ancien" = "$nouveau" ]; then
-            echo "Aucun prix n'a changé."
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/prix.json public/prix-historique.json
-          git commit -m "Mise à jour automatique des prix"
+          # 1) diagnostic (échecs, prix à vérifier, date du passage) : publié à chaque passage
+          git add public/prix-diagnostic.json
+          # 2) prix : seulement si au moins un PRIX a changé (pas pour les seules dates)
+          ancien=$(git show HEAD:public/prix.json | jq -c '.prix | map_values(.prix)')
+          nouveau=$(jq -c '.prix | map_values(.prix)' public/prix.json)
+          if [ "$ancien" != "$nouveau" ]; then
+            git add public/prix.json public/prix-historique.json
+            message="Mise à jour automatique des prix et du diagnostic"
+          else
+            echo "Aucun prix n'a changé : seul le diagnostic est publié."
+            message="Diagnostic automatique des prix"
+          fi
+          if git diff --cached --quiet; then
+            echo "Rien à publier."
+            exit 0
+          fi
+          git commit -m "$message"
           git push
           gh workflow run deploy.yml

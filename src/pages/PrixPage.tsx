@@ -15,18 +15,21 @@ export function LignePrix({ m, extra }: { m: Materiau; extra?: ReactNode }) {
   const [edition, setEdition] = useState(false)
   const [valeur, setValeur] = useState<number | null>(null)
   const modifie = etat.prix[id]
+  const [magasin, setMagasin] = useState(modifie?.magasin ?? '')
   const actuel = prixMap[id] ?? m.prix
   const source = m.sources[0]
   const jour = (iso: string) => new Date(iso).toLocaleDateString('fr-FR')
   // « relevé le 16/11/2026 » (avec fiche produit) ou « relevé en novembre 2026 » (date au mois seulement)
   const releve = (() => {
     const d = source?.date ?? m.date ?? ''
-    if (/^d{4}-d{2}$/.test(d)) return `relevé en ${new Date(`${d}-01`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}`
+    if (/^\d{4}-\d{2}$/.test(d)) return `relevé en ${new Date(`${d}-01`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}`
     return d ? `relevé le ${jour(d)}` : 'relevé'
   })()
+  // prix de référence : médiane de plusieurs produits de même gamme, ou un seul produit affiché comme tel
+  const base = m.comparables >= 3 ? `médiane de ${m.comparables} produits` : 'produit de référence'
 
   const terminer = () => {
-    if (valeur !== null && valeur !== actuel) setPrix(id, valeur)
+    if (valeur !== null && (valeur !== actuel || magasin.trim() !== (modifie?.magasin ?? ''))) setPrix(id, valeur, magasin.trim() || undefined)
     setEdition(false)
   }
 
@@ -38,13 +41,17 @@ export function LignePrix({ m, extra }: { m: Materiau; extra?: ReactNode }) {
           <span>{unite}</span>
           {m.gamme !== 'milieu' && <Pastille ton="neutre">{m.gamme === 'entree' ? 'premier prix' : 'haut de gamme'}</Pastille>}
           {modifie?.source === 'utilisateur' ? (
-            <Pastille ton="info">votre prix, {jour(modifie.modifieLe)}</Pastille>
+            <Pastille ton="info">
+              votre prix magasin{modifie.magasin ? `, ${modifie.magasin}` : ''}, {jour(modifie.modifieLe)}
+            </Pastille>
           ) : modifie ? (
-            <Pastille ton="neutre">mis à jour le {jour(modifie.modifieLe)}</Pastille>
+            <Pastille ton="neutre">référence mise à jour le {jour(modifie.modifieLe)}</Pastille>
           ) : m.statut === 'estime' ? (
-            <Pastille ton="attention">estimé</Pastille>
+            <Pastille ton="attention">référence estimée</Pastille>
           ) : (
-            <Pastille ton="ok">{releve}</Pastille>
+            <Pastille ton="ok">
+              {base}, {releve}
+            </Pastille>
           )}
           {!modifie && source && (
             <a href={source.url} target="_blank" rel="noopener noreferrer">
@@ -55,10 +62,29 @@ export function LignePrix({ m, extra }: { m: Materiau; extra?: ReactNode }) {
         </small>
       </div>
       {edition ? (
-        <span className="avec-unite prix-saisie">
-          <ChampNombre value={valeur} onChange={setValeur} autoFocus onBlur={terminer} onEnter={terminer} />
-          <span>€</span>
-        </span>
+        <form
+          className="prix-saisie-form"
+          onSubmit={(ev) => {
+            ev.preventDefault()
+            terminer()
+          }}
+        >
+          <span className="avec-unite prix-saisie">
+            <ChampNombre value={valeur} onChange={setValeur} autoFocus onEnter={terminer} />
+            <span>€</span>
+          </span>
+          <input
+            type="text"
+            value={magasin}
+            onChange={(ev) => setMagasin(ev.target.value)}
+            placeholder="Magasin (facultatif)"
+            aria-label="Magasin où vous avez vu ce prix"
+            maxLength={40}
+          />
+          <button type="submit" className="bouton">
+            OK
+          </button>
+        </form>
       ) : (
         <button
           className={
@@ -85,7 +111,11 @@ export function PrixPage() {
   return (
     <Page titre="Prix">
       <Recherche valeur={recherche} onChange={setRecherche} placeholder="Chercher un matériau" />
-      <p className="note">Prix TTC relevés en magasin. Touchez un prix pour mettre le vôtre : il ne sera jamais remplacé.</p>
+      <p className="note">
+        <strong>Prix de référence</strong> : prix TTC relevés en ligne, en milieu de gamme. Touchez un prix pour saisir{' '}
+        <strong>votre prix magasin</strong> (avec le magasin) : il ne sera jamais remplacé. Les <strong>prix payés</strong> se notent
+        dans la liste de courses et les dépenses.
+      </p>
       <Link to="/prix/verifier" className="bouton large">
         <SearchCheck /> Prix à vérifier
       </Link>

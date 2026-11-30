@@ -61,6 +61,8 @@ export interface Materiau extends MateriauDef {
   date?: string
   sources: SourcePrix[]
   gamme: Gamme
+  /** Produits de même gamme comparés pour fixer le prix (3 et plus : médiane ; 1 : produit de référence) */
+  comparables: number
 }
 
 /**
@@ -338,7 +340,9 @@ export const DATE_RELEVE_PRIX = fichierPrix.dateReleve
 
 export const MATERIAUX: Materiau[] = DEFINITIONS.map((d) => {
   const p = fichierPrix.materiaux[d.id]
-  return { ...d, prix: p?.prix ?? 0, statut: p?.statut ?? 'estime', note: p?.note, date: p?.date, sources: p?.sources ?? [], gamme: p?.gamme ?? 'milieu' }
+  const gamme = p?.gamme ?? 'milieu'
+  const comparables = (p?.sources.length ?? 0) + (p?.comparaison ?? []).filter((c) => c.gamme === gamme).length
+  return { ...d, prix: p?.prix ?? 0, statut: p?.statut ?? 'estime', note: p?.note, date: p?.date, sources: p?.sources ?? [], gamme, comparables }
 })
 
 export const MATERIAUX_PAR_ID: Record<string, Materiau> = Object.fromEntries(
