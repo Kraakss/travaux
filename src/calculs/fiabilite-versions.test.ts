@@ -70,8 +70,8 @@ describe('Phase 2 : versionnement des travaux', () => {
     expect(devisGlobal(ancien, PERTES_DEFAUT, {}).total).toBe(devisGlobal(chantier([travail('t', t0)]), PERTES_DEFAUT, {}).total)
   })
 
-  it('sauvegarde version 4 : l’estimation est relue ; un fichier version 3 reste accepté', () => {
-    expect(FORMAT_SAUVEGARDE).toBe(4)
+  it('sauvegarde version 5 : l’estimation est relue ; les fichiers version 3 et 4 restent acceptés', () => {
+    expect(FORMAT_SAUVEGARDE).toBe(5)
     const etat = { ...etatVide(7), chantiers: [chantier([travail('t', t0)])] }
     const lu = lireSauvegarde(exporterDonnees(etat), 7)
     expect(lu.ok && lu.etat.chantiers[0].pieces[0].travaux[0].calcul).toEqual(t0)

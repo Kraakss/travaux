@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BookOpen, Euro, HardDriveDownload, Presentation, RefreshCw, RotateCcw, SearchCheck } from 'lucide-react'
+import { BookOpen, Clock, Euro, HardDriveDownload, Presentation, RefreshCw, RotateCcw, SearchCheck } from 'lucide-react'
 import { useStore, type PrixEnLigne } from '../store'
 import { Page } from '../ui/Page'
 import { ChampNombre } from '../ui/Champs'
@@ -127,6 +127,11 @@ export function ReglagesPage() {
           </div>
         </div>
       </div>
+
+      <h2 className="titre-section">Main-d’œuvre</h2>
+      <Link to="/reglages/main-oeuvre" className="bouton large">
+        <Clock /> Taux horaire et cadences (indicatif)
+      </Link>
 
       <h2 className="titre-section">Aide</h2>
       <div className="actions">

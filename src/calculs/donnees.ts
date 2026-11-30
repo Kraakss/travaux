@@ -3,12 +3,13 @@ import { PERTES_DEFAUT, type Pertes } from './commun'
 import type { Chantier } from './chantier'
 import { migrerPrix, type PrixModifie } from './prix'
 import { lirePhotosSauvegarde, type PhotoSauvegardee } from './photos'
+import { lireReglagesMainOeuvre, MAIN_OEUVRE_DEFAUT, type ReglagesMainOeuvre } from './mainOeuvre'
 
 /**
  * Version du format des fichiers de sauvegarde. 1 = sans dimensions de pièce : toujours accepté,
  * car `piece.dims` et `travail.liens` absents veulent dire « pièce sans dimensions, travail non lié ».
  */
-export const FORMAT_SAUVEGARDE = 4 // 2 : dimensions de pièce ; 3 : dépenses (photos à part, facultatives) ; 4 : estimation datée des travaux, stock de la liste de courses, magasin des prix saisis
+export const FORMAT_SAUVEGARDE = 5 // 2 : dimensions de pièce ; 3 : dépenses (photos à part, facultatives) ; 4 : estimation datée des travaux, stock de la liste de courses, magasin des prix saisis ; 5 : réglages de main-d'œuvre
 
 export interface MajPrix {
   /** Date du fichier de prix reçu (prix.json) */
@@ -24,10 +25,12 @@ export interface Etat {
   /** Version des prix par défaut connue au dernier chargement */
   versionPrix: number
   majPrix: MajPrix
+  /** Main-d'œuvre indicative : taux horaire, heures par jour, cadences modifiées (absent dans les fichiers d'avant : valeurs par défaut) */
+  mainOeuvre: ReglagesMainOeuvre
 }
 
 export function etatVide(versionPrix: number): Etat {
-  return { chantiers: [], prix: {}, pertes: { ...PERTES_DEFAUT }, versionPrix, majPrix: { misAJour: null, verifieLe: null } }
+  return { chantiers: [], prix: {}, pertes: { ...PERTES_DEFAUT }, versionPrix, majPrix: { misAJour: null, verifieLe: null }, mainOeuvre: { ...MAIN_OEUVRE_DEFAUT, cadences: {} } }
 }
 
 /** Remet en forme un état lu (navigateur ou fichier) ; les prix « auto » d'une ancienne version sont retirés. */
@@ -53,6 +56,7 @@ export function normaliserEtat(o: any, versionPrix: number): Etat {
     pertes: { ...PERTES_DEFAUT, ...(o.pertes ?? {}) },
     versionPrix,
     majPrix: { misAJour: o.majPrix?.misAJour ?? null, verifieLe: o.majPrix?.verifieLe ?? null },
+    mainOeuvre: lireReglagesMainOeuvre(o.mainOeuvre),
   }
 }
 

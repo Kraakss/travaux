@@ -10,6 +10,7 @@ import { chargerEtat, enregistrerEtat, etatVide, CLE_SECOURS, type Etat, type In
 import { VERSION_PRIX, PRIX_DEFAUT } from './data/materiaux'
 import { effacerStockage, lireStockage } from './ui/affichage'
 import { instantane, prixDuChantier, recalculer } from './calculs/versions'
+import type { ReglagesMainOeuvre } from './calculs/mainOeuvre'
 
 export type { PrixEnLigne, PrixModifie, Etat, MajPrix }
 
@@ -82,6 +83,8 @@ interface Store {
   /** Applique prix.json aux prix non modifiés par l'utilisateur ; renvoie le nombre de prix mis à jour */
   appliquerPrixEnLigne: (donnees: PrixEnLigne) => number
   setPertes: (p: Pertes) => void
+  /** Réglages de main-d'œuvre indicative */
+  setMainOeuvre: (r: ReglagesMainOeuvre) => void
   resetPertes: () => void
 }
 
@@ -224,6 +227,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return changes
       },
       setPertes: (pertes) => setEtat((e) => ({ ...e, pertes })),
+      setMainOeuvre: (mainOeuvre) => setEtat((e) => ({ ...e, mainOeuvre })),
       resetPertes: () => setEtat((e) => ({ ...e, pertes: { ...PERTES_DEFAUT } })),
     }
   }, [etat, stockage, majChantier, majPiece])

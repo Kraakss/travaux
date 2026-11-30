@@ -9,6 +9,8 @@ import { bilanDepenses, devisGlobal, devisParPiece, ecartBudget, totalPiece, typ
 import type { Devis } from '../calculs/devis'
 import { fmtEuro, fmtNombre } from '../calculs/format'
 import { texteDevis } from '../calculs/texte'
+import { mainOeuvreChantier } from '../calculs/mainOeuvre'
+import { MENTION_MO } from '../ui/MainOeuvre'
 
 async function copier(texte: string): Promise<boolean> {
   try {
@@ -72,7 +74,7 @@ function BandeauEstimation({ chantier }: { chantier: Chantier }) {
   )
 }
 
-function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan }: { chantier: Chantier; devis: Devis; parPiece: { nom: string; devis: Devis }[]; avecCourses: boolean; bilan: ReturnType<typeof bilanDepenses> | null }) {
+function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan, mo }: { chantier: Chantier; devis: Devis; parPiece: { nom: string; devis: Devis }[]; avecCourses: boolean; bilan: ReturnType<typeof bilanDepenses> | null; mo: ReturnType<typeof mainOeuvreChantier> | null }) {
   const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
   return (
     <div className="impression">
@@ -130,6 +132,25 @@ function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan }: { chant
         <span>Total général TTC</span>
         <strong>{fmtEuro(devis.total)}</strong>
       </div>
+      {mo && (
+        <>
+          <div className="imp-total">
+            <span>Main-d’œuvre indicative HT</span>
+            <strong>
+              {fmtEuro(mo.min)} à {fmtEuro(mo.max)}
+            </strong>
+          </div>
+          <div className="imp-total">
+            <span>Total avec main-d’œuvre</span>
+            <strong>
+              {fmtEuro(devis.total + mo.min)} à {fmtEuro(devis.total + mo.max)}
+            </strong>
+          </div>
+          <p className="imp-mention">
+            Main-d’œuvre indicative ({mo.estimes} travaux estimés{mo.nonEstimes + mo.pro > 0 ? `, ${mo.nonEstimes + mo.pro} non estimés` : ''}). {MENTION_MO}
+          </p>
+        </>
+      )}
       <p className="imp-mention">
         Estimation, prix indicatifs. Le total général regroupe les achats de tout le chantier avant d’arrondir : il peut être
         inférieur à la somme des pièces.
@@ -220,10 +241,12 @@ export function DevisPage() {
   const [message, setMessage] = useState('')
   const [avecCourses, setAvecCourses] = useState(false)
   const [avecDepenses, setAvecDepenses] = useState(false)
+  const [avecMO, setAvecMO] = useState(false)
   const chantier = etat.chantiers.find((c) => c.id === cid)
   const devis = useMemo(() => (chantier ? devisGlobal(chantier, etat.pertes, prixDuChantier(chantier, prixMap)) : null), [chantier, etat.pertes, prixMap])
   if (!chantier || !devis) return <Introuvable quoi="Ce chantier" />
 
+  const mo = mainOeuvreChantier(chantier, etat.mainOeuvre)
   const sousTotaux = chantier.pieces.map((p) => ({ nom: p.nom, total: totalPiece(p, etat.pertes, prixDuChantier(chantier, prixMap)) }))
 
   const partager = async () => {
@@ -259,6 +282,17 @@ export function DevisPage() {
               <strong>{fmtEuro(devis.total)}</strong>
             </div>
           </div>
+          {mo.estimes > 0 && (
+            <div className="main-oeuvre">
+              <p>
+                Main-d’œuvre indicative : <strong>{fmtEuro(mo.min)} à {fmtEuro(mo.max)} HT</strong>
+              </p>
+              <small>
+                Non comprise dans le total ({mo.estimes} travaux estimés{mo.nonEstimes + mo.pro > 0 ? `, ${mo.nonEstimes + mo.pro} non estimés` : ''}).{' '}
+                {MENTION_MO}
+              </small>
+            </div>
+          )}
           <Link to={`/chantier/${chantier.id}/courses`} className="bouton principal large no-print">
             <ShoppingCart /> Liste de courses
           </Link>
@@ -268,6 +302,13 @@ export function DevisPage() {
               <input type="checkbox" checked={avecCourses} onChange={(ev) => setAvecCourses(ev.target.checked)} />
               <span className="glissiere" aria-hidden="true" />
             </label>
+            {mo.estimes > 0 && (
+              <label className="champ interrupteur">
+                <span className="etiquette">Inclure la main-d’œuvre</span>
+                <input type="checkbox" checked={avecMO} onChange={(ev) => setAvecMO(ev.target.checked)} />
+                <span className="glissiere" aria-hidden="true" />
+              </label>
+            )}
             <label className="champ interrupteur">
               <span className="etiquette">Inclure le suivi des dépenses</span>
               <input type="checkbox" checked={avecDepenses} onChange={(ev) => setAvecDepenses(ev.target.checked)} />
@@ -387,6 +428,7 @@ export function DevisPage() {
         parPiece={devisParPiece(chantier, etat.pertes, prixDuChantier(chantier, prixMap))}
         avecCourses={avecCourses}
         bilan={avecDepenses ? bilanDepenses(chantier, etat.pertes, prixDuChantier(chantier, prixMap)) : null}
+        mo={avecMO && mo.estimes > 0 ? mo : null}
       />
     </Page>
   )

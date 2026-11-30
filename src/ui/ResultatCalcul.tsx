@@ -7,6 +7,8 @@ import type { Pertes } from '../calculs/commun'
 import type { Prix } from '../calculs/devis'
 import { datePrix, decompte, materiauDeLigne } from '../calculs/decompte'
 import { useStore } from '../store'
+import { mainOeuvreTravail } from '../calculs/mainOeuvre'
+import { MainOeuvre } from './MainOeuvre'
 import { fmtEuro, fmtNombre } from '../calculs/format'
 import { entreesEffectives } from '../calculs/ajustements'
 
@@ -93,6 +95,7 @@ export function ResultatCalcul({ fiche, entrees, pertes, prix }: { fiche: Fiche;
           {nbEstimes > 0 ? `, dont ${nbEstimes} estimé${nbEstimes > 1 ? 's' : ''}` : ''}.
         </p>
       )}
+      {lignes.length > 0 && <MainOeuvre estimation={mainOeuvreTravail(fiche.id, entrees, etat.mainOeuvre)} />}
       {details && (
         <details className="options">
           <summary>Détails du calcul</summary>

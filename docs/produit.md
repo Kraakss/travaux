@@ -12,7 +12,8 @@ Particulier débutant ou bricoleur régulier, sur téléphone, en intérieur com
 ## Parcours principal
 1. Créer un chantier, puis ses pièces.
 2. Saisir une fois les dimensions de chaque pièce (rectangle, L, U, T ou mur par mur).
-3. Ajouter des travaux : les mesures viennent de la pièce, le résultat s'affiche tout de suite.
+3. Ajouter des travaux : les mesures viennent de la pièce, le résultat s'affiche tout de suite. Un même travail peut être
+   appliqué à plusieurs pièces d'un coup (un travail indépendant par pièce).
 4. Lire « À acheter » : conditionnements, besoin calculé, surplus, prix et niveau de fiabilité.
 5. Ouvrir le devis du chantier (PDF ou texte), puis la liste de courses (stock, achats cochés, prix payés).
 6. Suivre les dépenses réelles par rapport au prévu.
@@ -27,7 +28,7 @@ Particulier débutant ou bricoleur régulier, sur téléphone, en intérieur com
 ## Fonctions exclues (pour l'instant)
 - Compte, serveur, synchronisation entre appareils.
 - Dimensionnement technique : structure, électricité, plomberie, charpente. L'appli donne une liste de matériel et renvoie à un professionnel.
-- Main-d'œuvre, location d'outils, planning.
+- Location d'outils, planning. La main-d'œuvre n'est qu'indicative (fourchette HT, à part, jamais ajoutée sans l'accord de l'utilisateur).
 - Achat en ligne, affiliation, publicité.
 - Lecture automatique de sites qui l'interdisent ou la bloquent.
 
@@ -38,7 +39,8 @@ Particulier débutant ou bricoleur régulier, sur téléphone, en intérieur com
 - Rien ne déborde à 360, 390 et 430 px, en thème clair et sombre.
 - Une ancienne sauvegarde reste lisible. Un état illisible n'est jamais remplacé sans copie de secours.
 - Aucune mise à jour de l'appli ne recharge la page pendant une saisie.
-- Électricité, plomberie et toiture ne sont jamais présentées comme un dimensionnement.
+- Électricité, plomberie et toiture ne sont jamais présentées comme un dimensionnement, et n'ont aucun poste de main-d'œuvre.
+- Toute valeur chiffrée vient d'une source lue (lien et date dans « Sources des calculs ») ; sinon elle est marquée « estimé ».
 
 ## Politique de prix
 - **Trois notions** :

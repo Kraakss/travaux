@@ -44,6 +44,9 @@ const ECRANS = [
   '#/reglages',
   '#/reglages/sources',
   '#/reglages/donnees',
+  '#/reglages/main-oeuvre',
+  '#/chantier/c/plusieurs',
+  '#/chantier/c/plusieurs/peinture',
 ]
 
 test.beforeEach(async ({ page }) => {

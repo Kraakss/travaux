@@ -327,7 +327,7 @@ export const SOURCES_FORMULES: SourceFormule[] = [
     source: 'Bostik, fiche technique « Enduit de lissage pâte », édition du 07/08/2024', statut: 'fourchette',
     lien: 'https://diy.bostik.com/sites/default/files/2025-09/FT%20Enduit%20de%20lissage%20p%C3%A2te.pdf', date: '2026-11-30',
     conditions: 'Lissage avant peinture de murs et plafonds sains, défauts jusqu’à 2 mm',
-    exclusions: 'Rebouchage ou garnissage épais ; autres enduits (de 0,25 à 1,7 kg/m²/mm selon les fabricants) : lire la fiche du produit',
+    exclusions: 'Rebouchage ou garnissage épais ; autres enduits (de 0,1 à 1,7 kg/m² par mm selon les fiches trouvées par la recherche) : lire la fiche du produit',
   },
   {
     id: 'toile-colle', fiche: 'Toile de verre', ratio: 'Colle pour toile de verre',
@@ -363,6 +363,35 @@ export const SOURCES_FORMULES: SourceFormule[] = [
     source: 'Tollens, fiche technique « Saturateur soin du bois », mise à jour septembre 2023', statut: 'fourchette',
     lien: 'https://www.tollens.com/download/fiche_technique/TGP_SDBSAT/1/Saturateur+soin+du+bois-fiche_technique.pdf', date: '2026-11-30',
     conditions: 'Bois extérieur (terrasse, bardage) propre et sec', exclusions: 'Bois neuf très absorbant : rendement plus faible, voir le pot',
+  },
+  // ----- Main-d'œuvre indicative (sources lues le 30/11/2026) -----
+  {
+    id: 'main-oeuvre-taux', fiche: 'Main-d’œuvre (toutes les fiches estimées)', ratio: 'Taux horaire par défaut',
+    valeur: '40 € HT de l’heure, à confirmer : peintre 30 à 40 €, plaquiste 35 à 45 €, maçon 35 à 70 € (Obat, mis à jour le 29/06/2026) ; carreleur 30 à 60 €, peintre 25 à 40 €, plaquiste 40 €, « en moyenne 40 à 60 € » (prix-travaux-m2, tarifs 2026). Aucune donnée propre aux Hauts-de-France trouvée',
+    source: 'Obat, « Quel est le tarif horaire moyen d’un artisan BTP en 2026 ? » ; prix-travaux-m2.com, « Tarif horaire des artisans en 2026 »', statut: 'a_confirmer',
+    lien: 'https://www.obat.fr/blog/tarifs-btp/', date: '2026-11-30',
+    exclusions: 'Taux HT, hors fournitures et déplacements ; varie selon la région et l’entreprise : comparer avec des devis',
+  },
+  {
+    id: 'main-oeuvre-heures', fiche: 'Main-d’œuvre', ratio: 'Heures de travail par jour',
+    valeur: '7 h (estimé) : durée légale de 35 heures par semaine, répartie sur 5 jours',
+    source: 'service-public.fr, « Durée du travail d’un salarié du secteur privé à temps plein », vérifié le 25/09/2025', statut: 'a_confirmer',
+    lien: 'https://www.service-public.gouv.fr/particuliers/vosdroits/F1911?lang=fr', date: '2026-11-30',
+    exclusions: 'Artisan indépendant ou accord collectif : durée différente',
+  },
+  {
+    id: 'main-oeuvre-saint-gobain', fiche: 'Carrelage sol et mural, parquet, papier peint, peinture', ratio: 'Cadences de pose',
+    valeur: 'Carrelage 7 à 8 m²/jour (plus 24 h de séchage avant les joints) ; parquet massif 10 m²/jour, contrecollé ou stratifié 30 m²/jour ; papier peint 1 jour par pièce de 15 à 20 m² au sol ; peinture 2 à 3 jours par pièce dont 1 jour de séchage (soit 1 à 2 jours de travail, déduction de l’appli)',
+    source: 'La Maison Saint-Gobain, « Bien évaluer la durée de votre chantier », mis à jour le 24/04/2025', statut: 'fourchette',
+    lien: 'https://www.lamaisonsaintgobain.fr/extensions-maison/conseils/preparation/la-duree-des-travaux', date: '2026-11-30',
+    conditions: 'Pose par un professionnel, pièce courante', exclusions: 'Préparation lourde du support, découpes nombreuses, débutant : plus long',
+  },
+  {
+    id: 'main-oeuvre-placo', fiche: 'Plafond placo', ratio: 'Cadence de pose d’un plafond',
+    valeur: '8,75 à 11,7 m²/jour : faux plafond suspendu en BA13 d’environ 35 m² en 3 à 4 jours (exemple chiffré)',
+    source: 'Habitatpresto, « Quel est le tarif d’un plaquiste au m² en 2026 ? », 28/10/2026', statut: 'a_confirmer',
+    lien: 'https://www.habitatpresto.com/mag/renovation/cloison-placo/tarif-plaquiste', date: '2026-11-30',
+    exclusions: 'Cloisons et doublages : aucune cadence trouvée, « non estimée »',
   },
   // ----- Général -----
   {

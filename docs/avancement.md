@@ -109,3 +109,20 @@ Aucune phase bloquée. Points à valider par l'utilisateur : voir le rapport fin
 - Choix simples notés : profondeur des trous 40 cm par défaut (lue sur le schéma de la notice, à confirmer) ; béton de scellement dosé
   comme le béton courant déjà sourcé ; fondation, géotextile et sable de joint des pavés non comptés (pas de valeur lue).
 - Fiches écartées et raisons : docs/idees.md. Tests : `src/calculs/fiches-2026.test.ts` (6) + propriétés sur les 31 fiches.
+
+## Phase 4 : main-d'œuvre indicative (terminée)
+- `src/calculs/mainOeuvre.ts` : taux horaire 40 € HT/h (à confirmer ; Obat 29/06/2026 et prix-travaux-m2 2026 ; aucune donnée
+  Hauts-de-France trouvée), 7 h par jour (estimé : 35 h/semaine, service-public.fr, sur 5 jours), cadences en fourchette pour 6 fiches :
+  plafond placo 8,75 à 11,7 m²/jour (Habitatpresto 28/10/2026), carrelage sol et mural 7 à 8 m²/jour, parquet 10 à 30 m²/jour,
+  papier peint 15 à 20 m² au sol/jour, peinture 0,5 à 1 pièce/jour (Saint-Gobain 24/04/2025). Autres fiches : « non estimée ».
+  Électricité, plomberie, toiture : aucun poste.
+- Affichage séparé sous le total d'un travail et du devis (« Main-d'œuvre indicative : X à Y € HT », mention de durée variable).
+  Option « Inclure la main-d'œuvre » dans le devis, désactivée par défaut (PDF : ligne et total à part). Réglages > Main-d'œuvre :
+  taux, heures par jour, cadences modifiables. Sauvegarde format 5 (`etat.mainOeuvre`), formats 3 et 4 relus avec les valeurs par défaut.
+- Choix simples notés : le taux est HT (comme les sources) alors que les matériaux sont TTC, le total « avec main-d'œuvre » le dit ;
+  l'option d'inclusion n'est pas mémorisée (désactivée à chaque ouverture du devis) ; cadence peinture = jours de chantier moins
+  le jour de séchage (déduction).
+- Tests : `src/calculs/main-oeuvre.test.ts` (5).
+
+## Restant
+Rien de bloqué. Points à valider : voir le rapport final.

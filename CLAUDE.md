@@ -3,26 +3,28 @@
 ## L'appli
 PWA React + TypeScript (Vite) : matériaux des travaux de maison et devis TTC. Chantier → pièces → travaux (une fiche remplie).
 GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navigateur (localStorage `travaux:v1`). Produit : docs/produit.md.
-État (30/11/2026) : suite de l'audit externe terminée, phases 1 à 6 (docs/avancement.md). Idées pour plus tard : docs/idees.md.
+État (30/11/2026) : audit externe traité ; plusieurs pièces, 5 fiches, main-d'œuvre (docs/avancement.md). Idées : docs/idees.md.
 
 ## Où est quoi
-- `src/calculs/` : une fiche par fichier, liste dans `index.ts` (`FICHES`, `GROUPES_FICHES`) ; outils `commun.ts` (`arrondiSup`, `nb`, `div`) ;
+- `src/calculs/` : une fiche par fichier (31, dont finitions.ts et amenagements.ts), liste dans `index.ts` (`FICHES`, `GROUPES_FICHES`) ; outils `commun.ts` (`arrondiSup`, `nb`, `div`) ;
   devis `devis.ts` ; prix `prix.ts` (migration, « à vérifier », `lireDiagnostic`) ; chantier.ts (duplication, usages, `bilanDepenses`,
   `resumeCourses`, `resumeChantier`) ; `decompte.ts` (besoin calculé, surplus, date des prix). Tests `*.test.ts` à côté.
 - Données : `donnees.ts` (sauvegarde, `chargerEtat` : état illisible copié dans `travaux:secours`, reprise de `travaux:precedent` ;
   `enregistrerEtat` signale l'échec). Brouillon de saisie : `brouillon.ts` (`travaux:brouillon`). Bandeaux : `src/ui/Alertes.tsx`.
-- Fiabilité : `fiabilite.ts` (courant / estimation / pro par fiche ; électricité, plomberie, toiture = « validation professionnelle »).
+- Fiabilité : `fiabilite.ts` (courant / estimation / pro ; électricité, plomberie, toiture = « validation professionnelle »).
+- Plusieurs pièces : `plusieurs.ts` + `PlusieursPiecesPage` (réglages communs, mesures par pièce, un travail indépendant par pièce).
+- Main-d'œuvre indicative : `mainOeuvre.ts` (`etat.mainOeuvre` : taux HT, heures/jour, cadences m²/jour en fourchette, 6 fiches),
+  affichée à part (`src/ui/MainOeuvre.tsx`), option « Inclure » du devis désactivée par défaut, réglages `/reglages/main-oeuvre`.
 - Versions : `versions.ts` ; `travail.calcul` (date, `VERSION_CALCULS`, version et prix appliqués). Devis « Estimé le », bandeau
   « Prix mis à jour » (Recalculer / Garder = `chantier.garderPrix`, `prixDuChantier`). Sans `calcul` : calcul comme avant.
 - Chantier : `coches`, `payes`, `stock` (déjà possédé, déduit des achats), `formats`, `depenses`. Prix utilisateur : `magasin` facultatif.
 - Photos : IndexedDB `travaux-photos` (`src/ui/photosStockage.ts`, JAMAIS localStorage), 1280 px JPEG 0,7, effacées avec leur parent.
 - Pièce (`piece.dims`) : `piece.ts` (`LIENS_FICHES`, `changerDimensions` ; forme L/U/T, mur par mur, `formeLibre`) ; écran `DessinPiece.tsx`.
 - `ajustements.ts` : `entreesEffectives` (difficulté ±5 points de perte, état des murs ×1,1 / ×0,7) AVANT les calculateurs.
-- `src/data/` : materiaux.ts (`VERSION_PRIX`, `comparables`), prix-sources.json, sources-formules.ts (lien, date, conditions, exclusions,
-  `prochaineVerification`).
+- `src/data/` : materiaux.ts (`VERSION_PRIX`, `comparables`), prix-sources.json, sources-formules.ts (lien, date, conditions, exclusions).
 - `scripts/maj-prix.mjs` : JSON-LD des fiches produits ; médiane ; contrôles (EUR, promotion, unité) ; `public/prix.json`,
-  `prix-historique.json`, `prix-diagnostic.json` (échecs, `aVerifier`, lu à chaque passage par « Prix à vérifier »). `--sources` à la main.
-- Workflows : `deploy.yml` (push main → tests, build, Pages) ; `maj-prix.yml` (lundi : diagnostic toujours publié, prix s'ils changent).
+  `prix-historique.json`, `prix-diagnostic.json` (réécrit seulement si son contenu change, dates ignorées). `--sources` à la main.
+- Workflows : `deploy.yml` (push main → tests, build, Pages) ; `maj-prix.yml` (lundi : diagnostic et prix publiés s'ils changent).
 
 ## Commandes
 - `npm test` (Vitest) ; `npm run build` ; `npm run dev` ; `npm run prix` (PC) ; `npm run e2e` (Playwright, Chrome installé : parcours en
@@ -38,15 +40,15 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
 - Jamais de contournement (captcha, proxy, fausse identité) ; 403 : on attend, on garde les prix. Leroy Merlin (CGU) et Castorama : jamais
   lus. Brico Dépôt : fiches produits seulement (recherche interdite par robots.txt), pauses.
 - Dalle : 12 cm minimum seulement sur terre-plein de maison individuelle (NF DTU 13.3). NF C 15-100 : formulation prudente.
-- Ajouter une fiche : fichier dans src/calculs + `FICHES` (avec `groupe`) + `FIABILITE` + test (+ `LIENS_FICHES`).
-- Sauvegardes : `FORMAT_SAUVEGARDE` = 4 (donnees.ts), à incrémenter si le format change ; anciens fichiers acceptés.
+- Ajouter une fiche : fichier dans src/calculs + `FICHES` (avec `groupe`) + `FIABILITE` + test (+ `LIENS_FICHES`) ; mesure vide
+  non obligatoire = `facultatif: true`. Valeur chiffrée = source lue (lien + date), sinon « estimé » ; prix non sourcé : « estime », 0, « à compléter ».
+- Sauvegardes : `FORMAT_SAUVEGARDE` = 5 (donnees.ts), à incrémenter si le format change ; anciens fichiers (3, 4…) acceptés.
 - PWA en `registerType: 'prompt'` : bandeau « Mise à jour disponible », jamais pendant une saisie (`saisieEnCours`).
 
 ## Design (voir docs/design.md)
 - Variables CSS en tête de `src/styles.css` (`light-dark()`, `html[data-theme]`) ; jamais de couleur en dur ; un seul bouton jaune par écran.
 - Identité : jaune #FFC21A + graphite #15171A (maison de public/icon.svg, `scripts/gen-icons.mjs`, en-tête, manifest).
-- Composants `src/ui/Composants.tsx` ; aides `src/ui/aides.ts` et schémas `src/ui/Illustrations.tsx` ; « obligatoire » = mesure sans défaut.
-- Icônes Lucide, aucun emoji, Atkinson Hyperlegible ; cibles ≥ 48 px, contraste AA, rien ne déborde à 360 px.
+- Composants `src/ui/Composants.tsx`, aides `aides.ts`, schémas `Illustrations.tsx` ; Lucide, aucun emoji, Atkinson ; cibles ≥ 48 px, AA, rien ne déborde à 360 px.
 
 ## Préférences de Kevin
 - Débutant complet : réponses simples, en français, sans jargon. Un seul gros prompt autonome, travailler seul jusqu'au bout.

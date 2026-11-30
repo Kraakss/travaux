@@ -13,6 +13,7 @@ import { ReglagesPage } from './pages/ReglagesPage'
 import { SourcesPage } from './pages/SourcesPage'
 import { CoursesPage } from './pages/CoursesPage'
 import { DonneesPage } from './pages/DonneesPage'
+import { MainOeuvrePage } from './pages/MainOeuvrePage'
 import { VerifierPrixPage } from './pages/VerifierPrixPage'
 import { DepensesPage } from './pages/DepensesPage'
 import { PlusieursPiecesPage } from './pages/PlusieursPiecesPage'
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="/reglages" element={<ReglagesPage />} />
           <Route path="/reglages/sources" element={<SourcesPage />} />
           <Route path="/reglages/donnees" element={<DonneesPage />} />
+          <Route path="/reglages/main-oeuvre" element={<MainOeuvrePage />} />
           <Route path="*" element={<Introuvable quoi="Cette page" />} />
         </Routes>
       </HashRouter>
