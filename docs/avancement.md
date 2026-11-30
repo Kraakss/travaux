@@ -61,5 +61,11 @@ Tests : `src/calculs/experience.test.ts` (6).
 
 Résultat : 278 tests unitaires et 9 tests navigateur réussis.
 
-## Phases restantes
-6 Documentation
+## Phase 6 : documentation (terminée)
+
+- `docs/produit.md` : problème, parcours, priorités, exclusions, critères d'acceptation, politique de prix.
+- `docs/idees.md` : idées gardées pour plus tard (liste seule).
+- `CLAUDE.md` : règles ajoutées (versions, fiabilité, stock, diagnostic, PWA, e2e, identité), toujours 60 lignes au plus.
+
+## Restant
+Aucune phase bloquée. Points à valider par l'utilisateur : voir le rapport final.

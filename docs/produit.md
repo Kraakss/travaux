@@ -1,0 +1,56 @@
+# Travaux : document produit
+
+## Problème de l'utilisateur
+Un particulier qui rénove lui-même sa maison ne sait pas combien acheter, ni combien cela coûtera.
+- Il achète trop (argent perdu) ou pas assez (allers-retours au magasin, chantier arrêté).
+- Les ratios des fabricants et des DTU sont éparpillés, techniques, et changent d'un produit à l'autre.
+- Sur le chantier, il n'a qu'un téléphone, souvent sans réseau, les mains occupées.
+
+## Utilisateur visé
+Particulier débutant ou bricoleur régulier, sur téléphone, en intérieur comme en extérieur. Pas de compte, pas de jargon.
+
+## Parcours principal
+1. Créer un chantier, puis ses pièces.
+2. Saisir une fois les dimensions de chaque pièce (rectangle, L, U, T ou mur par mur).
+3. Ajouter des travaux : les mesures viennent de la pièce, le résultat s'affiche tout de suite.
+4. Lire « À acheter » : conditionnements, besoin calculé, surplus, prix et niveau de fiabilité.
+5. Ouvrir le devis du chantier (PDF ou texte), puis la liste de courses (stock, achats cochés, prix payés).
+6. Suivre les dépenses réelles par rapport au prévu.
+7. Sauvegarder dans un fichier, restaurer sur un autre téléphone.
+
+## Priorités
+1. Des quantités justes et expliquées (sources, niveau de fiabilité), avant tout le reste.
+2. Ne jamais perdre de données : enregistrement signalé, copie de secours, brouillon, sauvegarde par fichier.
+3. Rapide et lisible sur téléphone : gros boutons, une action principale par écran, hors ligne.
+4. Des prix honnêtes : origine, date et statut (relevé ou estimé) toujours visibles.
+
+## Fonctions exclues (pour l'instant)
+- Compte, serveur, synchronisation entre appareils.
+- Dimensionnement technique : structure, électricité, plomberie, charpente. L'appli donne une liste de matériel et renvoie à un professionnel.
+- Main-d'œuvre, location d'outils, planning.
+- Achat en ligne, affiliation, publicité.
+- Lecture automatique de sites qui l'interdisent ou la bloquent.
+
+## Critères d'acceptation
+- Chaque fiche a un calculateur pur testé, un niveau de fiabilité et ses sources (lien, date, conditions, exclusions).
+- Plus de surface ou plus de perte ne réduit jamais une quantité (tests de propriétés).
+- Le parcours complet passe en ligne et hors ligne (tests Playwright).
+- Rien ne déborde à 360, 390 et 430 px, en thème clair et sombre.
+- Une ancienne sauvegarde reste lisible. Un état illisible n'est jamais remplacé sans copie de secours.
+- Aucune mise à jour de l'appli ne recharge la page pendant une saisie.
+- Électricité, plomberie et toiture ne sont jamais présentées comme un dimensionnement.
+
+## Politique de prix
+- **Trois notions** :
+  - prix de référence : relevé en ligne, ou estimé ;
+  - votre prix magasin : saisi à la main, avec le magasin et la date ;
+  - prix payé : noté dans la liste de courses et les dépenses.
+- **Référence en milieu de gamme** : médiane de 3 produits de marque là où la gamme compte, sinon un produit de référence affiché comme tel. Le premier prix est gardé en comparaison.
+- **Mise à jour automatique** (script) : fiches produits seulement, en respectant robots.txt et les conditions d'utilisation.
+  - Un site qui bloque n'est jamais contourné : on garde l'ancien prix.
+  - Ne sont pas appliqués, mais signalés : une variation de plus de 25 %, une promotion, une unité différente.
+  - Une devise autre que l'euro est refusée.
+  - Le diagnostic est publié à chaque passage.
+- **Prix de l'utilisateur** : jamais écrasé.
+- **Prix du devis** : le devis garde la date de l'estimation. Si les prix changent, l'utilisateur choisit Recalculer ou Garder.
+- **Enseignes** : Leroy Merlin interdit l'extraction et Castorama bloque : ils ne sont jamais lus. Brico Dépôt : prix du dépôt affiché par défaut (Artigues).
