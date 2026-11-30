@@ -8,8 +8,7 @@ Déployée sur GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Donnée
 ## Où est quoi
 - `src/calculs/` : une fiche de calcul par fichier (plafond.ts, cloison.ts, sols.ts…), liste dans `index.ts` (`FICHES`, `GROUPES_FICHES`).
   Outils communs (`arrondiSup`, `nb`, `div`) dans `commun.ts` ; devis et regroupement des quantités dans `devis.ts` ; prix dans `prix.ts`.
-  Sauvegarde / restauration (fichier JSON) dans `donnees.ts` ; duplication et usages dans `chantier.ts` ; tri « prix à vérifier » dans `prix.ts`.
-  Tests : `src/calculs/*.test.ts` (calculs, nouvelles-fiches, fonctions, piece, formes, suivi).
+  Sauvegarde / restauration (fichier JSON) dans `donnees.ts` ; duplication et usages dans `chantier.ts` ; tri « prix à vérifier » dans `prix.ts`. Tests : `*.test.ts` à côté.
 - Écrans : Données, Liste de courses (`chantier.coches`, prix payés `chantier.payes`), Prix à vérifier, formats de pots (`chantier.formats`).
 - Suivi réel : onglet Dépenses (`DepensesPage`, `chantier.depenses`) ; `bilanDepenses` / `ecartBudget` (chantier.ts) ; jauge `Jauge`.
 - Photos : IndexedDB `travaux-photos` (`src/ui/photosStockage.ts`, JAMAIS localStorage), compressées 1280 px JPEG 0,7 ;
@@ -36,8 +35,8 @@ Déployée sur GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Donnée
 - Prix par défaut « milieu de gamme » (`gamme` par matériau) : médiane de 3 produits de marque là où la gamme compte, un produit
   de référence ailleurs ; premier prix en « comparaison ». Pots : jamais de mélange de gammes (`formatsComparaison`, volume nouveau seulement).
 - Prix TTC, statut « releve » / « estime » ; `lot` = unités de l'appli par prix lu (vérifié par audit.test.ts). « Prix à vérifier » : estimés puis > 90 jours.
-- Jamais de contournement d'un blocage (403, captcha, proxy, fausse identité). Leroy Merlin (403) et Castorama (503) refusent : non utilisés.
-  Brico Dépôt : script depuis le PC ; recherche produit avec Playwright (`?search-term=`), une page à la fois avec pauses.
+- Jamais de contournement (captcha, proxy, fausse identité) : si le script reçoit un 403, on attend, on garde les prix. Leroy Merlin
+  et Castorama : jamais lus. Brico Dépôt : fiches produits seulement (recherche `?search-term=` interdite par robots.txt), pauses.
 - 6 familles de fiches (Cloisons et doublage, Isolation, Maçonnerie, Sols et murs, Extérieur, Réseaux). Ajouter une fiche = un fichier dans src/calculs + l'ajouter dans `FICHES` avec son `groupe` + un test (+ ses liens dans `LIENS_FICHES`).
 - Sauvegardes : `FORMAT_SAUVEGARDE` (donnees.ts, 3) à incrémenter si le format change ; anciens fichiers acceptés ; photos en option.
 
@@ -57,4 +56,5 @@ Déployée sur GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Donnée
 ## Outils
 - Context7 : l'utiliser d'office pour la documentation de React, Vite, vite-plugin-pwa et Vitest.
 - Travail d'interface : skill frontend-design, avec ces contraintes : appli de chantier sur téléphone, lisible, gros boutons, peu d'informations par écran, rapide.
-- Playwright : seulement si Kevin le demande explicitement (consomme ses limites d'usage).
+- Playwright et Firecrawl (`.mcp.json`, clé dans la variable Windows `FIRECRAWL_API_KEY`) : sur demande de Kevin, jamais pour passer
+  un blocage. Firecrawl testé (docs/test-firecrawl.md), pas utilisé en production.
