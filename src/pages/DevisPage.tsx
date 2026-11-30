@@ -9,8 +9,8 @@ import { bilanDepenses, devisGlobal, devisParPiece, ecartBudget, totalPiece, typ
 import { prixACompleter, type Devis } from '../calculs/devis'
 import { fmtEuro, fmtNombre } from '../calculs/format'
 import { texteDevis } from '../calculs/texte'
-import { mainOeuvreChantier, type ReglagesMainOeuvre } from '../calculs/mainOeuvre'
-import { baseMO, MENTION_MO } from '../ui/MainOeuvre'
+import { mainOeuvreChantier, NIVEAUX, type ReglagesMainOeuvre } from '../calculs/mainOeuvre'
+import { baseMO, MENTION_MO, texteTemps } from '../ui/MainOeuvre'
 
 async function copier(texte: string): Promise<boolean> {
   try {
@@ -140,7 +140,7 @@ function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan, mo, regla
       {mo && (
         <>
           <div className="imp-total">
-            <span>Main-d’œuvre indicative TTC</span>
+            <span>Coût si artisan (main-d’œuvre indicative TTC)</span>
             <strong>
               {fmtEuro(mo.min)} à {fmtEuro(mo.max)}
             </strong>
@@ -152,7 +152,9 @@ function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan, mo, regla
             </strong>
           </div>
           <p className="imp-mention">
-            Main-d’œuvre indicative ({mo.estimes} travaux estimés{mo.nonEstimes + mo.pro > 0 ? `, ${mo.nonEstimes + mo.pro} non estimés` : ''} ; {baseMO(reglages)}). {MENTION_MO}
+            Temps estimé ({NIVEAUX[reglages.niveau].nom.toLowerCase()}) : {texteTemps(mo.heuresMin, mo.heuresMax, reglages)}. Main-d’œuvre
+            indicative ({mo.estimes} travaux estimés{mo.nonEstimes > 0 ? `, ${mo.nonEstimes} non estimés` : ''}
+            {mo.pro > 0 ? `, dont ${mo.pro} à faire valider par un professionnel` : ''} ; {baseMO(reglages)}). {MENTION_MO}
           </p>
         </>
       )}
@@ -298,10 +300,15 @@ export function DevisPage() {
           {mo.estimes > 0 && (
             <div className="main-oeuvre">
               <p>
-                Main-d’œuvre indicative : <strong>{fmtEuro(mo.min)} à {fmtEuro(mo.max)} TTC</strong>
+                Temps estimé ({NIVEAUX[etat.mainOeuvre.niveau].nom.toLowerCase()}) :{' '}
+                <strong>{texteTemps(mo.heuresMin, mo.heuresMax, etat.mainOeuvre)}</strong>
+              </p>
+              <p>
+                Coût si artisan : <strong>{fmtEuro(mo.min)} à {fmtEuro(mo.max)} TTC</strong>
               </p>
               <small>
-                Non comprise dans le total ({mo.estimes} travaux estimés{mo.nonEstimes + mo.pro > 0 ? `, ${mo.nonEstimes + mo.pro} non estimés` : ''} ; {baseMO(etat.mainOeuvre)}).
+                Non compris dans le total ({mo.estimes} travaux estimés{mo.nonEstimes > 0 ? `, ${mo.nonEstimes} non estimés` : ''}
+                {mo.pro > 0 ? `, dont ${mo.pro} à faire valider par un professionnel` : ''} ; {baseMO(etat.mainOeuvre)}).
                 {avecMO ? ` Avec la main-d’œuvre (matériaux TTC + main-d’œuvre TTC) : ${fmtEuro(devis.total + mo.min)} à ${fmtEuro(devis.total + mo.max)}.` : ''}{' '}
                 {MENTION_MO}
               </small>

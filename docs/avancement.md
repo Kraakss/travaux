@@ -153,3 +153,32 @@ Rien de bloqué. Points à valider : voir le rapport final.
    ce prix) supprimée : à saisir depuis l'étiquette. Même traitement pour le saturateur 0,75 L, lu de la même façon (prix vu sur la page
    Brico Dépôt) : prix « à compléter ». Ce sont deux prix ajoutés lors de la mission précédente ; aucun autre prix ne change.
    Règle désormais : Brico Dépôt n'est plus jamais lu depuis un agent.
+
+---
+
+# Mission du 30/11/2026 (4) : main-d'œuvre sur toutes les fiches
+
+- Avant : 6 cadences (plafond placo, carrelage sol et mural, parquet, papier peint, peinture) ; 22 fiches « non estimées » ;
+  électricité, plomberie, toiture sans poste.
+- Modèle : temps en heures d'une personne de métier par unité de la fiche (`TEMPS`, `src/calculs/mainOeuvre.ts`), fourchette min–max,
+  statut « sourcée » (2 sources concordantes) ou « estimée » (une source, ou valeur convertie : jours × 7 h, équipe de 2, exemple).
+  Affichage par travail et dans le devis : « Temps estimé : X à Y h (≈ N jours à 7 h) » selon le niveau de l'exécutant, et
+  « Coût si artisan : X à Y € TTC » au temps professionnel. Toujours à part ; option « Inclure la main-d'œuvre » inchangée.
+- Sources lues (pages publiques gratuites) : IUT Strasbourg Polyvert (gros œuvre), La Maison Saint-Gobain (24/04/2025), Habitatpresto
+  (exemples 2026), Quelle Énergie et izi by EDF (combles, électricité), abctravaux et info.fr (clôture, toiture). Écartés : extrait
+  Batiprix dans un sujet d'examen (base payante), Scribd (document sans droit), Brico Dépôt / Leroy Merlin / Castorama.
+- 17 fiches estimées, 14 « non estimées » (raison affichée dans Réglages > Main-d'œuvre) : cloisons et doublages placo, carreaux de
+  plâtre, cloison alvéolaire (aucun rendement dans les pages lues, dont abctravaux et Habitatpresto qui n'en donnaient pas), isolant
+  sous chape, béton cellulaire (valeur seulement pour de grands éléments), mélange béton (seulement à la benne ou à la pompe),
+  ragréage (temps de séchage seulement), enduit de lissage, toile de verre, saturateur, pavés (prix au forfait), plomberie.
+- Électricité et toiture : fourchette donnée avec « Validation professionnelle nécessaire : ordre de grandeur, jamais un chiffrage ».
+  Toiture : les deux sources diffèrent beaucoup (0,42 à 2,33 h/m²), fourchette large gardée telle quelle.
+- Niveau de l'exécutant (Professionnel × 1, Bricoleur averti × 1,5 par défaut, Débutant × 2) : hypothèses non sourcées, modifiables ;
+  seul repère lu : clôture « une journée » à 2 professionnels contre « un week-end » en autoconstruction (info.fr).
+- Sauvegarde format 6 (temps par unité, niveau, coefficients). Formats 3 et 4 : valeurs par défaut. Format 5 : les cadences modifiées
+  par l'utilisateur (unités par jour) sont converties en heures par unité (heures par jour ÷ cadence), jamais écrasées.
+- Choix simples notés : effectif non précisé par une source → 1 personne ; quantités : surface au sol, surface de mur (longueur ×
+  hauteur), mètres de clôture, m² de toiture, m² de pièce (électricité), pièce (peinture).
+- Aucun compte, licence ni abonnement n'a été nécessaire : aucune question à poser.
+- Tests : `src/calculs/main-oeuvre.test.ts` (9) : toutes les fiches couvertes (temps ou raison), min ≤ max, plus de surface ne réduit pas
+  le temps, niveau (temps seul), coût TTC, temps modifié, anciennes sauvegardes (3, 4, 5).

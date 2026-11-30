@@ -13,8 +13,8 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
   `enregistrerEtat` signale l'échec). Brouillon de saisie : `brouillon.ts` (`travaux:brouillon`). Bandeaux : `src/ui/Alertes.tsx`.
 - Fiabilité : `fiabilite.ts` (courant / estimation / pro ; électricité, plomberie, toiture = « validation professionnelle »).
 - Plusieurs pièces : `plusieurs.ts` + `PlusieursPiecesPage` (réglages communs, mesures par pièce, un travail indépendant par pièce).
-- Main-d'œuvre indicative : `mainOeuvre.ts` (`etat.mainOeuvre` : taux HT, TVA 10 %, heures/jour, cadences en fourchette, `estimee`
-  si non lue telle quelle) ; affichée TTC et à part, option « Inclure » du devis désactivée ; réglages `/reglages/main-oeuvre`.
+- Main-d'œuvre : `mainOeuvre.ts` (`TEMPS` h/unité par personne, statut sourcée/estimée ; `NON_ESTIMEES` avec raison ; niveau
+  × temps jamais × coût ; taux HT, TVA 10 %) : « Temps estimé » et « Coût si artisan TTC », à part ; réglages `/reglages/main-oeuvre`.
 - Versions : `versions.ts` ; `travail.calcul` (date, `VERSION_CALCULS`, version et prix appliqués). Devis « Estimé le », bandeau
   « Prix mis à jour » (Recalculer / Garder = `chantier.garderPrix`, `prixDuChantier`). Sans `calcul` : calcul comme avant.
 - Chantier : `coches`, `payes`, `stock` (déjà possédé, déduit des achats), `formats`, `depenses`. Prix utilisateur : `magasin` facultatif.
@@ -42,7 +42,7 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
 - Ajouter une fiche : fichier dans src/calculs + `FICHES` (avec `groupe`) + `FIABILITE` + test (+ `LIENS_FICHES`) ; mesure vide
   non obligatoire = `facultatif: true`. Valeur chiffrée = source lue (lien + date), sinon « estimé » ; prix non sourcé : « estime », 0,
   « à compléter » (devis : « Devis incomplet : N prix à compléter », `prixACompleter`).
-- Sauvegardes : `FORMAT_SAUVEGARDE` = 5 (donnees.ts), à incrémenter si le format change ; anciens fichiers (3, 4…) acceptés.
+- Sauvegardes : `FORMAT_SAUVEGARDE` = 6 (donnees.ts), à incrémenter si le format change ; anciens fichiers (3, 4, 5…) acceptés.
 - PWA en `registerType: 'prompt'` : bandeau « Mise à jour disponible », jamais pendant une saisie (`saisieEnCours`).
 
 ## Design (voir docs/design.md)

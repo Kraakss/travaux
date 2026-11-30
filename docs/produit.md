@@ -28,7 +28,8 @@ Particulier débutant ou bricoleur régulier, sur téléphone, en intérieur com
 ## Fonctions exclues (pour l'instant)
 - Compte, serveur, synchronisation entre appareils.
 - Dimensionnement technique : structure, électricité, plomberie, charpente. L'appli donne une liste de matériel et renvoie à un professionnel.
-- Location d'outils, planning. La main-d'œuvre n'est qu'indicative (fourchette HT, à part, jamais ajoutée sans l'accord de l'utilisateur).
+- Location d'outils, planning. La main-d'œuvre n'est qu'indicative : temps estimé selon le niveau de l'exécutant et coût si
+  artisan TTC, en fourchette, à part, jamais ajoutée sans l'accord de l'utilisateur ; « non estimée » quand aucune source n'existe.
 - Achat en ligne, affiliation, publicité.
 - Lecture automatique de sites qui l'interdisent ou la bloquent.
 
