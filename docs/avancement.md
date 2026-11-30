@@ -226,3 +226,27 @@ plots en vraie fourchette, toiture expliquée, sources, tests, docs, CLAUDE.md, 
   sur murs et plafond × nombre de passes, ouvertures non déduites ; béton à la volée au volume saisi ou surface × épaisseur.
 - Tests : `src/calculs/main-oeuvre.test.ts` (11) : aucune fiche sans estimation, statuts valides, min < max, unités, mention
   professionnelle, sauvegardes 3 à 6 (niveau ignoré, cadences du format 5 converties).
+
+# Mission du 01/12/2026 : 4 corrections de main-d'œuvre
+
+Sources lues pendant la mission (pages publiques) : sixfourslesplages.com (rendements d'un plaquiste, novembre 2026), Matiso
+(cloison, non daté), Batinea (salle de bain, non daté), Batirama (joint mince, 13/04/2010), Polyvert (relu), Saint-Gobain (relu).
+Détail des calculs dans « Sources des calculs » (`mo-cloison`, `mo-plomberie`, `mo-analogies`).
+
+- **Toile de verre** : le temps était celui du papier peint en m² AU SOL alors que la fiche compte des m² de MUR (et de plafond).
+  Quantité = murs + plafond éventuel (ouvertures non déduites, comme l'enduit de lissage) ; 0,15 à 0,18 h/m² (papier peint ramené
+  aux m² de mur : pièce carrée de 15 à 20 m², 2,50 m de haut). Toujours « déduite ».
+- **Cloison placo** : 0,6–0,8 → 1 à 1,6 h/m² de cloison (ossature + plaques et bandes sur 2 faces), « estimée » (deux sources,
+  converties). **Doublage sur ossature** : 0,6–0,8 → 0,6 à 1,2 h/m² (une face + laine), « déduite ».
+- **Plomberie** : 1,5–4 → 1 à 4 h par appareil, « estimée » → « déduite » (WC, lavabo, douche, baignoire lus ; évier, lave-linge,
+  lave-vaisselle sans source).
+- **Béton cellulaire** : 1–2 → 0,6 à 0,9 h/m² (parpaings Polyvert 1,00–1,50 h/m² avec 40 % de gain du joint mince, Batirama), « déduite ».
+- Choix simples (règle d'ambiguïté) :
+  - plomberie : une seule fourchette par appareil, pas de temps différent par appareil (le réglage de l'utilisateur est une seule
+    fourchette par fiche ; toutes les durées lues tiennent dans 1 à 4 h). Statut de la fiche = le plus faible (« déduite »), même
+    pour un WC seul qui, lui, est sourcé ;
+  - cloison : temps d'une cloison 2 faces 1 plaque par face ; une face, 2 plaques par face ou un isolant ne changent pas le temps ;
+  - doublage collé (« indicative », 2/3 de l'ancien temps du doublage sur ossature) non modifié : hors du périmètre demandé ;
+  - toile de verre : un temps déjà modifié par l'utilisateur (en h par m² au sol) est désormais appliqué aux m² de mur. Il n'est pas
+    écrasé, mais il faut le ressaisir (fonction ajoutée le 30/11/2026 : très peu probable).
+- Aucun prix, aucune formule de matériaux, aucun format de sauvegarde modifié (format 6). Tests : `main-oeuvre.test.ts` (13).

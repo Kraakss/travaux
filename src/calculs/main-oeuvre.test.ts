@@ -61,8 +61,8 @@ describe('Main-d’œuvre : toutes les fiches estimées', () => {
   })
 
   it('unités : plomberie par appareil, béton par m³, ragréage par m², dalles sur plots en valeur unique', () => {
-    const plomb = mainOeuvreTravail('plomberie', { wc: 1, lavabos: 1 }, r) // 2 appareils × 1,5 à 4 h
-    expect(plomb.etat === 'estimee' && [plomb.heuresMin, plomb.heuresMax, plomb.pro]).toEqual([3, 8, true])
+    const plomb = mainOeuvreTravail('plomberie', { wc: 1, lavabos: 1 }, r) // 2 appareils × 1 à 4 h
+    expect(plomb.etat === 'estimee' && [plomb.heuresMin, plomb.heuresMax, plomb.pro, plomb.statut]).toEqual([2, 8, true, 'deduite'])
     const beton = mainOeuvreTravail('melange-beton', { volume: 0.5 }, r) // 0,5 m³ × 3 à 5 h
     expect(beton.etat === 'estimee' && [beton.heuresMin, beton.heuresMax, beton.statut]).toEqual([1.5, 2.5, 'indicative'])
     const surf = mainOeuvreTravail('melange-beton', { surface: 10, epaisseur: 10 }, r) // 1 m³
@@ -71,7 +71,32 @@ describe('Main-d’œuvre : toutes les fiches estimées', () => {
     expect(rag.etat === 'estimee' && rag.heuresMin).toBeCloseTo(7, 9)
     const dalles = mainOeuvreTravail('terrasse-dalles', { longueur: 5, largeur: 4 }, r)
     expect(dalles.etat === 'estimee' && [dalles.heuresMin, dalles.heuresMax, dalles.unique]).toEqual([20, 20, true])
-    expect(mainOeuvreTravail('cloison-placo', { longueur: 4, hauteur: 2.5 }, r)).toMatchObject({ etat: 'estimee', statut: 'deduite' })
+    expect(mainOeuvreTravail('cloison-placo', { longueur: 4, hauteur: 2.5 }, r)).toMatchObject({ etat: 'estimee', statut: 'estimee' })
+  })
+
+  it('corrections du 01/12/2026 : toile de verre au m² de mur, cloison complète, doublage, béton cellulaire', () => {
+    // toile de verre 4 × 3 × 2,5 m, sans plafond : murs 2 × (4 + 3) × 2,5 = 35 m² × 0,15 à 0,18 h = 5,25 à 6,3 h
+    const toile = mainOeuvreTravail('toile-de-verre', { longueur: 4, largeur: 3, hauteur: 2.5, plafond: false }, r)
+    expect(toile.etat === 'estimee' && [toile.heuresMin, toile.heuresMax, toile.statut]).toEqual([5.25, expect.closeTo(6.3, 9), 'deduite'])
+    expect(TEMPS['toile-de-verre'].unite).toMatch(/m² de mur/)
+    // avec le plafond : + 12 m²
+    const toileP = mainOeuvreTravail('toile-de-verre', { longueur: 4, largeur: 3, hauteur: 2.5, plafond: true }, r)
+    expect(toileP.etat === 'estimee' && toileP.heuresMin).toBeCloseTo(47 * 0.15, 9)
+    // cloison 4 × 2,5 = 10 m² × 1 à 1,6 h ; doublage 10 m² × 0,6 à 1,2 h ; béton cellulaire 10 m² × 0,6 à 0,9 h
+    const cloison = mainOeuvreTravail('cloison-placo', { longueur: 4, hauteur: 2.5 }, r)
+    expect(cloison.etat === 'estimee' && [cloison.heuresMin, cloison.heuresMax]).toEqual([10, 16])
+    const doublage = mainOeuvreTravail('doublage-ossature', { longueur: 4, hauteur: 2.5 }, r)
+    expect(doublage.etat === 'estimee' && [doublage.heuresMin, doublage.heuresMax, doublage.statut]).toEqual([6, 12, 'deduite'])
+    const cellulaire = mainOeuvreTravail('mur-beton-cellulaire', { longueur: 4, hauteur: 2.5 }, r)
+    expect(cellulaire.etat === 'estimee' && [cellulaire.heuresMin, cellulaire.heuresMax, cellulaire.statut]).toEqual([6, 9, 'deduite'])
+    // le béton cellulaire (joint mince) reste plus rapide que les parpaings
+    expect(TEMPS['mur-beton-cellulaire'].defaut.max).toBeLessThan(TEMPS['mur-parpaings'].defaut.min)
+  })
+
+  it('un temps modifié par l’utilisateur reste prioritaire après les corrections', () => {
+    const perso = lireReglagesMainOeuvre({ temps: { 'cloison-placo': { min: 0.5, max: 0.7 } } })
+    const e = mainOeuvreTravail('cloison-placo', { longueur: 4, hauteur: 2.5 }, perso)
+    expect(e.etat === 'estimee' && [e.heuresMin, e.heuresMax, e.statut]).toEqual([5, 7, 'modifiee'])
   })
 
   it('électricité, plomberie, toiture : mention professionnelle', () => {
