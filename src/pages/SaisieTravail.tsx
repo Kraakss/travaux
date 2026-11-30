@@ -1,3 +1,4 @@
+import { prixDuChantier } from '../calculs/versions'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Check, History } from 'lucide-react'
@@ -84,7 +85,7 @@ export function SaisieTravail() {
           </div>
         </div>
       )}
-      <ResultatCalcul fiche={fiche} entrees={entrees} pertes={etat.pertes} prix={prixMap} />
+      <ResultatCalcul fiche={fiche} entrees={entrees} pertes={etat.pertes} prix={prixDuChantier(etat.chantiers.find((c) => c.id === cid), prixMap)} />
       <h2 className="titre-section">Mesures et choix</h2>
       <FormulaireFiche
         fiche={fiche}

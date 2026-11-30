@@ -1,12 +1,14 @@
 import { Page } from '../ui/Page'
 import { Pastille } from '../ui/Composants'
-import { SOURCES_FORMULES, type StatutFormule } from '../data/sources-formules'
+import { DATE_AUDIT, prochaineVerification, SOURCES_FORMULES, type StatutFormule } from '../data/sources-formules'
 
 const BADGES: Record<StatutFormule, { ton: 'ok' | 'info' | 'attention'; texte: string }> = {
   verifie: { ton: 'ok', texte: 'vérifié' },
   fourchette: { ton: 'info', texte: 'fourchette' },
   a_confirmer: { ton: 'attention', texte: 'à confirmer' },
 }
+
+const jour = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR')
 
 export function SourcesPage() {
   return (
@@ -25,7 +27,22 @@ export function SourcesPage() {
             </div>
             <small>{s.fiche}</small>
             <p>{s.valeur}</p>
-            <small>Source : {s.source}</small>
+            {s.conditions && <small>Valable pour : {s.conditions}</small>}
+            {s.exclusions && <small>Ne vaut pas pour : {s.exclusions}</small>}
+            <small>
+              Source : {s.source}
+              {s.lien && (
+                <>
+                  {' · '}
+                  <a href={s.lien} target="_blank" rel="noopener noreferrer">
+                    voir la source
+                  </a>
+                </>
+              )}
+            </small>
+            <small>
+              Vérifié le {jour(s.date ?? DATE_AUDIT)} · prochaine vérification le {jour(prochaineVerification(s))}
+            </small>
           </li>
         ))}
       </ul>

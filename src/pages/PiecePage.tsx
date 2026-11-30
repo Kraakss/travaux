@@ -1,3 +1,4 @@
+import { prixDuChantier } from '../calculs/versions'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Hammer, Minus, Plus, Ruler, Trash2 } from 'lucide-react'
@@ -201,7 +202,7 @@ export function PiecePage() {
   return (
     <Page titre={piece.nom} retour={`/chantier/${chantier.id}`}>
       <DimensionsPiece dims={{ ...DIMENSIONS_VIDES, ...piece.dims }} onChange={(d) => modifierDimensions(chantier.id, piece.id, d)} />
-      <BandeTotal libelle="Cette pièce, TTC" total={totalPiece(piece, etat.pertes, prixMap)} cid={chantier.id} />
+      <BandeTotal libelle="Cette pièce, TTC" total={totalPiece(piece, etat.pertes, prixDuChantier(chantier, prixMap))} cid={chantier.id} />
 
       <h2 className="titre-section">Travaux</h2>
       {piece.travaux.length === 0 ? (
@@ -226,7 +227,7 @@ export function PiecePage() {
                         </small>
                       )}
                     </span>
-                    <span className="montant">{fmtEuro(devisTravail(t, etat.pertes, prixMap).total)}</span>
+                    <span className="montant">{fmtEuro(devisTravail(t, etat.pertes, prixDuChantier(chantier, prixMap)).total)}</span>
                   </Link>
                   <button
                     className="bouton icone danger"

@@ -18,6 +18,24 @@ export interface SourceFormule {
   valeur: string
   source: string
   statut: StatutFormule
+  /** Page de la source (fabricant, norme) */
+  lien?: string
+  /** Dernière vérification (AAAA-MM-JJ) ; absente = audit du 30/11/2026 */
+  date?: string
+  /** Cas où le ratio s'applique */
+  conditions?: string
+  /** Cas où il ne s'applique pas */
+  exclusions?: string
+}
+
+/** Date de l'audit de toutes les formules */
+export const DATE_AUDIT = '2026-11-30'
+
+/** Prochaine vérification : 1 an après pour un ratio vérifié, 6 mois pour une fourchette ou un ratio à confirmer. */
+export function prochaineVerification(s: Pick<SourceFormule, 'date' | 'statut'>): string {
+  const d = new Date(`${s.date ?? DATE_AUDIT}T12:00:00Z`)
+  d.setUTCMonth(d.getUTCMonth() + (s.statut === 'verifie' ? 12 : 6))
+  return d.toISOString().slice(0, 10)
 }
 
 export const SOURCES_FORMULES: SourceFormule[] = [
@@ -35,11 +53,13 @@ export const SOURCES_FORMULES: SourceFormule[] = [
     id: 'suspentes', fiche: 'Plafond placo', ratio: 'Suspentes',
     valeur: 'Surface ÷ (entraxe des fourrures × 1,20 m), soit 1,67 par m² à 0,50 m et 1,39 à 0,60 m (chevilles : autant). Corrigé le 30/11/2026 (avant : 2 par m²)',
     source: 'Fiches techniques Placo des plafonds sur fourrures Stil® F 530 (« distance entre suspentes : 1,20 m »), placo.fr, consultées le 30/11/2026 ; référence NF DTU 25.41 (fiche fabricant)', statut: 'verifie',
+    lien: 'https://www.placo.fr', conditions: 'Plafond sur fourrures F530 en plaques BA13, entraxe 0,50 ou 0,60 m', exclusions: 'Plafonds techniques, coupe-feu ou acoustiques : suivre le procès-verbal du système',
   },
   {
     id: 'eclisses', fiche: 'Plafond placo / Doublage sur ossature', ratio: 'Éclisses de jonction des fourrures',
     valeur: 'Fourrures de 3 m : une éclisse par aboutage (plafond : lignes de fourrures × (longueur ÷ 3 arrondi − 1) ; doublage : colonnes × (hauteur ÷ 3 arrondi − 1)). Ajouté le 30/11/2026',
     source: 'Fiche technique Placo « Éclisse Stil® F 530 » et fiches de pose des plafonds (fourrures aboutées par éclisses, décalées d’une ligne à l’autre), placo.fr, 30/11/2026', statut: 'verifie',
+    lien: 'https://www.placo.fr', conditions: 'Fourrures de 3 m aboutées',
   },
   {
     id: 'vis-10', fiche: 'Plafond placo', ratio: 'Vis TTPC 25',
@@ -57,6 +77,7 @@ export const SOURCES_FORMULES: SourceFormule[] = [
     id: 'hauteurs-cloisons', fiche: 'Cloison placo', ratio: 'Hauteurs limites des cloisons sur ossature M48',
     valeur: 'Simple parement : 2,50 m (entraxe 0,60) ou 2,80 m (0,40) ; doublés 3,05 m ou 3,45 m. Double parement : 3,00 m ou 3,45 m ; doublés 3,75 m ou 4,15 m',
     source: 'DTU 25.41 / tableaux des fabricants (cloisons sur ossature 48 mm)', statut: 'verifie',
+    conditions: 'Cloisons sur ossature 48 mm, plaques BA13', exclusions: 'Cloisons acoustiques, coupe-feu ou de grande hauteur : tableaux du fabricant',
   },
   {
     id: 'vis-cloison', fiche: 'Cloison placo', ratio: 'Vis de cloison',
@@ -67,6 +88,7 @@ export const SOURCES_FORMULES: SourceFormule[] = [
     id: 'colle-carrelage', fiche: 'Carrelage sol', ratio: 'Colle à carrelage selon la surface du carreau',
     valeur: '≤ 500 cm² : 4 kg/m² ; ≤ 1200 cm² : 5 ; ≤ 3600 cm² : 7 ; au-delà : 8 (double encollage conseillé au-dessus de 500 cm²), sur la surface posée et non plus sur la surface avec marge de perte (corrigé le 30/11/2026)',
     source: 'DTU 52.2 et fiches techniques des fabricants de mortiers-colles', statut: 'verifie',
+    conditions: 'Pose collée au peigne sur support plan (chape, dalle, ragréage)', exclusions: 'Pose scellée ; grands formats sur support irrégulier : notice du mortier-colle',
   },
   {
     id: 'joint', fiche: 'Carrelage sol', ratio: 'Joint de carrelage',
@@ -79,6 +101,7 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   {
     id: 'primaire', fiche: 'Carrelage sol', ratio: 'Primaire d’accroche',
     valeur: '0,15 L par m² ; ajouté d’office avec l’option ragréage (corrigé le 30/11/2026)', source: 'Fiches techniques des ragréages (Weber, Mapei : primaire avant ragréage) ; dose : pratique courante, voir la notice du primaire', statut: 'a_confirmer',
+    lien: 'https://www.fr.weber', exclusions: 'Supports bois ou anciens carrelages : primaire spécifique, voir la notice',
   },
   {
     id: 'plinthes', fiche: 'Carrelage sol', ratio: 'Plinthes',
@@ -88,6 +111,7 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   {
     id: 'rendement-peinture', fiche: 'Peinture', ratio: 'Rendement de la peinture de finition',
     valeur: '10 m² par litre et par couche (modifiable)', source: 'Fiches techniques des fabricants de peinture', statut: 'verifie',
+    conditions: 'Mur préparé, peinture acrylique courante', exclusions: 'Façades, sols, peintures techniques',
   },
   {
     id: 'rendement-sous-couche', fiche: 'Peinture', ratio: 'Rendement de la sous-couche',
@@ -109,11 +133,13 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   },
   {
     id: 'epaisseur-dalle', fiche: 'Dalle béton', ratio: 'Épaisseur minimale',
-    valeur: '12 cm en maison individuelle', source: 'DTU 13.3 (dallages)', statut: 'verifie',
+    valeur: '12 cm minimum pour un dallage sur terre-plein de maison individuelle', source: 'NF DTU 13.3 partie 1-1-2 (dallages de maisons individuelles, ex-partie 3), décembre 2021 ; vérifié le 30/11/2026', statut: 'verifie',
+    lien: 'https://www.boutique.afnor.org/fr-fr/norme/nf-dtu-133-p112/travaux-de-dallages-conception-calcul-et-execution/fa190588/317419', conditions: 'Dallage sur terre-plein d’une maison individuelle', exclusions: 'Dalles portées (vide sanitaire, étage), dallages industriels, garages collectifs, terrasses et abris : autres règles, dimensionnement par un professionnel',
   },
   {
     id: 'treillis', fiche: 'Dalle béton', ratio: 'Treillis soudé ST25C',
     valeur: 'Panneau 6 × 2,4 m, recouvrement 0,32 m : S / ((6 − 0,32) × (2,4 − 0,32)) ≈ S / 11,8', source: 'DTU 13.3 et fiches des fabricants de treillis soudé', statut: 'verifie',
+    exclusions: 'Dalle portée ou armatures calculées : plan du bureau d’études',
   },
   {
     id: 'polyane', fiche: 'Dalle béton', ratio: 'Film polyane',
@@ -123,6 +149,7 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   {
     id: 'mortier-parpaings', fiche: 'Mur en parpaings', ratio: 'Mortier de montage',
     valeur: '35 kg/m² pour un bloc de 20 cm (55 kg/m² avec joints verticaux garnis), proportionnel à l’épaisseur', source: 'Fiches techniques des fabricants de mortiers de maçonnerie', statut: 'verifie',
+    conditions: 'Blocs creux de béton à joints épais (1 cm)', exclusions: 'Blocs à coller (joint mince) ; murs porteurs à dimensionner',
   },
   {
     id: 'linteaux', fiche: 'Mur en parpaings', ratio: 'Linteaux',
@@ -182,6 +209,7 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   {
     id: 'briques', fiche: 'Mur en briques', ratio: 'Briques par m² et mortier de joint mince',
     valeur: '8 / 10,7 / 16 briques par m² (20 / 30 / 36,5 cm) ; mortier horizontal 1,8 / 3,0 / 4,3 kg/m², vertical garni 1,5 / 3,1 / 5,7 kg/m²', source: 'Fiches techniques Wienerberger (briques à joint mince)', statut: 'verifie',
+    lien: 'https://www.wienerberger.fr', conditions: 'Briques à joint mince', exclusions: 'Briques à joint épais',
   },
   {
     id: 'beton-cellulaire-blocs', fiche: 'Mur en béton cellulaire', ratio: 'Blocs de 62,5 × 25 cm',
@@ -198,6 +226,7 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   {
     id: 'chape-dosage', fiche: 'Chape traditionnelle', ratio: 'Dosage du ciment',
     valeur: '350 kg/m³ ; épaisseur minimale 3 cm (adhérente), 4 cm (désolidarisée), 5 cm (flottante) ; séchage ≈ 1 semaine par cm', source: 'DTU 26.2 (chapes et dalles à base de liants hydrauliques)', statut: 'verifie',
+    conditions: 'Chape traditionnelle au mortier de ciment', exclusions: 'Chapes fluides (anhydrite, ciment) : notice du fabricant',
   },
   {
     id: 'chape-sable', fiche: 'Chape traditionnelle', ratio: 'Sable 0/4',
@@ -210,6 +239,7 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   {
     id: 'ragreage', fiche: 'Ragréage', ratio: 'Consommation',
     valeur: '1,5 kg par m² et par mm d’épaisseur ; primaire 0,15 L/m² ; minimum 3 mm sous carrelage ou parquet', source: 'Fiches techniques des ragréages autolissants', statut: 'verifie',
+    conditions: 'Ragréage autolissant intérieur de 3 à 10 mm', exclusions: 'Ragréage fibré sur plancher bois, extérieur : produit spécifique',
   },
   // ----- Sols et murs -----
   {
@@ -219,6 +249,7 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   {
     id: 'spec', fiche: 'Carrelage mural', ratio: 'SPEC (étanchéité sous carrelage)',
     valeur: '2 couches de 800 g/m² = 1,6 kg/m², plus 10 % de marge ; seau de 5 kg', source: 'Fiches techniques des systèmes d’étanchéité liquide sous carrelage (SPEC)', statut: 'verifie',
+    conditions: 'Douches et murs exposés à l’eau, en intérieur', exclusions: 'Douche à l’italienne de plain-pied : système complet du fabricant (DTU 52.2)',
   },
   {
     id: 'plaques-hydro', fiche: 'Carrelage mural', ratio: 'Plaques hydrofugées et étanchéité de douche',
@@ -252,6 +283,7 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   {
     id: 'tuiles-liteaux', fiche: 'Toiture en tuiles', ratio: 'Tuiles et liteaux par m²',
     valeur: 'Grand moule 10 tuiles et 2,4 m de liteaux ; mécanique 12 tuiles et 2,7 m ; plate 45 tuiles et 10,5 m', source: 'Fiches des fabricants de tuiles (Terreal, Imerys)', statut: 'verifie',
+    exclusions: 'Pente, zone de vent et de neige non prises en compte : notice du modèle de tuile et couvreur',
   },
   {
     id: 'ecran-hpv', fiche: 'Toiture en tuiles', ratio: 'Écran de sous-toiture HPV',
@@ -272,7 +304,8 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   // ----- Réseaux -----
   {
     id: 'prises-nfc15100', fiche: 'Électricité', ratio: 'Prises, circuits, sections',
-    valeur: 'Prises par pièce (séjour : 1 par 4 m², 5 mini ; chambre 3 ; cuisine 6 ; salle de bain 1…) ; 8 prises par circuit en 1,5 mm² (16 A), 12 en 2,5 mm² (20 A) ; circuits spécialisés à 20 A ; plaque de cuisson : 32 A, 6 mm²', source: 'NF C 15-100 (installations électriques basse tension)', statut: 'verifie',
+    valeur: 'Prises par pièce (séjour : 1 par 4 m², 5 mini ; chambre 3 ; cuisine 6 ; salle de bain 1…) ; 8 prises par circuit en 1,5 mm² (16 A), 12 en 2,5 mm² (20 A) ; circuits spécialisés à 20 A ; plaque de cuisson : 32 A, 6 mm²', source: 'NF C 15-100 : révision publiée en août 2024, appliquée par la filière depuis le 1er septembre 2025 ; la version applicable dépend de la date du permis ou de la déclaration de travaux (vérifié le 30/11/2026)', statut: 'verifie',
+    lien: 'https://www.boutique.afnor.org/fr-fr/norme/nf-c151001/fa186953/423384', conditions: 'Repères de nombre de prises et de circuits pour un logement', exclusions: 'Pas un dimensionnement : sections, protections, différentiels et liaisons se font par un électricien ; installation contrôlée par le Consuel',
   },
   {
     id: 'cables-distances', fiche: 'Électricité', ratio: 'Longueurs de câble',
@@ -281,6 +314,7 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   {
     id: 'evacuation-diametres', fiche: 'Plomberie', ratio: 'Diamètres d’évacuation et pente',
     valeur: 'Lavabo Ø 32 ; WC Ø 100 ; douche, baignoire, évier, lave-linge, lave-vaisselle Ø 40 ; pente de 1 à 3 cm par mètre', source: 'DTU 60.11 (règles de calcul des installations de plomberie sanitaire)', statut: 'verifie',
+    conditions: 'Logement individuel, évacuations gravitaires', exclusions: 'Relevage, ventilation des chutes, collectif : plombier',
   },
   {
     id: 'plomberie-raccords', fiche: 'Plomberie', ratio: 'Raccords, coudes, colle',

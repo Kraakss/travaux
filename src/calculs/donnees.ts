@@ -8,7 +8,7 @@ import { lirePhotosSauvegarde, type PhotoSauvegardee } from './photos'
  * Version du format des fichiers de sauvegarde. 1 = sans dimensions de pièce : toujours accepté,
  * car `piece.dims` et `travail.liens` absents veulent dire « pièce sans dimensions, travail non lié ».
  */
-export const FORMAT_SAUVEGARDE = 3 // 2 : dimensions de pièce ; 3 : dépenses (photos à part, facultatives)
+export const FORMAT_SAUVEGARDE = 4 // 2 : dimensions de pièce ; 3 : dépenses (photos à part, facultatives) ; 4 : estimation datée des travaux
 
 export interface MajPrix {
   /** Date du fichier de prix reçu (prix.json) */
@@ -152,7 +152,8 @@ export function lireSauvegarde(texte: string, versionPrix: number): { ok: true; 
           p.travaux.every(
             (t: any) =>
               estObjet(t) && estTexte(t.id) && estTexte(t.categorie) && estObjet(t.entrees) &&
-              (t.liens === undefined || (Array.isArray(t.liens) && t.liens.every(estTexte))),
+              (t.liens === undefined || (Array.isArray(t.liens) && t.liens.every(estTexte))) &&
+              (t.calcul === undefined || (estObjet(t.calcul) && estTexte(t.calcul.le) && estObjet(t.calcul.prix))),
           ),
       ),
   )

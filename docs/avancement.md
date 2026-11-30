@@ -13,5 +13,17 @@ Règle : chaque constat est vérifié dans le code avant toute modification. Fau
 
 Tests : `src/calculs/securite.test.ts` (8 tests).
 
+## Phase 2 : fiabilité des calculs (terminée)
+
+| Constat | Vérification | Fait |
+|---|---|---|
+| Pas de niveau de confiance par fiche | Confirmé | `src/calculs/fiabilite.ts` : « Calcul courant » (15 fiches), « Estimation à confirmer » (8 : maçonnerie, façade, terrasses, isolant sous chape), « Validation professionnelle nécessaire » (électricité, plomberie, toiture, avec phrase dédiée). Affiché en tête du résultat |
+| Seuil de 12 cm de la dalle trop large | Confirmé (alerte même hors terre-plein) | Alerte seulement pour un dallage sur terre-plein de maison individuelle (NF DTU 13.3 P1-1-2, ex-partie 3, vérifié par recherche). Hors terre-plein : note « dalle portée, professionnel » |
+| Statut de la NF C 15-100 | Vérifié par recherche : révision publiée en août 2024, appliquée par la filière depuis le 1er sept. 2025 ; version applicable selon la date du permis | Texte prudent dans la fiche Électricité et dans les sources |
+| Sources sans lien, date, conditions | Confirmé | Champs `lien`, `date`, `conditions`, `exclusions` ; prochaine vérification calculée (1 an si vérifié, 6 mois sinon). Remplis pour les 16 ratios où le domaine de validité compte |
+| Pas de versionnement des estimations | Confirmé | `travail.calcul` (date, `VERSION_CALCULS`, version des prix, prix appliqués). Devis : « Estimé le … » ; bandeau « Prix mis à jour » avec Recalculer / Garder (`chantier.garderPrix`). Anciennes données : calculées comme avant. Sauvegarde format 4 (format 3 accepté) |
+
+Tests : `src/calculs/fiabilite-versions.test.ts` (7 tests) + dalle (1).
+
 ## Phases restantes
-2 Fiabilité des calculs · 3 Prix (structure) · 4 Expérience · 5 Tests · 6 Documentation
+3 Prix (structure) · 4 Expérience · 5 Tests · 6 Documentation

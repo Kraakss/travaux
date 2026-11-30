@@ -52,10 +52,16 @@ export function calculerDalle(e: EntreesDalle, pertes: Pertes): Resultat {
   return {
     lignes: lignes.filter((x) => x.quantite > 0),
     infos,
-    avertissements:
-      epaisseur > 0 && epaisseur < 12 ? ['DTU 13.3 : 12 cm minimum en maison individuelle'] : [],
+    // Le minimum de 12 cm ne vaut que pour un dallage sur terre-plein de maison individuelle (NF DTU 13.3)
+    avertissements: e.terrePlein && epaisseur > 0 && epaisseur < 12 ? [AVERTISSEMENT_12CM] : [],
+    notes: e.terrePlein
+      ? []
+      : ['Dalle hors terre-plein (sur vide sanitaire, à l’étage, en porte-à-faux) : c’est une dalle portée en béton armé, hors de la règle des 12 cm. Faites-la dimensionner par un professionnel.'],
   }
 }
+
+export const AVERTISSEMENT_12CM =
+  'Dallage sur terre-plein de maison individuelle : 12 cm minimum (NF DTU 13.3). Garage, terrasse ou abri : autres règles, voir la notice ou un professionnel.'
 
 export const ficheDalle: Fiche<EntreesDalle> = {
   id: 'dalle-beton',

@@ -1,3 +1,4 @@
+import { prixDuChantier } from '../calculs/versions'
 import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { RotateCcw, ShoppingCart } from 'lucide-react'
@@ -12,7 +13,7 @@ export function CoursesPage() {
   const { cid } = useParams()
   const { etat, prixMap, basculerCoche, decocherTout, setPaye } = useStore()
   const chantier = etat.chantiers.find((c) => c.id === cid)
-  const devis = useMemo(() => (chantier ? devisGlobal(chantier, etat.pertes, prixMap) : null), [chantier, etat.pertes, prixMap])
+  const devis = useMemo(() => (chantier ? devisGlobal(chantier, etat.pertes, prixDuChantier(chantier, prixMap)) : null), [chantier, etat.pertes, prixMap])
   if (!chantier || !devis) return <Introuvable quoi="Ce chantier" />
 
   const coches = new Set(chantier.coches ?? [])

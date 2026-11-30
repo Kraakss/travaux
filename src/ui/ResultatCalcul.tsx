@@ -1,5 +1,7 @@
 import { useMemo } from 'react'
-import { Info, TriangleAlert } from 'lucide-react'
+import { BadgeCheck, Info, ShieldAlert, TriangleAlert } from 'lucide-react'
+import { Pastille } from './Composants'
+import { fiabiliteDe, NIVEAUX } from '../calculs/fiabilite'
 import type { Fiche, Entrees } from '../calculs/commun'
 import type { Pertes } from '../calculs/commun'
 import { construireDevis, type Prix } from '../calculs/devis'
@@ -15,9 +17,21 @@ export function ResultatCalcul({ fiche, entrees, pertes, prix }: { fiche: Fiche;
   const lignes = devis.familles.flatMap((f) => f.lignes)
   const details = res.infos.length > 0 || (res.notes ?? []).length > 0
 
+  const fiabilite = fiabiliteDe(fiche.id)
+  const niveau = NIVEAUX[fiabilite.niveau]
+
   return (
     <section className="resultat">
       <h2>Quoi acheter</h2>
+      <div className={`fiabilite ${fiabilite.niveau}`}>
+        <Pastille ton={fiabilite.niveau === 'courant' ? 'ok' : fiabilite.niveau === 'estimation' ? 'info' : 'attention'}>
+          {fiabilite.niveau === 'pro' ? <ShieldAlert size={16} /> : <BadgeCheck size={16} />} {niveau.titre}
+        </Pastille>
+        <small>
+          {niveau.texte}
+          {fiabilite.precision ? ` ${fiabilite.precision}` : ''}
+        </small>
+      </div>
       {res.avertissements.map((a) => (
         <p key={a} className="alerte">
           <TriangleAlert size={20} /> <span>{a}</span>

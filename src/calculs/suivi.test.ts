@@ -83,10 +83,10 @@ describe('Sauvegarde version 3', () => {
     depenses: [{ id: 'd', date: '2026-11-20', libelle: 'x', magasin: 'y', montant: 12 }], payes: { k: 3 },
   }
   const etat = { ...etatVide(6), chantiers: [c] }
-  it('format 3, dépenses relues à l’identique', () => {
-    expect(FORMAT_SAUVEGARDE).toBe(3)
+  it('format 4 (depuis le format 3), dépenses relues à l’identique', () => {
+    expect(FORMAT_SAUVEGARDE).toBe(4)
     const texte = exporterDonnees(etat)
-    expect(JSON.parse(texte).format).toBe(3)
+    expect(JSON.parse(texte).format).toBe(4)
     const lu = lireSauvegarde(texte, 6)
     expect(lu.ok && lu.etat).toEqual(etat)
     expect(lu.ok && lu.photos).toEqual([])

@@ -1,3 +1,4 @@
+import { prixDuChantier } from '../calculs/versions'
 import { Link, useNavigate } from 'react-router-dom'
 import { Copy, HardHat, Trash2 } from 'lucide-react'
 import { useStore } from '../store'
@@ -30,7 +31,7 @@ export function Accueil() {
                       {c.pieces.length} pièce{c.pieces.length > 1 ? 's' : ''}
                     </small>
                   </span>
-                  <span className="montant">{fmtEuro(devisGlobal(c, etat.pertes, prixMap).total)}</span>
+                  <span className="montant">{fmtEuro(devisGlobal(c, etat.pertes, prixDuChantier(c, prixMap)).total)}</span>
                 </Link>
                 <button className="bouton icone" aria-label={`Dupliquer ${c.nom}`} onClick={() => dupliquerChantier(c.id)}>
                   <Copy size={22} />

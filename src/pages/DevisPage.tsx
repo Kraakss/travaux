@@ -1,6 +1,7 @@
+import { dateEstimation, prixChanges, prixDuChantier } from '../calculs/versions'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Check, ClipboardList, Printer, Share2, ShoppingCart } from 'lucide-react'
+import { Check, ClipboardList, Printer, RefreshCw, Share2, ShoppingCart } from 'lucide-react'
 import { Vide } from '../ui/Composants'
 import { useStore } from '../store'
 import { Page, Introuvable } from '../ui/Page'
@@ -29,6 +30,48 @@ async function copier(texte: string): Promise<boolean> {
 }
 
 /** Version imprimable A4 du devis (cachée à l'écran) */
+const jourLong = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+
+/** « Estimé le … » et, si des prix ont changé depuis, « Prix mis à jour » avec Recalculer ou Garder. */
+function BandeauEstimation({ chantier }: { chantier: Chantier }) {
+  const { prixMap, recalculerPrix, garderPrix } = useStore()
+  const le = dateEstimation(chantier)
+  const changes = prixChanges(chantier, prixMap)
+  if (!le) return null
+  return (
+    <>
+      <p className="note">
+        Estimé le {jourLong(le)}
+        {chantier.garderPrix ? ', avec les prix de ce jour-là.' : '.'}
+      </p>
+      {changes.length > 0 && !chantier.garderPrix && (
+        <div className="alerte bandeau" role="status">
+          <RefreshCw size={20} />
+          <div className="bandeau-texte">
+            <p>
+              <strong>Prix mis à jour</strong> : {changes.length} prix {changes.length > 1 ? 'ont' : 'a'} changé depuis l’estimation.
+              Recalculer prend les prix actuels ; Garder conserve ceux de l’estimation.
+            </p>
+            <div className="bandeau-actions">
+              <button className="bouton" onClick={() => recalculerPrix(chantier.id)}>
+                Recalculer
+              </button>
+              <button className="bouton" onClick={() => garderPrix(chantier.id)}>
+                Garder
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {changes.length > 0 && chantier.garderPrix && (
+        <button className="bouton large" onClick={() => recalculerPrix(chantier.id)}>
+          <RefreshCw /> Recalculer avec les prix actuels
+        </button>
+      )}
+    </>
+  )
+}
+
 function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan }: { chantier: Chantier; devis: Devis; parPiece: { nom: string; devis: Devis }[]; avecCourses: boolean; bilan: ReturnType<typeof bilanDepenses> | null }) {
   const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
   return (
@@ -38,7 +81,15 @@ function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan }: { chant
           <h1>Devis estimatif</h1>
           <p className="imp-chantier">{chantier.nom}</p>
         </div>
-        <p>Établi le {date}</p>
+        <p>
+          Établi le {date}
+          {dateEstimation(chantier) && (
+            <>
+              <br />
+              Estimé le {jourLong(dateEstimation(chantier)!)}
+            </>
+          )}
+        </p>
       </header>
       <p className="imp-mention">Estimation, prix indicatifs TTC relevés en magasin. Quantités arrondies aux unités vendues.</p>
       {parPiece.map((p) => (
@@ -170,10 +221,10 @@ export function DevisPage() {
   const [avecCourses, setAvecCourses] = useState(false)
   const [avecDepenses, setAvecDepenses] = useState(false)
   const chantier = etat.chantiers.find((c) => c.id === cid)
-  const devis = useMemo(() => (chantier ? devisGlobal(chantier, etat.pertes, prixMap) : null), [chantier, etat.pertes, prixMap])
+  const devis = useMemo(() => (chantier ? devisGlobal(chantier, etat.pertes, prixDuChantier(chantier, prixMap)) : null), [chantier, etat.pertes, prixMap])
   if (!chantier || !devis) return <Introuvable quoi="Ce chantier" />
 
-  const sousTotaux = chantier.pieces.map((p) => ({ nom: p.nom, total: totalPiece(p, etat.pertes, prixMap) }))
+  const sousTotaux = chantier.pieces.map((p) => ({ nom: p.nom, total: totalPiece(p, etat.pertes, prixDuChantier(chantier, prixMap)) }))
 
   const partager = async () => {
     const texte = texteDevis(chantier.nom, devis, sousTotaux)
@@ -192,6 +243,7 @@ export function DevisPage() {
   return (
     <Page titre="Devis" retour={`/chantier/${chantier.id}`}>
       <div className="no-print ecran-devis">
+      <BandeauEstimation chantier={chantier} />
 
       {devis.familles.length === 0 ? (
         <Vide icone={ClipboardList} titre="Le devis est vide" texte="Ajoutez des travaux dans les pièces du chantier : les matériaux et les prix s’additionnent ici.">
@@ -332,9 +384,9 @@ export function DevisPage() {
       <DevisImprime
         chantier={chantier}
         devis={devis}
-        parPiece={devisParPiece(chantier, etat.pertes, prixMap)}
+        parPiece={devisParPiece(chantier, etat.pertes, prixDuChantier(chantier, prixMap))}
         avecCourses={avecCourses}
-        bilan={avecDepenses ? bilanDepenses(chantier, etat.pertes, prixMap) : null}
+        bilan={avecDepenses ? bilanDepenses(chantier, etat.pertes, prixDuChantier(chantier, prixMap)) : null}
       />
     </Page>
   )

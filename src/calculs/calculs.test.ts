@@ -5,7 +5,7 @@ import { calculerCarrelage, ficheCarrelage, consoColle } from './carrelage'
 import { calculerPeinture, litresPeinture, fichePeinture } from './peinture'
 import { calculerPapierPeint, fichePapierPeint } from './papierPeint'
 import { calculerCloison, ficheCloison } from './cloison'
-import { calculerDalle, ficheDalle } from './dalle'
+import { calculerDalle, ficheDalle, AVERTISSEMENT_12CM } from './dalle'
 import { calculerParpaings, ficheParpaings } from './parpaings'
 import { construireDevis, meilleureCombinaison } from './devis'
 import { migrerPrix, fusionnerPrixEnLigne, type PrixModifie, type PrixEnLigne } from './prix'
@@ -197,9 +197,14 @@ describe('Dalle béton', () => {
   })
   it('alerte si épaisseur < 12 cm (DTU 13.3)', () => {
     expect(calculerDalle({ ...base, epaisseur: 10 }, PERTES_DEFAUT).avertissements).toEqual([
-      'DTU 13.3 : 12 cm minimum en maison individuelle',
+      AVERTISSEMENT_12CM,
     ])
     expect(calculerDalle(base, PERTES_DEFAUT).avertissements).toEqual([])
+  })
+  it('seuil des 12 cm limité au dallage sur terre-plein ; dalle portée : renvoi à un professionnel', () => {
+    const r = calculerDalle({ ...base, epaisseur: 10, terrePlein: false }, PERTES_DEFAUT)
+    expect(r.avertissements).toEqual([])
+    expect(r.notes?.[0]).toMatch(/dalle portée/)
   })
   it('le hérisson a une épaisseur réglable', () => {
     const r = calculerDalle({ ...base, herisson: true, herissonEpaisseur: 20 }, PERTES_DEFAUT)

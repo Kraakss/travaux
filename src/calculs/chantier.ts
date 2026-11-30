@@ -5,6 +5,7 @@ import { resultatVide, type Entrees, type Pertes, type Resultat } from './commun
 import { GROUPES_PAR_ID } from '../data/materiaux'
 import { entreesEffectives } from './ajustements'
 import { appliquerLiens, valeursPiece, type Dimensions } from './piece'
+import type { Calcul } from './versions'
 
 /** Nouvelles dimensions : les champs encore liés de chaque travail suivent la pièce. */
 export function changerDimensions(p: Piece, dims: Dimensions): Piece {
@@ -23,6 +24,8 @@ export interface Travail {
   entrees: Entrees
   /** Champs remplis par les dimensions de la pièce (absent = aucun, travaux d'avant) */
   liens?: string[]
+  /** Estimation enregistrée : date, versions et prix appliqués (absent = travail d'avant, calculé comme avant) */
+  calcul?: Calcul
 }
 
 export interface Piece {
@@ -45,6 +48,8 @@ export interface Chantier {
   depenses?: Depense[]
   /** Liste de courses : prix payé (TTC) d'une ligne cochée {clé de la ligne: montant} */
   payes?: Record<string, number>
+  /** true : le devis garde les prix de l'estimation au lieu des prix mis à jour */
+  garderPrix?: boolean
 }
 
 export interface Depense {

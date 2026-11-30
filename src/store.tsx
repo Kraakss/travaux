@@ -9,6 +9,7 @@ import { fusionnerPrixEnLigne, type PrixEnLigne, type PrixModifie } from './calc
 import { chargerEtat, enregistrerEtat, etatVide, CLE_SECOURS, type Etat, type Incident, type MajPrix } from './calculs/donnees'
 import { VERSION_PRIX, PRIX_DEFAUT } from './data/materiaux'
 import { effacerStockage, lireStockage } from './ui/affichage'
+import { instantane, prixDuChantier, recalculer } from './calculs/versions'
 
 export type { PrixEnLigne, PrixModifie, Etat, MajPrix }
 
@@ -53,6 +54,10 @@ interface Store {
   supprimerPiece: (cid: string, pid: string) => void
   ajouterTravail: (cid: string, pid: string, categorie: string, entrees: Entrees, liens: string[]) => void
   modifierTravail: (cid: string, pid: string, tid: string, entrees: Entrees, liens: string[]) => void
+  /** Prix mis à jour : tous les travaux du chantier prennent les prix actuels */
+  recalculerPrix: (cid: string) => void
+  /** Prix mis à jour : le devis garde les prix de l'estimation */
+  garderPrix: (cid: string) => void
   /** Nouvelles dimensions de la pièce : met à jour les champs liés des travaux */
   modifierDimensions: (cid: string, pid: string, dims: Dimensions) => void
   supprimerTravail: (cid: string, pid: string, tid: string) => void
@@ -110,6 +115,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const store = useMemo<Store>(() => {
     const prixMap: Prix = Object.fromEntries(Object.entries(etat.prix).map(([k, v]) => [k, v.valeur]))
+    // estimation enregistrée avec le travail : prix du chantier (gardés ou actuels), versions, date
+    const estimer = (cid: string, categorie: string, entrees: Entrees) =>
+      instantane({ categorie, entrees }, etat.pertes, prixDuChantier(etat.chantiers.find((c) => c.id === cid), prixMap), VERSION_PRIX, new Date().toISOString())
     return {
       etat,
       prixMap,
@@ -138,10 +146,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         majChantier(cid, (c) => ({ ...c, pieces: c.pieces.filter((p) => p.id !== pid) }))
         nettoyerPhotos(cid, pid)
       },
-      ajouterTravail: (cid, pid, categorie, entrees, liens) =>
-        majPiece(cid, pid, (p) => ({ ...p, travaux: [...p.travaux, { id: nouvelId(), categorie, entrees, liens } as Travail] })),
+      ajouterTravail: (cid, pid, categorie, entrees, liens) => {
+        const calcul = estimer(cid, categorie, entrees)
+        majPiece(cid, pid, (p) => ({ ...p, travaux: [...p.travaux, { id: nouvelId(), categorie, entrees, liens, calcul } as Travail] }))
+      },
       modifierTravail: (cid, pid, tid, entrees, liens) =>
-        majPiece(cid, pid, (p) => ({ ...p, travaux: p.travaux.map((t) => (t.id === tid ? { ...t, entrees, liens } : t)) })),
+        majPiece(cid, pid, (p) => ({
+          ...p,
+          travaux: p.travaux.map((t) => (t.id === tid ? { ...t, entrees, liens, calcul: estimer(cid, t.categorie, entrees) } : t)),
+        })),
+      recalculerPrix: (cid) =>
+        majChantier(cid, (c) => recalculer(c, etat.pertes, prixMap, VERSION_PRIX, new Date().toISOString())),
+      garderPrix: (cid) => majChantier(cid, (c) => ({ ...c, garderPrix: true })),
       modifierDimensions: (cid, pid, dims) => majPiece(cid, pid, (p) => changerDimensions(p, dims)),
       supprimerTravail: (cid, pid, tid) => {
         majPiece(cid, pid, (p) => ({ ...p, travaux: p.travaux.filter((t) => t.id !== tid) }))

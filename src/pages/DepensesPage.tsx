@@ -1,3 +1,4 @@
+import { prixDuChantier } from '../calculs/versions'
 import { useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Check, Plus, Receipt, Trash2 } from 'lucide-react'
@@ -98,7 +99,7 @@ export function DepensesPage() {
   const nav = useNavigate()
   const location = useLocation()
   const chantier = etat.chantiers.find((c) => c.id === cid)
-  const bilan = useMemo(() => (chantier ? bilanDepenses(chantier, etat.pertes, prixMap) : null), [chantier, etat.pertes, prixMap])
+  const bilan = useMemo(() => (chantier ? bilanDepenses(chantier, etat.pertes, prixDuChantier(chantier, prixMap)) : null), [chantier, etat.pertes, prixMap])
   if (!chantier || !bilan) return <Introuvable quoi="Ce chantier" />
   const depenses = [...(chantier.depenses ?? [])].sort((a, b) => b.date.localeCompare(a.date))
   const ouvrir = () => setParams({ ajout: '1' }, { state: { feuille: true } })

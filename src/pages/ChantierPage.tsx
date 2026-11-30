@@ -1,3 +1,4 @@
+import { prixDuChantier } from '../calculs/versions'
 import { Link, useParams } from 'react-router-dom'
 import { useMemo } from 'react'
 import { Copy, DoorOpen, Trash2 } from 'lucide-react'
@@ -13,7 +14,7 @@ export function ChantierPage() {
   const { etat, prixMap, ajouterPiece, supprimerPiece, dupliquerPiece } = useStore()
   const chantier = etat.chantiers.find((c) => c.id === cid)
   const total = useMemo(
-    () => (chantier ? devisGlobal(chantier, etat.pertes, prixMap).total : 0),
+    () => (chantier ? devisGlobal(chantier, etat.pertes, prixDuChantier(chantier, prixMap)).total : 0),
     [chantier, etat.pertes, prixMap],
   )
   if (!chantier) return <Introuvable quoi="Ce chantier" />
@@ -46,7 +47,7 @@ export function ChantierPage() {
                         {p.travaux.length} {p.travaux.length > 1 ? 'travaux' : 'travail'}
                       </small>
                     </span>
-                    <span className="montant">{fmtEuro(totalPiece(p, etat.pertes, prixMap))}</span>
+                    <span className="montant">{fmtEuro(totalPiece(p, etat.pertes, prixDuChantier(chantier, prixMap)))}</span>
                   </Link>
                   <button className="bouton icone" aria-label={`Dupliquer ${p.nom}`} onClick={() => dupliquerPiece(chantier.id, p.id)}>
                     <Copy size={22} />

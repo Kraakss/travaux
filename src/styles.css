@@ -185,6 +185,9 @@ details.options .formulaire { border: 0; padding: 0 0 var(--e-3); background: no
 .message { background: var(--ok-fond); color: var(--ok-texte); font-weight: 700; }
 .alerte { background: var(--attention-fond); color: var(--attention-texte); }
 .conseil { background: var(--info-fond); color: var(--info-texte); }
+.fiabilite { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-1); }
+.fiabilite small { color: var(--discret); font-size: .9rem; }
+.fiabilite.pro small { color: var(--texte); }
 .bandeau-texte { display: flex; flex-direction: column; gap: var(--e-2); min-width: 0; }
 .bandeau-texte a { color: inherit; font-weight: 700; }
 .bandeau-actions { display: flex; flex-wrap: wrap; gap: var(--e-2); }
