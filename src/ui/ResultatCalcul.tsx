@@ -95,7 +95,7 @@ export function ResultatCalcul({ fiche, entrees, pertes, prix }: { fiche: Fiche;
           {nbEstimes > 0 ? `, dont ${nbEstimes} estimé${nbEstimes > 1 ? 's' : ''}` : ''}.
         </p>
       )}
-      {lignes.length > 0 && <MainOeuvre estimation={mainOeuvreTravail(fiche.id, entrees, etat.mainOeuvre)} />}
+      {lignes.length > 0 && <MainOeuvre estimation={mainOeuvreTravail(fiche.id, entrees, etat.mainOeuvre)} reglages={etat.mainOeuvre} />}
       {details && (
         <details className="options">
           <summary>Détails du calcul</summary>

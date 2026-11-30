@@ -172,7 +172,7 @@ const DEFINITIONS: MateriauDef[] = [
 
   // ---------- FICHES DU 30/11/2026 (finitions, extérieur) ----------
   { id: 'enduit-lissage-5kg', nom: 'Enduit de lissage en pâte', famille: 'peinture', unite: 'seau de 5 kg' },
-  { id: 'toile-verre-25', nom: 'Toile de verre à peindre', famille: 'papier-peint', unite: 'rouleau d’environ 25 m²' },
+  { id: 'toile-verre-25', nom: 'Toile de verre à peindre', famille: 'papier-peint', unite: 'rouleau' },
   { id: 'colle-toile-verre-5kg', nom: 'Colle pour toile de verre', famille: 'papier-peint', unite: 'seau de 5 kg' },
   { id: 'panneau-rigide', nom: 'Panneau de clôture rigide', famille: 'exterieur', unite: 'panneau' },
   { id: 'poteau-cloture', nom: 'Poteau de clôture', famille: 'exterieur', unite: 'poteau' },

@@ -337,13 +337,6 @@ export const SOURCES_FORMULES: SourceFormule[] = [
     conditions: 'Pose collée sur mur ou plafond préparé', exclusions: 'Toiles pré-encollées : pas de colle à acheter',
   },
   {
-    id: 'toile-rouleau', fiche: 'Toile de verre', ratio: 'Surface d’un rouleau',
-    valeur: 'Environ 25 m² : déduit du prix affiché (49,90 € soit 2,00 €/m²), la page ne donnant pas les dimensions',
-    source: 'Brico Dépôt, fiche « Toile en fibre de verre 135 gr/m² »', statut: 'a_confirmer',
-    lien: 'https://www.bricodepot.fr/catalogue/toile-en-fibre-de-verre-135-grm/prod45443/', date: '2026-11-30',
-    exclusions: 'Rouleaux de 50 m² ou autres formats : saisir la surface écrite sur l’étiquette',
-  },
-  {
     id: 'cloture', fiche: 'Clôture en panneaux rigides', ratio: 'Panneaux, poteaux, colliers, scellement',
     valeur: 'Panneau de 2,02 m (distance entre poteaux) ; poteaux de début, d’angle et de fin plus un entre chaque panneau, soit panneaux + 1 + angles ; colliers par poteau : 2 (1,03 à 1,23 m), 3 (1,53 à 1,73 m), 4 (1,93 m) ; trous d’environ 30 cm de diamètre, 40 cm de profondeur par défaut (lu sur le schéma, selon la hauteur du poteau) ; béton dosé comme un béton courant (350 kg/m³)',
     source: 'Notice d’aide à la pose « Grillage rigide avec poteau rond », clotures-grillages.com (non datée)', statut: 'a_confirmer',
@@ -381,17 +374,25 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   },
   {
     id: 'main-oeuvre-saint-gobain', fiche: 'Carrelage sol et mural, parquet, papier peint, peinture', ratio: 'Cadences de pose',
-    valeur: 'Carrelage 7 à 8 m²/jour (plus 24 h de séchage avant les joints) ; parquet massif 10 m²/jour, contrecollé ou stratifié 30 m²/jour ; papier peint 1 jour par pièce de 15 à 20 m² au sol ; peinture 2 à 3 jours par pièce dont 1 jour de séchage (soit 1 à 2 jours de travail, déduction de l’appli)',
+    valeur: 'Lues telles quelles : carrelage 7 à 8 m²/jour (plus 24 h de séchage avant les joints) ; parquet massif 10 m²/jour, contrecollé ou stratifié 30 m²/jour. Estimées (déduites) : papier peint 15 à 20 m² au sol par jour (« 1 jour par pièce de 15 à 20 m² au sol ») ; peinture 0,5 à 1 pièce par jour (« 2 à 3 jours par pièce dont 1 jour de séchage », séchage retiré par l’appli)',
     source: 'La Maison Saint-Gobain, « Bien évaluer la durée de votre chantier », mis à jour le 24/04/2025', statut: 'fourchette',
     lien: 'https://www.lamaisonsaintgobain.fr/extensions-maison/conseils/preparation/la-duree-des-travaux', date: '2026-11-30',
     conditions: 'Pose par un professionnel, pièce courante', exclusions: 'Préparation lourde du support, découpes nombreuses, débutant : plus long',
   },
   {
     id: 'main-oeuvre-placo', fiche: 'Plafond placo', ratio: 'Cadence de pose d’un plafond',
-    valeur: '8,75 à 11,7 m²/jour : faux plafond suspendu en BA13 d’environ 35 m² en 3 à 4 jours (exemple chiffré)',
+    valeur: 'Estimée : 8,75 à 11,7 m²/jour, calculée à partir d’un exemple (faux plafond suspendu en BA13 d’environ 35 m² en 3 à 4 jours)',
     source: 'Habitatpresto, « Quel est le tarif d’un plaquiste au m² en 2026 ? », 28/10/2026', statut: 'a_confirmer',
     lien: 'https://www.habitatpresto.com/mag/renovation/cloison-placo/tarif-plaquiste', date: '2026-11-30',
     exclusions: 'Cloisons et doublages : aucune cadence trouvée, « non estimée »',
+  },
+  {
+    id: 'main-oeuvre-tva', fiche: 'Main-d’œuvre', ratio: 'TVA de la main-d’œuvre',
+    valeur: '10 % par défaut, à confirmer : travaux de rénovation, d’amélioration ou d’entretien d’un logement achevé depuis plus de 2 ans ; 5,5 % pour la rénovation énergétique ; 20 % pour un logement de moins de 2 ans',
+    source: 'impots.gouv.fr, « Quel taux de TVA appliquer pour les travaux réalisés dans les logements ? », modifié le 05/03/2026 ; service-public.gouv.fr, fiche F23568, vérifiée le 21/02/2026', statut: 'a_confirmer',
+    lien: 'https://www.impots.gouv.fr/professionnel/questions/quel-taux-de-tva-appliquer-pour-les-travaux-realises-dans-les-logements', date: '2026-11-30',
+    conditions: 'Logement à usage d’habitation achevé depuis plus de 2 ans au début des travaux',
+    exclusions: 'Agrandissement de plus de 10 % de la surface, locaux non habités : 20 %',
   },
   // ----- Général -----
   {

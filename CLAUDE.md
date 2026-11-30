@@ -13,8 +13,8 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
   `enregistrerEtat` signale l'échec). Brouillon de saisie : `brouillon.ts` (`travaux:brouillon`). Bandeaux : `src/ui/Alertes.tsx`.
 - Fiabilité : `fiabilite.ts` (courant / estimation / pro ; électricité, plomberie, toiture = « validation professionnelle »).
 - Plusieurs pièces : `plusieurs.ts` + `PlusieursPiecesPage` (réglages communs, mesures par pièce, un travail indépendant par pièce).
-- Main-d'œuvre indicative : `mainOeuvre.ts` (`etat.mainOeuvre` : taux HT, heures/jour, cadences m²/jour en fourchette, 6 fiches),
-  affichée à part (`src/ui/MainOeuvre.tsx`), option « Inclure » du devis désactivée par défaut, réglages `/reglages/main-oeuvre`.
+- Main-d'œuvre indicative : `mainOeuvre.ts` (`etat.mainOeuvre` : taux HT, TVA 10 %, heures/jour, cadences en fourchette, `estimee`
+  si non lue telle quelle) ; affichée TTC et à part, option « Inclure » du devis désactivée ; réglages `/reglages/main-oeuvre`.
 - Versions : `versions.ts` ; `travail.calcul` (date, `VERSION_CALCULS`, version et prix appliqués). Devis « Estimé le », bandeau
   « Prix mis à jour » (Recalculer / Garder = `chantier.garderPrix`, `prixDuChantier`). Sans `calcul` : calcul comme avant.
 - Chantier : `coches`, `payes`, `stock` (déjà possédé, déduit des achats), `formats`, `depenses`. Prix utilisateur : `magasin` facultatif.
@@ -23,8 +23,7 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
 - `ajustements.ts` : `entreesEffectives` (difficulté ±5 points de perte, état des murs ×1,1 / ×0,7) AVANT les calculateurs.
 - `src/data/` : materiaux.ts (`VERSION_PRIX`, `comparables`), prix-sources.json, sources-formules.ts (lien, date, conditions, exclusions).
 - `scripts/maj-prix.mjs` : JSON-LD des fiches produits ; médiane ; contrôles (EUR, promotion, unité) ; `public/prix.json`,
-  `prix-historique.json`, `prix-diagnostic.json` (réécrit seulement si son contenu change, dates ignorées). `--sources` à la main.
-- Workflows : `deploy.yml` (push main → tests, build, Pages) ; `maj-prix.yml` (lundi : diagnostic et prix publiés s'ils changent).
+  `prix-historique.json`, `prix-diagnostic.json` (réécrit s'il change) ; workflows `deploy.yml` (push → tests, build, Pages), `maj-prix.yml` (lundi).
 
 ## Commandes
 - `npm test` (Vitest) ; `npm run build` ; `npm run dev` ; `npm run prix` (PC) ; `npm run e2e` (Playwright, Chrome installé : parcours en
@@ -38,10 +37,11 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
   compte, sinon « produit de référence » ; premier prix en comparaison ; pots jamais de gammes mélangées (`formatsComparaison`).
 - Prix TTC, « releve » / « estime » ; `lot` = unités de l'appli par prix lu (audit.test.ts). « Prix à vérifier » : signalés, estimés, > 90 jours.
 - Jamais de contournement (captcha, proxy, fausse identité) ; 403 : on attend, on garde les prix. Leroy Merlin (CGU) et Castorama : jamais
-  lus. Brico Dépôt : fiches produits seulement (recherche interdite par robots.txt), pauses.
+  lus. Brico Dépôt : fiches produits seulement (recherche interdite par robots.txt), pauses, JAMAIS depuis un agent (WebFetch).
 - Dalle : 12 cm minimum seulement sur terre-plein de maison individuelle (NF DTU 13.3). NF C 15-100 : formulation prudente.
 - Ajouter une fiche : fichier dans src/calculs + `FICHES` (avec `groupe`) + `FIABILITE` + test (+ `LIENS_FICHES`) ; mesure vide
-  non obligatoire = `facultatif: true`. Valeur chiffrée = source lue (lien + date), sinon « estimé » ; prix non sourcé : « estime », 0, « à compléter ».
+  non obligatoire = `facultatif: true`. Valeur chiffrée = source lue (lien + date), sinon « estimé » ; prix non sourcé : « estime », 0,
+  « à compléter » (devis : « Devis incomplet : N prix à compléter », `prixACompleter`).
 - Sauvegardes : `FORMAT_SAUVEGARDE` = 5 (donnees.ts), à incrémenter si le format change ; anciens fichiers (3, 4…) acceptés.
 - PWA en `registerType: 'prompt'` : bandeau « Mise à jour disponible », jamais pendant une saisie (`saisieEnCours`).
 

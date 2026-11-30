@@ -50,6 +50,9 @@ export function texteCombinaison(pots: { nombre: number; litres: number }[]): st
     .join(' + ')
 }
 
+/** Nombre de lignes sans prix (« prix à compléter ») : le total est alors incomplet */
+export const prixACompleter = (d: Devis) => d.familles.reduce((n, f) => n + f.lignes.filter((l) => !(l.prixUnitaire > 0)).length, 0)
+
 export function prixDe(id: string, prix: Prix): number {
   const p = prix[id] ?? PRIX_DEFAUT[id]
   return typeof p === 'number' && Number.isFinite(p) ? p : 0

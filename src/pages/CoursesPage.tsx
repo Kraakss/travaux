@@ -1,13 +1,14 @@
 import { prixDuChantier } from '../calculs/versions'
 import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { RotateCcw, ShoppingCart } from 'lucide-react'
+import { RotateCcw, ShoppingCart, TriangleAlert } from 'lucide-react'
 import { Vide } from '../ui/Composants'
 import { ChampNombre } from '../ui/Champs'
 import { useStore } from '../store'
 import { Page, Introuvable } from '../ui/Page'
 import { devisGlobal, resteAAcheter, resumeCourses } from '../calculs/chantier'
 import { fmtEuro, fmtNombre } from '../calculs/format'
+import { prixACompleter } from '../calculs/devis'
 
 export function CoursesPage() {
   const { cid } = useParams()
@@ -49,6 +50,15 @@ export function CoursesPage() {
             </div>
           )}
         </div>
+      )}
+
+      {prixACompleter(devis) > 0 && (
+        <p className="alerte" role="status">
+          <TriangleAlert size={20} />
+          <span>
+            Devis incomplet : {prixACompleter(devis)} prix à compléter. <Link to="/prix/verifier">Prix à vérifier</Link>
+          </span>
+        </p>
       )}
 
       {devis.familles.map((f) => {

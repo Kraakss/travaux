@@ -126,3 +126,30 @@ Aucune phase bloquée. Points à valider par l'utilisateur : voir le rapport fin
 
 ## Restant
 Rien de bloqué. Points à valider : voir le rapport final.
+
+---
+
+# Mission du 30/11/2026 (3) : corrections
+
+1. **Devis incomplet** : `prixACompleter(devis)` compte les lignes sans prix. « Devis incomplet : N prix à compléter » sous le total
+   du devis (lien vers « Prix à vérifier »), dans le PDF et dans la liste de courses.
+2. **Main-d'œuvre en TTC** : réglage `tva` (Réglages > Main-d'œuvre), 10 % par défaut, à confirmer (impots.gouv.fr modifié le
+   05/03/2026 ; service-public.gouv.fr F23568 vérifiée le 21/02/2026, d'après la recherche web, pages non ouvertes). Montants = taux HT ×
+   heures × (1 + TVA). « Total avec main-d'œuvre (matériaux TTC + main-d'œuvre TTC) ». Le taux horaire reste saisi en HT (40 €, à confirmer).
+   Anciennes données : réglages sans `tva` → 10 % ; format de sauvegarde inchangé (5), car le champ manquant prend sa valeur par défaut.
+3. **Cadences estimées** : `estimee` sur plafond placo (calculée d'un exemple), papier peint (reformulée d'une durée par pièce) et peinture
+   (jour de séchage retiré). Pastille « estimée » dans Réglages, mention dans la fiche, détail dans « Sources des calculs ». Une cadence
+   modifiée par l'utilisateur n'est plus « estimée ».
+4. **Fiabilité et limites** : Clôture, Pavés et Toile de verre étaient déjà « Estimation à confirmer » ; leurs limites connues sont
+   maintenant écrites dans la fiche (trou de 40 cm lu sur un schéma ; fondation, géotextile, bordures et sable des joints non comptés ;
+   aucune surface de rouleau sourcée).
+5. **Test navigateur « disparu »** : aucun test supprimé. `npx playwright test --list` liste toujours 9 tests. Le test « captures de
+   contrôle » (e2e/affichage.spec.ts) ne tourne qu'avec `CAPTURES=1` : sans cette variable, il est ignoré (« skipped »), d'où 8 réussis
+   au dernier `npm run e2e`. La fois précédente, la commande avait été lancée avec `CAPTURES=1`, d'où 9. Rien à rétablir.
+6. **Page Brico Dépôt de la toile de verre** : lue le 30/11/2026 par un sous-agent « web-fetch », qui utilise l'outil WebFetch de
+   Claude Code : une simple requête HTTP vers la page publique, envoyée depuis les serveurs d'Anthropic (pas depuis le PC), sans service
+   de déblocage ni proxy demandés. Son identité exacte (User-Agent, adresse) n'est pas visible et ne peut pas être vérifiée, alors que
+   Brico Dépôt refuse notre script honnête (403). Choix prudent : source retirée, prix « à compléter », surface du rouleau (déduite de
+   ce prix) supprimée : à saisir depuis l'étiquette. Même traitement pour le saturateur 0,75 L, lu de la même façon (prix vu sur la page
+   Brico Dépôt) : prix « à compléter ». Ce sont deux prix ajoutés lors de la mission précédente ; aucun autre prix ne change.
+   Règle désormais : Brico Dépôt n'est plus jamais lu depuis un agent.

@@ -69,8 +69,6 @@ export const ficheLissage: Fiche<EntreesLissage> = {
 
 // ---------- Toile de verre ----------
 
-/** Rouleau de toile de verre : 49,90 € soit 2,00 €/m² sur la fiche Brico Dépôt (30/11/2026), donc environ 25 m² */
-export const ROULEAU_TOILE_M2 = 25
 /** Bostik, fiche « Colle Fibre de verre » : ± 200 g/m² */
 export const COLLE_TOILE_KG_M2 = 0.2
 export const SEAU_COLLE_TOILE_KG = 5
@@ -107,10 +105,10 @@ export const ficheToile: Fiche<EntreesToile> = {
   champs: [
     ...CHAMPS_MURS,
     { type: 'titre', id: 'options', label: 'Options' },
-    { type: 'nombre', id: 'surfaceRouleau', label: 'Surface d’un rouleau', unite: 'm²', aide: 'Écrite sur l’étiquette (souvent 25 ou 50 m²).' },
+    { type: 'nombre', id: 'surfaceRouleau', label: 'Surface d’un rouleau', unite: 'm²', aide: 'Écrite sur l’étiquette du rouleau (aucune valeur par défaut sourcée).' },
     { type: 'nombre', id: 'colle', label: 'Consommation de colle', unite: 'kg/m²' },
   ],
-  defauts: () => ({ longueur: null, largeur: null, hauteur: 2.5, ouvertures: { ...OUVERTURES_DEFAUT }, plafond: false, surfaceRouleau: ROULEAU_TOILE_M2, colle: COLLE_TOILE_KG_M2, perte: null }),
+  defauts: () => ({ longueur: null, largeur: null, hauteur: 2.5, ouvertures: { ...OUVERTURES_DEFAUT }, plafond: false, surfaceRouleau: null, colle: COLLE_TOILE_KG_M2, perte: null }),
   perteDefaut: (_e, p) => p.peinture,
   calculer: calculerToile,
   materiaux: ['toile-verre-25', 'colle-toile-verre-5kg'],

@@ -1,16 +1,16 @@
 import { dateEstimation, prixChanges, prixDuChantier } from '../calculs/versions'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Check, ClipboardList, Printer, RefreshCw, Share2, ShoppingCart } from 'lucide-react'
+import { Check, ClipboardList, Printer, RefreshCw, Share2, ShoppingCart, TriangleAlert } from 'lucide-react'
 import { Vide } from '../ui/Composants'
 import { useStore } from '../store'
 import { Page, Introuvable } from '../ui/Page'
 import { bilanDepenses, devisGlobal, devisParPiece, ecartBudget, totalPiece, type Chantier } from '../calculs/chantier'
-import type { Devis } from '../calculs/devis'
+import { prixACompleter, type Devis } from '../calculs/devis'
 import { fmtEuro, fmtNombre } from '../calculs/format'
 import { texteDevis } from '../calculs/texte'
-import { mainOeuvreChantier } from '../calculs/mainOeuvre'
-import { MENTION_MO } from '../ui/MainOeuvre'
+import { mainOeuvreChantier, type ReglagesMainOeuvre } from '../calculs/mainOeuvre'
+import { baseMO, MENTION_MO } from '../ui/MainOeuvre'
 
 async function copier(texte: string): Promise<boolean> {
   try {
@@ -74,7 +74,7 @@ function BandeauEstimation({ chantier }: { chantier: Chantier }) {
   )
 }
 
-function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan, mo }: { chantier: Chantier; devis: Devis; parPiece: { nom: string; devis: Devis }[]; avecCourses: boolean; bilan: ReturnType<typeof bilanDepenses> | null; mo: ReturnType<typeof mainOeuvreChantier> | null }) {
+function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan, mo, reglages }: { chantier: Chantier; devis: Devis; parPiece: { nom: string; devis: Devis }[]; avecCourses: boolean; bilan: ReturnType<typeof bilanDepenses> | null; mo: ReturnType<typeof mainOeuvreChantier> | null; reglages: ReglagesMainOeuvre }) {
   const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
   return (
     <div className="impression">
@@ -132,22 +132,27 @@ function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan, mo }: { c
         <span>Total général TTC</span>
         <strong>{fmtEuro(devis.total)}</strong>
       </div>
+      {prixACompleter(devis) > 0 && (
+        <p className="imp-mention">
+          Devis incomplet : {prixACompleter(devis)} prix à compléter (écran « Prix à vérifier » de l’appli).
+        </p>
+      )}
       {mo && (
         <>
           <div className="imp-total">
-            <span>Main-d’œuvre indicative HT</span>
+            <span>Main-d’œuvre indicative TTC</span>
             <strong>
               {fmtEuro(mo.min)} à {fmtEuro(mo.max)}
             </strong>
           </div>
           <div className="imp-total">
-            <span>Total avec main-d’œuvre</span>
+            <span>Total avec main-d’œuvre (matériaux TTC + main-d’œuvre TTC)</span>
             <strong>
               {fmtEuro(devis.total + mo.min)} à {fmtEuro(devis.total + mo.max)}
             </strong>
           </div>
           <p className="imp-mention">
-            Main-d’œuvre indicative ({mo.estimes} travaux estimés{mo.nonEstimes + mo.pro > 0 ? `, ${mo.nonEstimes + mo.pro} non estimés` : ''}). {MENTION_MO}
+            Main-d’œuvre indicative ({mo.estimes} travaux estimés{mo.nonEstimes + mo.pro > 0 ? `, ${mo.nonEstimes + mo.pro} non estimés` : ''} ; {baseMO(reglages)}). {MENTION_MO}
           </p>
         </>
       )}
@@ -282,13 +287,22 @@ export function DevisPage() {
               <strong>{fmtEuro(devis.total)}</strong>
             </div>
           </div>
+          {prixACompleter(devis) > 0 && (
+            <p className="alerte" role="status">
+              <TriangleAlert size={20} />
+              <span>
+                Devis incomplet : {prixACompleter(devis)} prix à compléter. <Link to="/prix/verifier">Prix à vérifier</Link>
+              </span>
+            </p>
+          )}
           {mo.estimes > 0 && (
             <div className="main-oeuvre">
               <p>
-                Main-d’œuvre indicative : <strong>{fmtEuro(mo.min)} à {fmtEuro(mo.max)} HT</strong>
+                Main-d’œuvre indicative : <strong>{fmtEuro(mo.min)} à {fmtEuro(mo.max)} TTC</strong>
               </p>
               <small>
-                Non comprise dans le total ({mo.estimes} travaux estimés{mo.nonEstimes + mo.pro > 0 ? `, ${mo.nonEstimes + mo.pro} non estimés` : ''}).{' '}
+                Non comprise dans le total ({mo.estimes} travaux estimés{mo.nonEstimes + mo.pro > 0 ? `, ${mo.nonEstimes + mo.pro} non estimés` : ''} ; {baseMO(etat.mainOeuvre)}).
+                {avecMO ? ` Avec la main-d’œuvre (matériaux TTC + main-d’œuvre TTC) : ${fmtEuro(devis.total + mo.min)} à ${fmtEuro(devis.total + mo.max)}.` : ''}{' '}
                 {MENTION_MO}
               </small>
             </div>
@@ -429,6 +443,7 @@ export function DevisPage() {
         avecCourses={avecCourses}
         bilan={avecDepenses ? bilanDepenses(chantier, etat.pertes, prixDuChantier(chantier, prixMap)) : null}
         mo={avecMO && mo.estimes > 0 ? mo : null}
+        reglages={etat.mainOeuvre}
       />
     </Page>
   )
