@@ -9,7 +9,7 @@ import { bilanDepenses, devisGlobal, devisParPiece, ecartBudget, totalPiece, typ
 import { prixACompleter, type Devis } from '../calculs/devis'
 import { fmtEuro, fmtNombre } from '../calculs/format'
 import { texteDevis } from '../calculs/texte'
-import { mainOeuvreChantier, NIVEAUX, type ReglagesMainOeuvre } from '../calculs/mainOeuvre'
+import { mainOeuvreChantier, type ReglagesMainOeuvre } from '../calculs/mainOeuvre'
 import { baseMO, MENTION_MO, texteTemps } from '../ui/MainOeuvre'
 
 async function copier(texte: string): Promise<boolean> {
@@ -152,7 +152,7 @@ function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan, mo, regla
             </strong>
           </div>
           <p className="imp-mention">
-            Temps estimé ({NIVEAUX[reglages.niveau].nom.toLowerCase()}) : {texteTemps(mo.heuresMin, mo.heuresMax, reglages)}. Main-d’œuvre
+            Temps estimé (professionnel) : {texteTemps(mo.heuresMin, mo.heuresMax, reglages)}. Main-d’œuvre
             indicative ({mo.estimes} travaux estimés{mo.nonEstimes > 0 ? `, ${mo.nonEstimes} non estimés` : ''}
             {mo.pro > 0 ? `, dont ${mo.pro} à faire valider par un professionnel` : ''} ; {baseMO(reglages)}). {MENTION_MO}
           </p>
@@ -300,7 +300,7 @@ export function DevisPage() {
           {mo.estimes > 0 && (
             <div className="main-oeuvre">
               <p>
-                Temps estimé ({NIVEAUX[etat.mainOeuvre.niveau].nom.toLowerCase()}) :{' '}
+                Temps estimé (professionnel) :{' '}
                 <strong>{texteTemps(mo.heuresMin, mo.heuresMax, etat.mainOeuvre)}</strong>
               </p>
               <p>

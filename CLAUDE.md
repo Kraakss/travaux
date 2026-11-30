@@ -13,8 +13,8 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
   `enregistrerEtat` signale l'échec). Brouillon de saisie : `brouillon.ts` (`travaux:brouillon`). Bandeaux : `src/ui/Alertes.tsx`.
 - Fiabilité : `fiabilite.ts` (courant / estimation / pro ; électricité, plomberie, toiture = « validation professionnelle »).
 - Plusieurs pièces : `plusieurs.ts` + `PlusieursPiecesPage` (réglages communs, mesures par pièce, un travail indépendant par pièce).
-- Main-d'œuvre : `mainOeuvre.ts` (`TEMPS` h/unité par personne, statut sourcée/estimée ; `NON_ESTIMEES` avec raison ; niveau
-  × temps jamais × coût ; taux HT, TVA 10 %) : « Temps estimé » et « Coût si artisan TTC », à part ; réglages `/reglages/main-oeuvre`.
+- Main-d'œuvre (toujours d'un professionnel, pas de niveau) : `mainOeuvre.ts` (`TEMPS` h/unité par personne pour les 31 fiches, statut
+  sourcée/estimée/déduite/indicative, règle dans sources-formules « mo-… ») ; « Temps estimé » et « Coût si artisan TTC », à part.
 - Versions : `versions.ts` ; `travail.calcul` (date, `VERSION_CALCULS`, version et prix appliqués). Devis « Estimé le », bandeau
   « Prix mis à jour » (Recalculer / Garder = `chantier.garderPrix`, `prixDuChantier`). Sans `calcul` : calcul comme avant.
 - Chantier : `coches`, `payes`, `stock` (déjà possédé, déduit des achats), `formats`, `depenses`. Prix utilisateur : `magasin` facultatif.

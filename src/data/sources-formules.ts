@@ -398,7 +398,7 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   },
   {
     id: 'mo-habitatpresto', fiche: 'Plafond placo, terrasse sur lambourdes, terrasse en dalles sur plots', ratio: 'Exemples chiffrés de chantiers',
-    valeur: 'Estimés (exemples d’une seule source) : faux plafond BA13 d’environ 35 m² en 3 à 4 jours (28/10/2026), soit 0,6 à 0,8 h/m² ; terrasse d’environ 18 m², 20 à 30 heures de travail (24/06/2026), soit 1,1 à 1,7 h/m² ; dalles sur plots, 40 h pour 40 m² et 50 h pour 50 m² (02/04/2026), soit 1 h/m²',
+    valeur: 'Estimés (exemples d’une seule source) : faux plafond BA13 d’environ 35 m² en 3 à 4 jours (28/10/2026), soit 0,6 à 0,8 h/m² ; terrasse d’environ 18 m², 20 à 30 heures de travail (24/06/2026), soit 1,1 à 1,7 h/m² ; dalles sur plots, 40 h pour 40 m² et 50 h pour 50 m² (02/04/2026), soit 1 h/m² : valeur unique (les deux exemples donnent la même valeur), affichée comme telle',
     source: 'Habitatpresto, articles « tarif d’un plaquiste au m² en 2026 », « chantier terrasse bois », « terrasse en dalles sur plots »', statut: 'a_confirmer',
     lien: 'https://www.habitatpresto.com/mag/terrasse-et-amenagements/terrasse-dalle-sur-plots', date: '2026-11-30',
     conditions: 'Exemples de chantiers par des professionnels', exclusions: 'Préparation du sol non toujours comprise',
@@ -419,10 +419,10 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   },
   {
     id: 'mo-toiture', fiche: 'Toiture en tuiles', ratio: 'Temps de couverture',
-    valeur: 'Estimés (deux sources très différentes) : 100 m², dépose 1 jour et pose 2 jours à 2 personnes (Saint-Gobain, 24/04/2025), soit 0,42 h/m² ; 30 à 40 m² en 4 à 5 jours à 2 (abctravaux, page 2026 non datée), soit jusqu’à 2,33 h/m²',
+    valeur: 'Estimés (deux sources qui divergent) : 100 m², dépose 1 jour et pose de la couverture 2 jours à 2 personnes (Saint-Gobain, 24/04/2025), soit 0,42 h/m² par personne ; 30 à 40 m² en 4 à 5 jours à 2 (abctravaux, page 2026 non datée), soit 1,4 à 2,33 h/m². Aucune troisième source lue n’a permis de réduire l’écart : la valeur basse vaut pour un grand pan simple (couverture seule), la valeur haute pour une petite surface où l’installation, l’échafaudage et les finitions pèsent davantage. Fourchette gardée telle quelle',
     source: 'La Maison Saint-Gobain, « Bien évaluer la durée de votre chantier » ; abctravaux.org, « Prix d’une toiture au m² : coût et pose 2026 »', statut: 'a_confirmer',
     lien: 'https://abctravaux.org/tarif-couvreur-au-m2-prix-2026-pose-toiture-et-renovation/', date: '2026-11-30',
-    conditions: 'Validation professionnelle nécessaire : ordre de grandeur seulement', exclusions: 'Charpente, échafaudage, isolation : non compris',
+    conditions: 'Validation professionnelle nécessaire : ordre de grandeur seulement, jamais un chiffrage ; équipes de 2 ramenées à 1 personne', exclusions: 'Charpente, échafaudage, isolation : non compris',
   },
   {
     id: 'mo-electricite', fiche: 'Électricité', ratio: 'Temps de rénovation électrique',
@@ -432,11 +432,32 @@ export const SOURCES_FORMULES: SourceFormule[] = [
     conditions: 'Validation professionnelle nécessaire : ordre de grandeur seulement, jamais un chiffrage', exclusions: 'Effectif non précisé par les sources ; tableau et mise en service selon l’installation',
   },
   {
-    id: 'mo-niveau', fiche: 'Main-d’œuvre', ratio: 'Niveau de l’exécutant (multiplie le temps)',
-    valeur: 'Hypothèses non sourcées, modifiables : professionnel × 1, bricoleur averti × 1,5 (par défaut), débutant × 2. Seul repère lu : clôture de 20 m « une journée » pour 2 professionnels contre « un week-end complet » en autoconstruction',
-    source: 'Aucune étude trouvée ; repère : info.fr, 27/12/2025', statut: 'a_confirmer',
-    lien: 'https://info.fr/comment-poser-un-grillage-rigide-avec-soubassement/', date: '2026-11-30',
-    exclusions: 'Le coût artisan est toujours calculé au temps professionnel',
+    id: 'mo-ragreage', fiche: 'Ragréage', ratio: 'Rendement d’application manuelle',
+    valeur: 'Estimé (un fabricant, deux éditions, converti) : « application manuelle : 150 à 200 m²/compagnon servi/jour », soit 2 personnes (applicateur et aide) × 7 h ÷ 150 à 200 m² = 0,07 à 0,093 h/m² par personne',
+    source: 'Weber, fiche technique weberniv dur (date de parution 17/08/2021 ; édition du 31/03/2016), diffusée par des négoces', statut: 'fourchette',
+    lien: 'https://medias.groupe-samse.fr/Fiche_technique/Fiche_technique_295432.pdf', date: '2026-11-30',
+    conditions: 'Ragréage autolissant, application manuelle avec un aide qui gâche', exclusions: 'Préparation et primaire non compris ; application mécanique plus rapide (300 à 450 m²)',
+  },
+  {
+    id: 'mo-plomberie', fiche: 'Plomberie', ratio: 'Temps de pose par appareil',
+    valeur: 'Estimé : WC posé par un professionnel en 1 h 30 à 4 h (trois sources concordantes : WC au sol 2 à 3 h et WC suspendu déjà installé 3 à 4 h, mesdepanneurs mis à jour le 17/02/2026 ; WC suspendu 1 h 30 à 3 h, mesdepanneurs non daté ; remplacement 2 à 4 h, Habitatpresto 19/07/2024). Appliqué à chaque appareil (lavabo, douche… : aucune durée trouvée), d’où le statut « estimée »',
+    source: 'mesdepanneurs.fr, « Changer un WC » et « Pose d’un WC suspendu » ; Habitatpresto, « Prix pose WC »', statut: 'a_confirmer',
+    lien: 'https://www.mesdepanneurs.fr/blog/changer-wc', date: '2026-11-30',
+    conditions: 'Validation professionnelle nécessaire : ordre de grandeur par appareil, réseaux existants', exclusions: 'Création de réseaux, coffrage de bâti, dépose de l’ancien appareil',
+  },
+  {
+    id: 'mo-analogies', fiche: 'Cloison placo, doublages, cloison alvéolaire, carreaux de plâtre, béton cellulaire, isolant sous chape, toile de verre, pavés', ratio: 'Temps déduits par analogie',
+    valeur: 'Déduites (aucun rendement lu pour ces travaux) : cloison placo, doublage sur ossature et cloison alvéolaire = plafond placo, 0,6 à 0,8 h/m² (au mur, pas de suspentes ni de travail en hauteur, mais ossature et plaques comme au plafond) ; carreaux de plâtre = briques creuses de 10 cm (Polyvert), 0,8 à 1,5 h/m² (éléments collés de taille voisine) ; béton cellulaire = parpaings (Polyvert), 1 à 2 h/m² (blocs de même format, collés au lieu d’être maçonnés) ; isolant sous chape = panneaux posés à plat en combles, « environ 4 heures pour 100 m² » (izi by EDF, 24/11/2026), soit 0,04 h/m², jusqu’à 0,08 si l’équipe est de 2 ; toile de verre = papier peint (Saint-Gobain), 0,35 à 0,47 h par m² au sol ; pavés sur sable = dalles sur plots (1 h/m², Habitatpresto) plus le réglage du lit de sable comme une chape de grande surface (0,5 h/m², Polyvert), soit 1 à 1,5 h/m²',
+    source: 'Règles de passage de l’appli à partir des fiches voisines (sources de ces fiches)', statut: 'a_confirmer',
+    lien: 'https://polyvert.iutrs.unistra.fr/liste-de-temps-unitaires-pour-etudes-de-prix', date: '2026-11-30',
+    exclusions: 'Jamais présentées comme sourcées : à remplacer dès qu’une source directe est trouvée',
+  },
+  {
+    id: 'mo-indicatives', fiche: 'Doublage collé, enduit de lissage, saturateur, mortier ou béton à la volée', ratio: 'Ordres de grandeur sans source',
+    valeur: 'Indicatives (jugement de métier, aucune source ni analogie suffisante) : doublage collé 0,4 à 0,6 h/m² (comme un doublage sur ossature sans ossature à monter, environ deux tiers du temps) ; enduit de lissage 0,15 à 0,3 h/m² par passe (lissage à la lisseuse, environ 25 à 45 m² par jour et par passe) ; saturateur 0,1 à 0,2 h/m² pour 2 couches (application au rouleau sans découpe, environ 35 à 70 m² par jour) ; mortier ou béton à la volée 3 à 5 h/m³ (environ 10 gâchées de bétonnière par m³, chargement, transport à la brouette et mise en place)',
+    source: 'Aucune source : ordre de grandeur justifié, à confirmer', statut: 'a_confirmer',
+    lien: 'https://polyvert.iutrs.unistra.fr/cadences-de-production-en-rehabilitation', date: '2026-11-30',
+    exclusions: 'Préparation du support, séchage et nettoyage non compris',
   },
   // ----- Général -----
   {

@@ -203,3 +203,26 @@ mécanique seulement), pavés (pose mécanisée ou à sec seulement), enduit de 
 estimations des 14 fiches (analogies prévues : cloison et doublages depuis le plafond placo, alvéolaire depuis la cloison, toile de verre
 depuis le papier peint, ragréage depuis la chape, pavés depuis les dalles sur plots, béton cellulaire depuis les parpaings), dalles sur
 plots en vraie fourchette, toiture expliquée, sources, tests, docs, CLAUDE.md, e2e, déploiement.
+
+## Reprise de la mission (5) : terminée
+
+- **Niveau de l'exécutant supprimé** (décision du propriétaire) : la main-d'œuvre est toujours celle d'un professionnel, « Temps estimé
+  (professionnel) ». Les champs `niveau` et `coefs` des sauvegardes format 6 restent lus sans erreur et sont ignorés ; format inchangé (6).
+  Coût artisan inchangé.
+- **Statuts** : sourcée (≥ 2 sources), estimée (1 source ou conversion), déduite (analogie, règle écrite), indicative (ordre de grandeur
+  sans source). Une valeur déduite ou indicative pointe toujours vers « mo-analogies » ou « mo-indicatives », jamais vers une source.
+- **Nouvelles sources lues** : Weber, fiche weberniv dur (17/08/2021 et 31/03/2016, PDF publics de négoces, texte extrait en local) :
+  « application manuelle : 150 à 200 m²/compagnon servi/jour » ; mesdepanneurs.fr (2) et Habitatpresto (WC : 1 h 30 à 4 h).
+  La phrase « 20 à 40 m² de placo par jour » attribuée à Habitatpresto n'existe pas dans la page (lue en entier) : non retenue.
+- **14 fiches** : ragréage et plomberie estimées ; cloison placo, doublage sur ossature, cloison alvéolaire, carreaux de plâtre, béton
+  cellulaire, isolant sous chape, toile de verre, pavés déduites ; doublage collé, enduit de lissage, saturateur, béton à la volée
+  indicatives (justification dans « Sources des calculs »). Plus aucune fiche « non estimée ».
+- **Équipes ramenées à 1 personne** : Weber « compagnon servi » = applicateur + aide (×2) ; toiture et combles : équipes de 2.
+- **Dalles sur plots** : les deux exemples lus donnent 1 h/m² ; gardé comme « valeur unique », affiché comme tel (seule exception au
+  min < max, vérifiée par test).
+- **Toiture** : aucune source lue ne réduit l'écart 0,42–2,33 h/m² ; fourchette gardée et expliquée (grand pan simple contre petite
+  surface où installation et finitions pèsent).
+- Choix simples notés : plomberie au nombre d'appareils (lavabo, douche… au même temps qu'un WC, faute de source) ; enduit de lissage
+  sur murs et plafond × nombre de passes, ouvertures non déduites ; béton à la volée au volume saisi ou surface × épaisseur.
+- Tests : `src/calculs/main-oeuvre.test.ts` (11) : aucune fiche sans estimation, statuts valides, min < max, unités, mention
+  professionnelle, sauvegardes 3 à 6 (niveau ignoré, cadences du format 5 converties).

@@ -1,13 +1,13 @@
-// Réglages de la main-d'œuvre indicative : niveau de l'exécutant, taux horaire, TVA, heures par jour, temps par fiche (tous modifiables).
+// Réglages de la main-d'œuvre indicative (toujours celle d'un professionnel) : taux horaire, TVA, heures par jour, temps par fiche.
 import { Link } from 'react-router-dom'
 import { RotateCcw } from 'lucide-react'
 import { useStore } from '../store'
 import { Page } from '../ui/Page'
 import { ChampNombre } from '../ui/Champs'
 import { Pastille } from '../ui/Composants'
-import { NIVEAUX, NON_ESTIMEES, TEMPS, lireReglagesMainOeuvre, type Niveau } from '../calculs/mainOeuvre'
+import { TEMPS, lireReglagesMainOeuvre } from '../calculs/mainOeuvre'
 import { trouverFiche } from '../calculs'
-import { MENTION_MO } from '../ui/MainOeuvre'
+import { MENTION_MO, STATUTS_MO } from '../ui/MainOeuvre'
 
 export function MainOeuvrePage() {
   const { etat, setMainOeuvre } = useStore()
@@ -18,34 +18,10 @@ export function MainOeuvrePage() {
   return (
     <Page titre="Main-d’œuvre indicative" retour="/reglages">
       <p className="note">
-        Temps estimé pour faire le travail vous-même, et coût si un artisan le fait. Jamais ajouté au total sans votre accord. {MENTION_MO}
+        Temps qu’un professionnel passerait sur chaque travail, et ce que coûterait un artisan. Jamais ajouté au total sans votre accord.{' '}
+        {MENTION_MO}
       </p>
       <div className="formulaire">
-        <div className="champ">
-          <span className="etiquette">
-            Qui fait les travaux ? <Pastille ton="attention">hypothèse non sourcée</Pastille>
-          </span>
-          <small className="aide">
-            Multiplie le temps estimé, jamais le coût artisan. Aucune étude trouvée ; seul repère lu : une clôture posée en une journée par deux
-            professionnels contre un week-end en autoconstruction (info.fr, 2025).
-          </small>
-          <div className="segments">
-            {(Object.keys(NIVEAUX) as Niveau[]).map((n) => (
-              <button key={n} type="button" className={r.niveau === n ? 'segment actif' : 'segment'} onClick={() => setMainOeuvre({ ...r, niveau: n })}>
-                {NIVEAUX[n].nom}
-                <small>× {String(r.coefs[n]).replace('.', ',')}</small>
-              </button>
-            ))}
-          </div>
-          <div className="deux-champs">
-            {(['averti', 'debutant'] as Niveau[]).map((n) => (
-              <label key={n} className="avec-unite">
-                <span>{NIVEAUX[n].nom} ×</span>
-                <ChampNombre value={r.coefs[n]} onChange={(v) => v && v > 0 && setMainOeuvre({ ...r, coefs: { ...r.coefs, [n]: v } })} />
-              </label>
-            ))}
-          </div>
-        </div>
         <label className="champ">
           <span className="etiquette">
             Taux horaire d’un artisan <Pastille ton="attention">à confirmer</Pastille>
@@ -80,22 +56,21 @@ export function MainOeuvrePage() {
 
       <h2 className="titre-section">Temps par travail</h2>
       <p className="note">
-        Heures d’une personne de métier par unité. « Sourcée » : deux sources concordantes ; « estimée » : une seule source ou valeur
-        convertie. Détail dans <Link to="/reglages/sources">Sources des calculs</Link>.
+        Heures d’une personne de métier par unité. Sourcée : deux sources concordantes. Estimée : une source ou valeur convertie. Déduite :
+        par analogie avec un travail voisin. Indicative : ordre de grandeur sans source. Détail dans{' '}
+        <Link to="/reglages/sources">Sources des calculs</Link>.
       </p>
       <div className="formulaire">
         {Object.entries(TEMPS).map(([id, def]) => {
           const t = r.temps[id] ?? def.defaut
+          const statut = STATUTS_MO[r.temps[id] ? 'modifiee' : def.statut]
           const changer = (cle: 'min' | 'max', v: number | null) => v && v > 0 && setMainOeuvre({ ...r, temps: { ...r.temps, [id]: { ...t, [cle]: v } } })
           return (
             <div key={id} className="champ">
               <span className="etiquette">
                 {trouverFiche(id)?.nom ?? id}
-                {r.temps[id] ? (
-                  <Pastille ton="info">modifiée par vous</Pastille>
-                ) : (
-                  <Pastille ton={def.statut === 'sourcee' ? 'ok' : 'attention'}>{def.statut === 'sourcee' ? 'sourcée' : 'estimée'}</Pastille>
-                )}
+                <Pastille ton={statut.ton}>{statut.texte}</Pastille>
+                {def.unique && !r.temps[id] && <Pastille ton="neutre">valeur unique</Pastille>}
               </span>
               <div className="deux-champs">
                 <label className="avec-unite">
@@ -112,16 +87,6 @@ export function MainOeuvrePage() {
           )
         })}
       </div>
-
-      <h2 className="titre-section">Non estimées</h2>
-      <ul className="liste">
-        {Object.entries(NON_ESTIMEES).map(([id, raison]) => (
-          <li key={id} className="source">
-            <strong>{trouverFiche(id)?.nom ?? id}</strong>
-            <small>{raison}</small>
-          </li>
-        ))}
-      </ul>
 
       <button className="bouton large" disabled={!modifie} onClick={() => setMainOeuvre(defaut)}>
         <RotateCcw /> Revenir aux valeurs par défaut

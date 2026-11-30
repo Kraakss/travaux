@@ -1,34 +1,51 @@
 import { describe, it, expect } from 'vitest'
-import { MAIN_OEUVRE_DEFAUT, NON_ESTIMEES, TEMPS, lireReglagesMainOeuvre, mainOeuvreChantier, mainOeuvreTravail, type ReglagesMainOeuvre } from './mainOeuvre'
+import { MAIN_OEUVRE_DEFAUT, TEMPS, lireReglagesMainOeuvre, mainOeuvreChantier, mainOeuvreTravail } from './mainOeuvre'
 import { FICHES } from './index'
 import { devisGlobal, type Chantier } from './chantier'
 import { PERTES_DEFAUT, type Entrees } from './commun'
 import { etatVide, exporterDonnees, lireSauvegarde, normaliserEtat, FORMAT_SAUVEGARDE } from './donnees'
 import { SOURCES_FORMULES } from '../data/sources-formules'
 
-const pro: ReglagesMainOeuvre = { ...MAIN_OEUVRE_DEFAUT, niveau: 'pro' }
+const r = MAIN_OEUVRE_DEFAUT
+const STATUTS = ['sourcee', 'estimee', 'deduite', 'indicative']
 
-describe('Main-d’œuvre : temps par fiche', () => {
-  it('chaque fiche a un temps ou une raison « non estimée » ; fourchettes cohérentes (min ≤ max) et sources liées', () => {
-    for (const f of FICHES) expect(!!TEMPS[f.id] !== !!NON_ESTIMEES[f.id], f.id).toBe(true)
+/** Mesures obligatoires (et dimensions) d'une fiche égales à `v` */
+function mesures(ficheId: string, v: number): Entrees {
+  const f = FICHES.find((x) => x.id === ficheId)!
+  const e: Entrees = { ...f.defauts() }
+  for (const c of f.champs)
+    if (c.type === 'nombre' && ((e[c.id] === null && !c.facultatif) || ['longueur', 'largeur', 'hauteur', 'rampant', 'surface', 'volume'].includes(c.id))) e[c.id] = v
+  for (const id of ['lavabos', 'wc', 'douches']) if (ficheId === 'plomberie') e[id] = Math.round(v)
+  return e
+}
+
+describe('Main-d’œuvre : toutes les fiches estimées', () => {
+  it('aucune fiche sans temps ; statuts valides ; min < max (sauf valeur unique déclarée) ; source liée', () => {
+    for (const f of FICHES) expect(TEMPS[f.id], f.id).toBeDefined()
     for (const [id, t] of Object.entries(TEMPS)) {
+      expect(STATUTS, id).toContain(t.statut)
       expect(t.defaut.min, id).toBeGreaterThan(0)
-      expect(t.defaut.min, id).toBeLessThanOrEqual(t.defaut.max)
+      if (t.unique) expect(t.defaut.min, id).toBe(t.defaut.max)
+      else expect(t.defaut.min, id).toBeLessThan(t.defaut.max)
       expect(SOURCES_FORMULES.find((s) => s.id === t.source)?.lien, `${id} → ${t.source}`).toMatch(/^https:\/\//)
     }
   })
 
-  it('plus de surface ne réduit jamais le temps (toutes les fiches estimées)', () => {
-    for (const f of FICHES.filter((x) => TEMPS[x.id])) {
-      const mesures = (v: number): Entrees => {
-        const e: Entrees = { ...f.defauts() }
-        for (const c of f.champs) if (c.type === 'nombre' && ((e[c.id] === null && !c.facultatif) || ['longueur', 'largeur', 'hauteur', 'rampant', 'surface'].includes(c.id))) e[c.id] = v
-        return e
-      }
+  it('une valeur déduite ou indicative n’est jamais présentée comme sourcée', () => {
+    for (const [id, t] of Object.entries(TEMPS)) {
+      if (t.statut === 'deduite') expect(t.source, id).toBe('mo-analogies')
+      if (t.statut === 'indicative') expect(t.source, id).toBe('mo-indicatives')
+      if (t.source === 'mo-analogies' || t.source === 'mo-indicatives') expect(t.statut, id).not.toBe('sourcee')
+    }
+    expect(Object.values(TEMPS).filter((t) => t.statut === 'indicative').length).toBeLessThanOrEqual(4)
+  })
+
+  it('plus de surface ne réduit jamais le temps', () => {
+    for (const f of FICHES) {
       let avant = 0
       for (const v of [1, 2.5, 4, 7]) {
-        const e = mainOeuvreTravail(f.id, mesures(v), pro)
-        expect(e.etat, f.id).toBe('estimee')
+        const e = mainOeuvreTravail(f.id, mesures(f.id, v), r)
+        expect(e.etat, `${f.id} à ${v}`).toBe('estimee')
         if (e.etat !== 'estimee') continue
         expect(e.heuresMin, `${f.id} à ${v}`).toBeGreaterThanOrEqual(avant - 1e-9)
         expect(e.heuresMin).toBeLessThanOrEqual(e.heuresMax)
@@ -39,32 +56,33 @@ describe('Main-d’œuvre : temps par fiche', () => {
 
   it('carrelage 12 m² : temps professionnel, coût artisan TTC', () => {
     // 0,875 à 1 h/m² × 12 m² = 10,5 à 12 h ; 40 € HT × 1,1 = 44 €/h TTC → 462 à 528 €
-    const e = mainOeuvreTravail('carrelage', { longueur: 4, largeur: 3 }, pro)
+    const e = mainOeuvreTravail('carrelage', { longueur: 4, largeur: 3 }, r)
     expect(e.etat === 'estimee' && [e.heuresMin, e.heuresMax, e.min, e.max]).toEqual([10.5, 12, 462, 528])
-    expect(e.etat === 'estimee' && e.statut).toBe('estimee')
   })
 
-  it('niveau de l’exécutant : multiplie le temps, jamais le coût artisan', () => {
-    const base = mainOeuvreTravail('carrelage', { longueur: 4, largeur: 3 }, pro)
-    const debutant = mainOeuvreTravail('carrelage', { longueur: 4, largeur: 3 }, { ...pro, niveau: 'debutant' })
-    if (base.etat !== 'estimee' || debutant.etat !== 'estimee') throw new Error('estimation attendue')
-    expect(debutant.heuresMin).toBeCloseTo(base.heuresMin * 2, 9)
-    expect(debutant.heuresMax).toBeCloseTo(base.heuresMax * 2, 9)
-    expect([debutant.min, debutant.max]).toEqual([base.min, base.max])
-    expect(MAIN_OEUVRE_DEFAUT.niveau).toBe('averti')
+  it('unités : plomberie par appareil, béton par m³, ragréage par m², dalles sur plots en valeur unique', () => {
+    const plomb = mainOeuvreTravail('plomberie', { wc: 1, lavabos: 1 }, r) // 2 appareils × 1,5 à 4 h
+    expect(plomb.etat === 'estimee' && [plomb.heuresMin, plomb.heuresMax, plomb.pro]).toEqual([3, 8, true])
+    const beton = mainOeuvreTravail('melange-beton', { volume: 0.5 }, r) // 0,5 m³ × 3 à 5 h
+    expect(beton.etat === 'estimee' && [beton.heuresMin, beton.heuresMax, beton.statut]).toEqual([1.5, 2.5, 'indicative'])
+    const surf = mainOeuvreTravail('melange-beton', { surface: 10, epaisseur: 10 }, r) // 1 m³
+    expect(surf.etat === 'estimee' && surf.heuresMin).toBe(3)
+    const rag = mainOeuvreTravail('ragreage', { longueur: 10, largeur: 10 }, r)
+    expect(rag.etat === 'estimee' && rag.heuresMin).toBeCloseTo(7, 9)
+    const dalles = mainOeuvreTravail('terrasse-dalles', { longueur: 5, largeur: 4 }, r)
+    expect(dalles.etat === 'estimee' && [dalles.heuresMin, dalles.heuresMax, dalles.unique]).toEqual([20, 20, true])
+    expect(mainOeuvreTravail('cloison-placo', { longueur: 4, hauteur: 2.5 }, r)).toMatchObject({ etat: 'estimee', statut: 'deduite' })
   })
 
-  it('électricité et toiture : estimées avec la mention professionnelle ; plomberie : non estimée', () => {
-    const el = mainOeuvreTravail('electricite', { surface: 12 }, pro)
-    expect(el.etat === 'estimee' && el.pro).toBe(true)
-    expect(mainOeuvreTravail('toiture-tuiles', { pans: 2, rampant: 5, largeur: 8 }, pro).etat).toBe('estimee')
-    expect(mainOeuvreTravail('plomberie', {}, pro)).toMatchObject({ etat: 'non-estimee' })
-    expect(mainOeuvreTravail('cloison-placo', { longueur: 4 }, pro)).toMatchObject({ etat: 'non-estimee' })
-    expect(mainOeuvreTravail('carrelage', {}, pro)).toEqual({ etat: 'non-estimee', raison: 'mesures à remplir' })
+  it('électricité, plomberie, toiture : mention professionnelle', () => {
+    expect(mainOeuvreTravail('electricite', { surface: 12 }, r)).toMatchObject({ pro: true })
+    expect(mainOeuvreTravail('toiture-tuiles', { pans: 2, rampant: 5, largeur: 8 }, r)).toMatchObject({ pro: true })
+    expect(mainOeuvreTravail('plomberie', { wc: 1 }, r)).toMatchObject({ pro: true })
+    expect(mainOeuvreTravail('carrelage', {}, r)).toEqual({ etat: 'non-estimee', raison: 'mesures à remplir' })
   })
 
   it('temps modifié par l’utilisateur : utilisé et marqué « modifiée »', () => {
-    const e = mainOeuvreTravail('peinture', {}, { ...pro, temps: { peinture: { min: 5, max: 6 } } })
+    const e = mainOeuvreTravail('peinture', {}, { ...r, temps: { peinture: { min: 5, max: 6 } } })
     expect(e.etat === 'estimee' && [e.heuresMin, e.heuresMax, e.statut]).toEqual([5, 6, 'modifiee'])
   })
 
@@ -77,35 +95,39 @@ describe('Main-d’œuvre : temps par fiche', () => {
         { id: 'd', categorie: 'plomberie', entrees: {} },
       ] }],
     }
-    const mo = mainOeuvreChantier(c, pro)
-    expect([mo.estimes, mo.nonEstimes, mo.pro]).toEqual([2, 1, 1])
-    expect(mo.min).toBeGreaterThan(462)
+    const mo = mainOeuvreChantier(c, r)
+    expect([mo.estimes, mo.nonEstimes, mo.pro]).toEqual([2, 1, 1]) // plomberie sans appareil : mesures à remplir
     const total = devisGlobal(c, PERTES_DEFAUT, {}).total
     expect(devisGlobal(c, PERTES_DEFAUT, {}).total).toBe(total)
   })
 })
 
 describe('Main-d’œuvre : anciennes sauvegardes', () => {
-  it('format 6 relu ; formats 3 et 4 → valeurs par défaut ; format 5 : cadences de l’utilisateur converties (jamais écrasées)', () => {
+  it('niveau de l’exécutant supprimé : une sauvegarde format 6 qui le contient reste lisible, le niveau est ignoré', () => {
     expect(FORMAT_SAUVEGARDE).toBe(6)
-    const reglages = { ...MAIN_OEUVRE_DEFAUT, niveau: 'debutant' as const, temps: { peinture: { min: 5, max: 6 } } }
-    const lu = lireSauvegarde(exporterDonnees({ ...etatVide(7), mainOeuvre: reglages }), 7)
-    expect(lu.ok && lu.etat.mainOeuvre).toEqual(reglages)
+    const ancien = { taux: 45, heuresJour: 7, tva: 10, niveau: 'debutant', coefs: { pro: 1, averti: 1.5, debutant: 2 }, temps: { peinture: { min: 5, max: 6 } } }
+    const l = lireSauvegarde(JSON.stringify({ appli: 'travaux', format: 6, chantiers: [], prix: {}, versionPrix: 7, mainOeuvre: ancien }), 7)
+    expect(l.ok && l.etat.mainOeuvre).toEqual({ taux: 45, heuresJour: 7, tva: 10, temps: { peinture: { min: 5, max: 6 } } })
+    const e = l.ok ? mainOeuvreTravail('peinture', {}, l.etat.mainOeuvre) : null
+    expect(e?.etat === 'estimee' && [e.heuresMin, e.heuresMax]).toEqual([5, 6]) // temps professionnel, sans coefficient
+  })
+
+  it('formats 3 et 4 → valeurs par défaut ; format 5 : cadences de l’utilisateur converties, jamais écrasées ; format 6 relu', () => {
     for (const format of [3, 4]) {
       const l = lireSauvegarde(JSON.stringify({ appli: 'travaux', format, chantiers: [], prix: {}, versionPrix: 7 }), 7)
       expect(l.ok && l.etat.mainOeuvre).toEqual(MAIN_OEUVRE_DEFAUT)
     }
-    // format 5 : carrelage 4 à 6 m²/jour avec 7 h/jour → 7/6 à 7/4 h/m² ; taux, TVA gardés
     const v5 = JSON.stringify({ appli: 'travaux', format: 5, chantiers: [], prix: {}, versionPrix: 7, mainOeuvre: { taux: 45, heuresJour: 7, tva: 20, cadences: { carrelage: { min: 4, max: 6 } } } })
     const l5 = lireSauvegarde(v5, 7)
-    expect(l5.ok && l5.etat.mainOeuvre.taux).toBe(45)
-    expect(l5.ok && l5.etat.mainOeuvre.tva).toBe(20)
     expect(l5.ok && l5.etat.mainOeuvre.temps.carrelage.min).toBeCloseTo(7 / 6, 9)
     expect(l5.ok && l5.etat.mainOeuvre.temps.carrelage.max).toBeCloseTo(7 / 4, 9)
+    const reglages = { ...MAIN_OEUVRE_DEFAUT, temps: { chape: { min: 0.6, max: 1 } } }
+    const lu = lireSauvegarde(exporterDonnees({ ...etatVide(7), mainOeuvre: reglages }), 7)
+    expect(lu.ok && lu.etat.mainOeuvre).toEqual(reglages)
   })
 
   it('valeurs abîmées ignorées', () => {
-    const e = normaliserEtat({ chantiers: [], mainOeuvre: { taux: -3, heuresJour: 'x', niveau: 'expert', coefs: { averti: -1 }, temps: { inconnue: { min: 1, max: 2 }, peinture: { min: 3, max: 1 } } } }, 7)
+    const e = normaliserEtat({ chantiers: [], mainOeuvre: { taux: -3, heuresJour: 'x', temps: { inconnue: { min: 1, max: 2 }, peinture: { min: 3, max: 1 } } } }, 7)
     expect(e.mainOeuvre).toEqual(MAIN_OEUVRE_DEFAUT)
     expect(lireReglagesMainOeuvre(undefined)).toEqual(MAIN_OEUVRE_DEFAUT)
   })
