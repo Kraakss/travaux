@@ -8,10 +8,11 @@ export default defineConfig({
   timeout: 60_000,
   fullyParallel: false,
   reporter: 'list',
+  forbidOnly: !!process.env.CI,
   use: {
     baseURL: `http://localhost:${PORT}/travaux/`,
-    // Chrome installé sur le PC (pas de téléchargement) ; sinon : npx playwright install chromium et retirer cette ligne
-    channel: 'chrome',
+    // PC : Chrome installé (pas de téléchargement) ; GitHub Actions (CI) : Chromium de Playwright, installé par le workflow
+    channel: process.env.CI ? undefined : 'chrome',
     locale: 'fr-FR',
     serviceWorkers: 'allow',
     viewport: { width: 390, height: 844 },

@@ -1,5 +1,6 @@
 // Rien ne déborde en largeur sur les écrans principaux (360, 390, 430 px ; clair et sombre).
 import { test, expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
 
 // un chantier rempli, avec des noms longs pour chercher les débordements
 // shortcut: état écrit à la main (le code de l'appli importe du JSON, non chargeable ici) ; versionPrix absente = migration normale
@@ -72,6 +73,34 @@ for (const largeur of [360, 390, 430])
       }
       expect(debordements).toEqual([])
     })
+
+// Accessibilité (axe-core, WCAG 2.2 AA) sur les mêmes écrans, clair et sombre (les contrastes changent).
+// Bloquant : gravité « serious » ou « critical ». Le reste est seulement noté dans le rapport du test.
+// Exceptions connues (règle axe → raison) : voir docs/outillage-developpement.md.
+const EXCEPTIONS_AXE: Record<string, string> = {}
+
+for (const theme of ['light', 'dark'] as const)
+  test(`accessibilité WCAG 2.2 AA, thème ${theme === 'light' ? 'clair' : 'sombre'}`, async ({ page }, info) => {
+    await page.emulateMedia({ colorScheme: theme })
+    const bloquants: string[] = []
+    const mineurs: string[] = []
+    for (const ecran of ECRANS) {
+      await page.goto(ecran)
+      await page.locator('main').waitFor()
+      await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .disableRules(Object.keys(EXCEPTIONS_AXE))
+        .analyze()
+      for (const v of violations) {
+        const ligne = `${ecran} : ${v.id} (${v.impact}, ${v.nodes.length}×) ${v.nodes[0]?.target.join(' ')}`
+        if (v.impact === 'serious' || v.impact === 'critical') bloquants.push(ligne)
+        else mineurs.push(ligne)
+      }
+    }
+    if (mineurs.length) info.annotations.push({ type: 'axe non bloquant', description: mineurs.join('\n') })
+    expect(bloquants).toEqual([])
+  })
 
 // Captures de contrôle (CAPTURES=1 npm run e2e) : accueil, fiche, devis, icône
 test('captures de contrôle', async ({ page }) => {

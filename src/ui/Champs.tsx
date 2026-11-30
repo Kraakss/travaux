@@ -12,7 +12,7 @@ const texteDe = (v: number | null | undefined) => (v === null || v === undefined
 
 /** Champ numérique : clavier décimal, virgule ou point acceptés. */
 export function ChampNombre({
-  value, onChange, placeholder, entier, className, autoFocus, onBlur, onEnter,
+  value, onChange, placeholder, entier, className, autoFocus, onBlur, onEnter, label,
 }: {
   value: number | null | undefined
   onChange: (v: number | null) => void
@@ -22,6 +22,8 @@ export function ChampNombre({
   autoFocus?: boolean
   onBlur?: () => void
   onEnter?: () => void
+  /** Nom lu par les lecteurs d'écran quand le champ n'est pas dans un <label> */
+  label?: string
 }) {
   const [texte, setTexte] = useState(texteDe(value))
   useEffect(() => {
@@ -37,6 +39,7 @@ export function ChampNombre({
       inputMode={entier ? 'numeric' : 'decimal'}
       autoComplete="off"
       placeholder={placeholder}
+      aria-label={label}
       autoFocus={autoFocus}
       value={texte}
       onFocus={(ev) => ev.target.select()}
@@ -81,7 +84,7 @@ function ChampOuvertures({ def, value, onChange }: { def: Extract<ChampDef, { ty
         <div className="nom">
           Porte
           <span className="surf">
-            <ChampNombre value={o.surfPorte} onChange={(v) => set({ surfPorte: v ?? 0 })} /> m²
+            <ChampNombre label="Surface d'une porte, en m²" value={o.surfPorte} onChange={(v) => set({ surfPorte: v ?? 0 })} /> m²
           </span>
         </div>
         <Pas value={o.portes} onChange={(v) => set({ portes: v })} />
@@ -92,7 +95,7 @@ function ChampOuvertures({ def, value, onChange }: { def: Extract<ChampDef, { ty
             <div className="nom">
               Fenêtre
               <span className="surf">
-                <ChampNombre value={o.surfFenetre} onChange={(v) => set({ surfFenetre: v ?? 0 })} /> m²
+                <ChampNombre label="Surface d'une fenêtre, en m²" value={o.surfFenetre} onChange={(v) => set({ surfFenetre: v ?? 0 })} /> m²
               </span>
             </div>
             <Pas value={o.fenetres} onChange={(v) => set({ fenetres: v })} />
@@ -101,7 +104,7 @@ function ChampOuvertures({ def, value, onChange }: { def: Extract<ChampDef, { ty
             <div className="nom">
               Autre ouverture
               <span className="surf">
-                <ChampNombre value={o.persoSurface} onChange={(v) => set({ persoSurface: v ?? 0 })} /> m²
+                <ChampNombre label="Surface d'une autre ouverture, en m²" value={o.persoSurface} onChange={(v) => set({ persoSurface: v ?? 0 })} /> m²
               </span>
             </div>
             <Pas value={o.persoNb} onChange={(v) => set({ persoNb: v })} />
@@ -138,12 +141,12 @@ function ChampCarreau({ value, onChange, presets = PRESETS_CARREAU }: { value: C
       {libre && (
         <div className="deux">
           <div className="avec-unite">
-            <ChampNombre value={value.a} onChange={(v) => onChange({ ...value, a: v ?? 0 })} />
+            <ChampNombre label="Longueur du carreau, en cm" value={value.a} onChange={(v) => onChange({ ...value, a: v ?? 0 })} />
             <span>cm</span>
           </div>
           <span className="x">×</span>
           <div className="avec-unite">
-            <ChampNombre value={value.b} onChange={(v) => onChange({ ...value, b: v ?? 0 })} />
+            <ChampNombre label="Largeur du carreau, en cm" value={value.b} onChange={(v) => onChange({ ...value, b: v ?? 0 })} />
             <span>cm</span>
           </div>
         </div>
@@ -270,7 +273,7 @@ export function FormulaireFiche({
           <Tag key={c.id} className="champ">
             {etiquette(c)}
             <span className="avec-unite">
-              <ChampNombre value={v as number | null} entier={c.entier} onChange={(x) => set(c.id, x)} />
+              <ChampNombre label={Tag === 'div' ? c.label : undefined} value={v as number | null} entier={c.entier} onChange={(x) => set(c.id, x)} />
               {c.unite ? <span>{c.unite}</span> : null}
             </span>
           </Tag>
