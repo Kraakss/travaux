@@ -185,6 +185,18 @@ details.options .formulaire { border: 0; padding: 0 0 var(--e-3); background: no
 .message { background: var(--ok-fond); color: var(--ok-texte); font-weight: 700; }
 .alerte { background: var(--attention-fond); color: var(--attention-texte); }
 .conseil { background: var(--info-fond); color: var(--info-texte); }
+.bandeau-texte { display: flex; flex-direction: column; gap: var(--e-2); min-width: 0; }
+.bandeau-texte a { color: inherit; font-weight: 700; }
+.bandeau-actions { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.maj {
+  position: fixed; left: var(--e-3); right: var(--e-3); bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 30;
+  max-width: 616px; margin: 0 auto;
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2);
+  padding: var(--e-3); border-radius: var(--r-m);
+  background: var(--bande-fond); color: var(--bande-texte);
+}
+.maj span { flex: 1; font-weight: 700; }
+.maj .bouton { min-height: var(--cible); }
 
 /* ---------- Écran vide ---------- */
 .vide { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--e-2); padding: var(--e-5) var(--e-3); border: 2px dashed var(--trait); border-radius: var(--r-l); }

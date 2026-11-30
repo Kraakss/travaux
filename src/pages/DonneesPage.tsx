@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { FolderOpen, Save, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { Check, FolderOpen, Save, ShieldAlert, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { photosPourSauvegarde, remplacerPhotos, toutesLesPhotos } from '../ui/photosStockage'
 import { tailleBase64 } from '../calculs/photos'
 import { useStore } from '../store'
@@ -8,7 +8,7 @@ import { exporterDonnees, lireSauvegarde, nomFichierSauvegarde } from '../calcul
 import { VERSION_PRIX } from '../data/materiaux'
 
 export function DonneesPage() {
-  const { etat, remplacerEtat } = useStore()
+  const { etat, remplacerEtat, stockage } = useStore()
   const [message, setMessage] = useState<{ texte: string; ok: boolean } | null>(null)
   const [protege, setProtege] = useState<boolean | null>(null)
   const [avecPhotos, setAvecPhotos] = useState(false)
@@ -83,6 +83,19 @@ export function DonneesPage() {
         Chantiers, pièces, travaux, vos prix et vos marges sont enregistrés seulement sur ce téléphone. Envoyez la sauvegarde
         ailleurs (Drive, e-mail…) pour la retrouver sur un autre téléphone.
       </p>
+      {stockage.ok ? (
+        <p className="message" role="status">
+          <Check size={20} />
+          <span>
+            Enregistré sur ce téléphone
+            {stockage.le ? ` à ${new Date(stockage.le).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''}.
+          </span>
+        </p>
+      ) : (
+        <p className="alerte" role="alert">
+          <TriangleAlert size={20} /> <span>Sauvegarde impossible : exportez vos données maintenant (bouton ci-dessous).</span>
+        </p>
+      )}
       {photos.nb > 0 && (
         <label className="champ interrupteur">
           <span className="textes-interrupteur">

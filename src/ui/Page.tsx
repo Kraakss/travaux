@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { ArrowLeft, Euro, HardHat, House, MapPinOff, Settings } from 'lucide-react'
 import { Vide } from './Composants'
+import { AlerteStockage } from './Alertes'
 
 const ONGLETS = [
   { to: '/', nom: 'Chantiers', Icone: House, end: true },
@@ -25,7 +26,10 @@ export function Page({ titre, retour, children, actions }: { titre: string; reto
         <h1>{titre}</h1>
         {actions}
       </header>
-      <main className="contenu">{children}</main>
+      <main className="contenu">
+        <AlerteStockage />
+        {children}
+      </main>
       <nav className="onglets no-print" aria-label="Menu principal">
         {ONGLETS.map(({ to, nom, Icone, end }) => (
           <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? 'actif' : '')}>

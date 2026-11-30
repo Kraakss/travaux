@@ -6,25 +6,24 @@ import { supprimerPhotosDe } from './ui/photosStockage'
 import { DIMENSIONS_VIDES, type Dimensions } from './calculs/piece'
 import type { Prix } from './calculs/devis'
 import { fusionnerPrixEnLigne, type PrixEnLigne, type PrixModifie } from './calculs/prix'
-import { etatVide, normaliserEtat, type Etat, type MajPrix } from './calculs/donnees'
+import { chargerEtat, enregistrerEtat, etatVide, CLE_SECOURS, type Etat, type Incident, type MajPrix } from './calculs/donnees'
 import { VERSION_PRIX, PRIX_DEFAUT } from './data/materiaux'
-
-const CLE = 'travaux:v1'
+import { effacerStockage, lireStockage } from './ui/affichage'
 
 export type { PrixEnLigne, PrixModifie, Etat, MajPrix }
 
-const ETAT_VIDE: Etat = etatVide(VERSION_PRIX)
-
-function charger(): Etat {
-  try {
-    const brut = localStorage.getItem(CLE)
-    if (!brut) return ETAT_VIDE
-    // Nouvelle version des prix par défaut : on remplace seulement les prix NON modifiés par l'utilisateur.
-    return normaliserEtat(JSON.parse(brut), VERSION_PRIX)
-  } catch {
-    return ETAT_VIDE
-  }
+/** État de l'enregistrement dans le navigateur */
+export interface EtatStockage {
+  /** false : le dernier enregistrement a échoué (stockage plein ou interdit) */
+  ok: boolean
+  /** Date ISO du dernier enregistrement réussi */
+  le: string | null
+  /** Problème trouvé au démarrage (données abîmées) */
+  incident: Incident
 }
+
+// Nouvelle version des prix par défaut : normaliserEtat remplace seulement les prix NON modifiés par l'utilisateur.
+const DEMARRAGE = typeof localStorage === 'undefined' ? null : chargerEtat(localStorage, VERSION_PRIX)
 
 // photos rangées à part (IndexedDB) : effacées en arrière-plan avec ce qui les porte
 const nettoyerPhotos = (cid: string, pid?: string, tid?: string) => {
@@ -43,6 +42,11 @@ export function nouvelId(): string {
 interface Store {
   etat: Etat
   prixMap: Prix
+  stockage: EtatStockage
+  /** Copie brute des données abîmées (null : aucune) */
+  lireSecours: () => string | null
+  /** L'utilisateur a récupéré ses données : on efface la copie de secours */
+  oublierSecours: () => void
   ajouterChantier: (nom: string) => string
   supprimerChantier: (id: string) => void
   ajouterPiece: (cid: string, nom: string) => string
@@ -76,7 +80,13 @@ interface Store {
 const Ctx = createContext<Store | null>(null)
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [etat, setEtat] = useState<Etat>(charger)
+  const [etat, setEtat] = useState<Etat>(() => DEMARRAGE?.etat ?? etatVide(VERSION_PRIX))
+  const [stockage, setStockage] = useState<EtatStockage>(() => ({
+    ok: true,
+    le: null,
+    // l'incident reste signalé tant que la copie de secours existe
+    incident: DEMARRAGE?.incident ?? (lireStockage(CLE_SECOURS) ? 'copie' : null),
+  }))
 
   // Demande au navigateur de ne pas effacer les données quand le téléphone manque de place
   useEffect(() => {
@@ -84,11 +94,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    try {
-      localStorage.setItem(CLE, JSON.stringify(etat))
-    } catch {
-      /* stockage plein ou interdit : on continue sans sauvegarde */
-    }
+    const ok = enregistrerEtat(localStorage, etat)
+    setStockage((s) => ({ ...s, ok, le: ok ? new Date().toISOString() : s.le }))
   }, [etat])
 
   const majChantier = useCallback((cid: string, f: (c: Chantier) => Chantier) => {
@@ -106,6 +113,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return {
       etat,
       prixMap,
+      stockage,
+      lireSecours: () => lireStockage(CLE_SECOURS),
+      oublierSecours: () => {
+        effacerStockage(CLE_SECOURS)
+        setStockage((s) => ({ ...s, incident: null }))
+      },
       ajouterChantier: (nom) => {
         const id = nouvelId()
         const c: Chantier = { id, nom: nom.trim() || 'Chantier sans nom', creeLe: new Date().toISOString(), pieces: [] }
@@ -184,7 +197,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setPertes: (pertes) => setEtat((e) => ({ ...e, pertes })),
       resetPertes: () => setEtat((e) => ({ ...e, pertes: { ...PERTES_DEFAUT } })),
     }
-  }, [etat, majChantier, majPiece])
+  }, [etat, stockage, majChantier, majPiece])
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>
 }

@@ -16,6 +16,7 @@ import { DonneesPage } from './pages/DonneesPage'
 import { VerifierPrixPage } from './pages/VerifierPrixPage'
 import { DepensesPage } from './pages/DepensesPage'
 import { Introuvable } from './ui/Page'
+import { MiseAJour } from './ui/Alertes'
 
 export default function App() {
   const [intro, setIntro] = useState(() => !introVue())
@@ -30,6 +31,7 @@ export default function App() {
         />
       )}
       <HashRouter>
+        <MiseAJour />
         <Routes>
           <Route path="/" element={<Accueil />} />
           <Route path="/chantier/:cid" element={<ChantierPage />} />

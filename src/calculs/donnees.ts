@@ -51,6 +51,65 @@ export function normaliserEtat(o: any, versionPrix: number): Etat {
   }
 }
 
+// ---------- Stockage dans le navigateur ----------
+
+export const CLE_ETAT = 'travaux:v1'
+/** Copie brute d'un état illisible : jamais effacée sans l'accord de l'utilisateur */
+export const CLE_SECOURS = 'travaux:secours'
+/** Dernier état lu sans erreur (copie faite à chaque démarrage) */
+export const CLE_PRECEDENT = 'travaux:precedent'
+
+export type Stockage = Pick<Storage, 'getItem' | 'setItem'>
+/** null : tout va bien ; « restaure » : dernière copie valide reprise ; « illisible » : aucune copie valide ; « copie » : copie de secours d'un démarrage précédent */
+export type Incident = null | 'restaure' | 'illisible' | 'copie'
+
+function lireBrut(brut: string, versionPrix: number): Etat | null {
+  try {
+    const o = JSON.parse(brut)
+    // un état sans liste de chantiers serait relu comme vide : on le traite comme abîmé
+    return estObjet(o) && Array.isArray(o.chantiers) ? normaliserEtat(o, versionPrix) : null
+  } catch {
+    return null
+  }
+}
+
+/** Lecture au démarrage : un état abîmé n'est jamais remplacé par un état vide sans en garder une copie. */
+export function chargerEtat(s: Stockage, versionPrix: number): { etat: Etat; incident: Incident } {
+  let brut: string | null = null
+  try {
+    brut = s.getItem(CLE_ETAT)
+  } catch {
+    /* stockage interdit : l'erreur d'enregistrement le signalera */
+  }
+  if (!brut) return { etat: etatVide(versionPrix), incident: null }
+  const lu = lireBrut(brut, versionPrix)
+  const ecrire = (cle: string, v: string) => {
+    try {
+      s.setItem(cle, v)
+    } catch {
+      /* place insuffisante : la copie de secours reste la priorité */
+    }
+  }
+  if (lu) {
+    ecrire(CLE_PRECEDENT, brut)
+    return { etat: lu, incident: null }
+  }
+  ecrire(CLE_SECOURS, brut)
+  const precedent = s.getItem(CLE_PRECEDENT)
+  const repris = precedent ? lireBrut(precedent, versionPrix) : null
+  return repris ? { etat: repris, incident: 'restaure' } : { etat: etatVide(versionPrix), incident: 'illisible' }
+}
+
+/** Enregistre l'état ; false si le navigateur refuse (stockage plein ou interdit). */
+export function enregistrerEtat(s: Stockage, etat: Etat): boolean {
+  try {
+    s.setItem(CLE_ETAT, JSON.stringify(etat))
+    return true
+  } catch {
+    return false
+  }
+}
+
 /** Nom du fichier de sauvegarde : travaux-AAAA-MM-JJ.json (date locale) */
 export function nomFichierSauvegarde(d = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0')

@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Check } from 'lucide-react'
+import { Check, History } from 'lucide-react'
+import { brouillonAProposer, cleBrouillon, lireBrouillon, CLE_BROUILLON, type Brouillon } from '../calculs/brouillon'
+import { effacerStockage, ecrireStockage, lireStockage } from '../ui/affichage'
 import { Photos } from '../ui/Photos'
 import { useStore } from '../store'
 import { Page, Introuvable } from '../ui/Page'
@@ -25,6 +27,13 @@ export function SaisieTravail() {
     fiche ? { ...fiche.defauts(), ...(existant ? existant.entrees : valeurs) } : {},
   )
   const [liens, setLiens] = useState<string[]>(() => (existant ? (existant.liens ?? []) : Object.keys(valeurs)))
+  const cle = cleBrouillon(cid ?? '', pid ?? '', tid, fiche?.id ?? '')
+  // brouillon d'une saisie interrompue (appli fermée, appel…) : proposé une fois à l'ouverture
+  const [aReprendre, setAReprendre] = useState(() => brouillonAProposer(lireBrouillon(lireStockage(CLE_BROUILLON)), cle, entrees))
+  const modifie = useRef(false)
+  useEffect(() => {
+    if (modifie.current) ecrireStockage(CLE_BROUILLON, JSON.stringify({ cle, entrees, liens, le: new Date().toISOString() } satisfies Brouillon))
+  }, [cle, entrees, liens])
 
   if (!piece || !fiche || (tid && !existant)) return <Introuvable quoi="Ce travail" />
   const retour = `/chantier/${cid}/piece/${pid}`
@@ -33,6 +42,7 @@ export function SaisieTravail() {
   const suggestion = mode === 'rectangle' ? undefined : { difficulte: 'complexe' as const, raison: RAISONS[mode] }
 
   const valider = () => {
+    effacerStockage(CLE_BROUILLON)
     if (existant) modifierTravail(cid!, pid!, existant.id, entrees, liens)
     else ajouterTravail(cid!, pid!, fiche.id, entrees, liens)
     // venu de la feuille « Ajouter un travail » : on revient simplement en arrière (pas de doublon dans l'historique)
@@ -42,6 +52,38 @@ export function SaisieTravail() {
 
   return (
     <Page titre={fiche.nom} retour={retour}>
+      {aReprendre && (
+        <div className="conseil bandeau" role="status">
+          <History size={20} />
+          <div className="bandeau-texte">
+            <p>
+              Saisie interrompue retrouvée ({new Date(aReprendre.le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}).
+            </p>
+            <div className="bandeau-actions">
+              <button
+                className="bouton"
+                onClick={() => {
+                  modifie.current = true
+                  setEntrees({ ...entrees, ...aReprendre.entrees })
+                  setLiens(aReprendre.liens)
+                  setAReprendre(null)
+                }}
+              >
+                Reprendre la saisie
+              </button>
+              <button
+                className="bouton"
+                onClick={() => {
+                  effacerStockage(CLE_BROUILLON)
+                  setAReprendre(null)
+                }}
+              >
+                Ignorer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <ResultatCalcul fiche={fiche} entrees={entrees} pertes={etat.pertes} prix={prixMap} />
       <h2 className="titre-section">Mesures et choix</h2>
       <FormulaireFiche
@@ -49,6 +91,7 @@ export function SaisieTravail() {
         entrees={entrees}
         pertes={etat.pertes}
         onChange={(suivant) => {
+          modifie.current = true
           setLiens(majLiens(liens, entrees, suivant))
           setEntrees(suivant)
         }}
@@ -56,6 +99,7 @@ export function SaisieTravail() {
         suggestion={suggestion}
         liables={Object.keys(valeurs)}
         onRelier={(id) => {
+          modifie.current = true
           setEntrees({ ...entrees, [id]: valeurs[id] })
           setLiens([...liens, id])
         }}
