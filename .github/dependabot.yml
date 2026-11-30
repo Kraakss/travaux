@@ -3,13 +3,25 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directories: ['/', '/outils/lint']
+    directory: /
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
     groups:
       mineures-et-correctives:
         update-types: [minor, patch]
+  - package-ecosystem: npm
+    directory: /outils/lint
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      mineures-et-correctives:
+        update-types: [minor, patch]
+    ignore:
+      # typescript-eslint exige TypeScript ≤ 6.0 : pas de TypeScript 7 ici tant qu'il ne le gère pas
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:
