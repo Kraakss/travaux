@@ -1,6 +1,6 @@
 // Modèle de données (chantier > pièces > travaux) et calculs de totaux. Aucune dépendance à l'interface.
 import { trouverFiche } from './index'
-import { construireDevis, type Devis, type Prix } from './devis'
+import { construireDevis, type Devis, type LigneDevis, type Prix } from './devis'
 import { resultatVide, type Entrees, type Pertes, type Resultat } from './commun'
 import { GROUPES_PAR_ID } from '../data/materiaux'
 import { entreesEffectives } from './ajustements'
@@ -50,6 +50,33 @@ export interface Chantier {
   payes?: Record<string, number>
   /** true : le devis garde les prix de l'estimation au lieu des prix mis à jour */
   garderPrix?: boolean
+  /** Liste de courses : quantité déjà possédée par ligne {clé de la ligne: quantité}, déduite des achats */
+  stock?: Record<string, number>
+}
+
+/** Quantité qui reste à acheter pour une ligne : achats moins le stock, jamais négatif */
+export const resteAAcheter = (quantite: number, stock = 0) => Math.max(0, quantite - Math.max(0, stock))
+
+/** Liste de courses : lignes encore à acheter (ni cochées, ni couvertes par le stock) et leur montant */
+export function resumeCourses(lignes: LigneDevis[], c: Pick<Chantier, 'coches' | 'stock'>): { restants: number; total: number; montant: number } {
+  const coches = new Set(c.coches ?? [])
+  let restants = 0
+  let montant = 0
+  for (const l of lignes) {
+    if (coches.has(l.cle)) continue
+    const reste = resteAAcheter(l.quantite, c.stock?.[l.cle])
+    if (reste <= 0) continue
+    restants++
+    montant += reste * l.prixUnitaire
+  }
+  return { restants, total: lignes.length, montant: cent(montant) }
+}
+
+/** Tableau de bord d'un chantier (accueil) : budget estimé, dépensé, articles restant à acheter */
+export function resumeChantier(c: Chantier, pertes: Pertes, prix: Prix): { budget: number; depense: number; restants: number } {
+  const devis = devisGlobal(c, pertes, prix)
+  const { total } = bilanDepenses(c, pertes, prix)
+  return { budget: devis.total, depense: total.depense, restants: resumeCourses(devis.familles.flatMap((f) => f.lignes), c).restants }
 }
 
 export interface Depense {
@@ -111,6 +138,7 @@ export function copierChantier(c: Chantier, id: () => string): Chantier {
     formats: { ...c.formats },
     depenses: [],
     payes: {},
+    stock: {},
   }
 }
 

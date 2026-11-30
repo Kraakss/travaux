@@ -22,7 +22,8 @@ export default defineConfig({
         scope: BASE,
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#eef0f2',
+        // identité : graphite (barre et écran de lancement) et icône jaune chantier #FFC21A
+        background_color: '#15171a',
         theme_color: '#15171a',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

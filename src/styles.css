@@ -121,6 +121,10 @@ svg { flex: none; }
 .champ { display: flex; flex-direction: column; gap: 6px; }
 .etiquette { font-weight: 700; display: flex; align-items: center; flex-wrap: wrap; gap: var(--e-2); }
 .aide { color: var(--discret); font-size: .88rem; margin-top: -2px; }
+.requis { font-size: .78rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--discret); }
+.requis.vide { background: var(--attention-fond); color: var(--attention-texte); }
+.illustration { display: block; color: var(--discret); }
+.illustration .schema { display: block; width: 100%; max-width: 260px; height: auto; }
 .avec-unite { display: flex; align-items: center; gap: var(--e-2); }
 .avec-unite > span { color: var(--discret); white-space: nowrap; }
 input[type='text'], input[type='search'], select, .avec-unite input {
@@ -267,6 +271,10 @@ button.lien.libre { background: var(--surface-2); color: var(--discret); min-hei
 .achat .qte { font-size: 1.35rem; font-weight: 700; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
 .achat .quoi { display: flex; flex-direction: column; min-width: 0; }
 .achat .quoi small { color: var(--discret); font-size: .85rem; }
+.decompte { display: flex; flex-wrap: wrap; gap: 2px var(--e-3); margin: 4px 0 0; font-size: .85rem; }
+.decompte div { display: flex; gap: 4px; }
+.decompte dt { color: var(--discret); }
+.decompte dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .achat .prix { font-weight: 700; white-space: nowrap; }
 .total { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e-2); padding-top: var(--e-2); border-top: 2px solid var(--texte); font-weight: 700; }
 .total strong { font-size: 1.4rem; }
@@ -403,6 +411,10 @@ button.lien.libre { background: var(--surface-2); color: var(--discret); min-hei
 .jauge-barre .rempli { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--vert); }
 .jauge-barre .rempli.depasse { background: var(--orange); }
 .jauge-barre .repere { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--texte); }
+.mini-jauge { position: relative; display: block; height: 8px; margin: 4px 0 2px; border-radius: 4px; overflow: hidden; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--trait-fort); }
+.mini-jauge .rempli { position: absolute; inset: 0 auto 0 0; background: var(--accent); box-shadow: inset 0 0 0 1px var(--trait-fort); }
+.mini-jauge .rempli.depasse { background: var(--orange); }
+.tableau-bord { flex: 1; }
 .bilan { background: var(--surface); border: 2px solid var(--texte); border-radius: var(--r-l); padding: var(--e-4); }
 .ligne-bilan { display: flex; flex-direction: column; gap: var(--e-2); padding: var(--e-3) 0; border-top: 1px solid var(--trait); }
 .ligne-bilan:first-child { border-top: 0; }
@@ -411,6 +423,8 @@ input[type='date'] { width: 100%; min-height: 52px; padding: 0 var(--e-3); font-
 .paye { display: flex; align-items: center; gap: var(--e-2); padding: 0 0 var(--e-2) 40px; }
 .paye .avec-unite { max-width: 170px; }
 .paye input { min-height: 48px; font-size: 1rem; }
+.stock summary { display: flex; align-items: center; min-height: var(--cible); padding-left: 40px; color: var(--lien); font-size: .95rem; cursor: pointer; }
+.stock[open] summary { color: var(--discret); }
 
 /* ---------- Photos ---------- */
 .photos .titre-section { display: flex; align-items: center; gap: var(--e-2); }

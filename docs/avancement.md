@@ -38,5 +38,17 @@ Tests : `src/calculs/fiabilite-versions.test.ts` (7 tests) + dalle (1).
 
 Tests : `src/calculs/prix-structure.test.ts` (4) + script (2).
 
+## Phase 4 : expérience (terminée)
+
+| Constat | Vérification | Fait |
+|---|---|---|
+| Accueil sans tableau de bord | Confirmé (nom, nombre de pièces, total) | Par chantier : budget estimé, mini-jauge jaune dépensé / estimé, articles restant à acheter (`resumeChantier`) |
+| Résultat sans besoin / surplus | Partiel : seule la quantité à acheter existait (et le besoin en litres pour la peinture) | « À acheter » en conditionnements, puis par ligne « Besoin calculé », « Avec X % de perte », « Surplus » (`decompte`) ; date des prix sous le total (dont estimés) |
+| Pas de stock dans la liste de courses | Confirmé | « Déjà en stock ? » par ligne (`chantier.stock`), déduit des achats ; reste à acheter en quantité et en euros |
+| Champs techniques peu illustrés | Partiel (aides en texte seulement) | Schémas SVG avec exemple de mesure : entraxe, joint, pente. Pastille « obligatoire » sur les mesures sans valeur par défaut (jaune tant qu'elles sont vides) |
+| Identité incohérente (icône orange #C2410C) | Confirmé (gen-icons.mjs, icon.svg) | Icône jaune #FFC21A + maison graphite (PNG régénérés, icon.svg), même maison dans l'en-tête, manifest graphite. Nom inchangé |
+
+Tests : `src/calculs/experience.test.ts` (6).
+
 ## Phases restantes
-4 Expérience · 5 Tests · 6 Documentation
+5 Tests · 6 Documentation

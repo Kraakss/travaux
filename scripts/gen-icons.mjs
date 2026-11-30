@@ -2,8 +2,9 @@
 import { deflateSync } from 'node:zlib'
 import { writeFileSync } from 'node:fs'
 
-const ORANGE = [194, 65, 12]
-const BLANC = [255, 255, 255]
+// Identité de l'appli : jaune chantier #FFC21A (fond) et graphite #15171A (maison), comme src/styles.css et public/icon.svg
+const JAUNE = [255, 194, 26]
+const GRAPHITE = [21, 23, 26]
 
 function dansPolygone(x, y, pts) {
   let dedans = false
@@ -19,9 +20,9 @@ const MAISON = [[256,130],[126,245],[166,245],[166,370],[346,370],[346,245],[386
 
 function couleur(x, y) {
   // x, y dans un repère 512 x 512
-  if (x >= 226 && x <= 286 && y >= 290 && y <= 370) return ORANGE
-  if (dansPolygone(x, y, MAISON)) return BLANC
-  return ORANGE
+  if (x >= 226 && x <= 286 && y >= 290 && y <= 370) return JAUNE
+  if (dansPolygone(x, y, MAISON)) return GRAPHITE
+  return JAUNE
 }
 
 function crc32(buf) {

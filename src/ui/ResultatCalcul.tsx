@@ -4,17 +4,26 @@ import { Pastille } from './Composants'
 import { fiabiliteDe, NIVEAUX } from '../calculs/fiabilite'
 import type { Fiche, Entrees } from '../calculs/commun'
 import type { Pertes } from '../calculs/commun'
-import { construireDevis, type Prix } from '../calculs/devis'
+import type { Prix } from '../calculs/devis'
+import { datePrix, decompte, materiauDeLigne } from '../calculs/decompte'
+import { useStore } from '../store'
 import { fmtEuro, fmtNombre } from '../calculs/format'
 import { entreesEffectives } from '../calculs/ajustements'
 
 /** Résultat d'une fiche : « Quoi acheter » d'abord, détails du calcul repliés. */
 export function ResultatCalcul({ fiche, entrees, pertes, prix }: { fiche: Fiche; entrees: Entrees; pertes: Pertes; prix: Prix }) {
-  const { res, devis } = useMemo(() => {
-    const res = fiche.calculer(entreesEffectives(fiche, entrees, pertes), pertes)
-    return { res, devis: construireDevis([res], prix) }
-  }, [fiche, entrees, pertes, prix])
+  const { etat } = useStore()
+  const { res, d } = useMemo(
+    () => ({ res: fiche.calculer(entreesEffectives(fiche, entrees, pertes), pertes), d: decompte(fiche, entrees, pertes, prix) }),
+    [fiche, entrees, pertes, prix],
+  )
+  const devis = d.devis
   const lignes = devis.familles.flatMap((f) => f.lignes)
+  // dates des prix utilisés : « prix du 16/11/2026 au 30/11/2026 », et combien sont estimés
+  const dates = lignes.map((l) => datePrix(materiauDeLigne(l.cle), etat.prix))
+  const connues = dates.filter((x): x is string => !!x).sort()
+  const nbEstimes = dates.length - connues.length
+  const jour = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR')
   const details = res.infos.length > 0 || (res.notes ?? []).length > 0
 
   const fiabilite = fiabiliteDe(fiche.id)
@@ -22,7 +31,7 @@ export function ResultatCalcul({ fiche, entrees, pertes, prix }: { fiche: Fiche;
 
   return (
     <section className="resultat">
-      <h2>Quoi acheter</h2>
+      <h2>À acheter</h2>
       <div className={`fiabilite ${fiabilite.niveau}`}>
         <Pastille ton={fiabilite.niveau === 'courant' ? 'ok' : fiabilite.niveau === 'estimation' ? 'info' : 'attention'}>
           {fiabilite.niveau === 'pro' ? <ShieldAlert size={16} /> : <BadgeCheck size={16} />} {niveau.titre}
@@ -41,25 +50,52 @@ export function ResultatCalcul({ fiche, entrees, pertes, prix }: { fiche: Fiche;
         <p className="note">Remplissez les mesures ci-dessous : la liste des matériaux s’affiche ici.</p>
       ) : (
         <ul className="achats">
-          {lignes.map((l) => (
-            <li className="achat" key={l.cle}>
-              <span className="qte">{fmtNombre(l.quantite, 1)}</span>
-              <span className="quoi">
-                <span>{l.nom}</span>
-                <small>
-                  {l.unite} à {fmtEuro(l.prixUnitaire)}
-                  {l.note ? ` · ${l.note}` : ''}
-                </small>
-              </span>
-              <span className="prix">{fmtEuro(l.total)}</span>
-            </li>
-          ))}
+          {lignes.map((l) => {
+            const x = d.lignes[l.cle]
+            return (
+              <li className="achat" key={l.cle}>
+                <span className="qte">{fmtNombre(l.quantite, 1)}</span>
+                <span className="quoi">
+                  <span>{l.nom}</span>
+                  <small>
+                    {l.unite} à {fmtEuro(l.prixUnitaire)}
+                    {l.note ? ` · ${l.note}` : ''}
+                  </small>
+                  {x && (
+                    <dl className="decompte">
+                      <div>
+                        <dt>Besoin calculé</dt>
+                        <dd>{fmtNombre(x.besoin, 1)}</dd>
+                      </div>
+                      {d.marge !== null && (
+                        <div>
+                          <dt>Avec {fmtNombre(d.marge, 1)} % de perte</dt>
+                          <dd>{fmtNombre(x.avecMarge, 1)}</dd>
+                        </div>
+                      )}
+                      <div>
+                        <dt>Surplus</dt>
+                        <dd>{fmtNombre(x.surplus, 1)}</dd>
+                      </div>
+                    </dl>
+                  )}
+                </span>
+                <span className="prix">{fmtEuro(l.total)}</span>
+              </li>
+            )
+          })}
         </ul>
       )}
       <div className="total">
         <span>Total TTC</span>
         <strong>{fmtEuro(devis.total)}</strong>
       </div>
+      {connues.length > 0 && (
+        <p className="note">
+          Prix {connues[0] === connues.at(-1) ? `du ${jour(connues[0])}` : `du ${jour(connues[0])} au ${jour(connues.at(-1)!)}`}
+          {nbEstimes > 0 ? `, dont ${nbEstimes} estimé${nbEstimes > 1 ? 's' : ''}` : ''}.
+        </p>
+      )}
       {details && (
         <details className="options">
           <summary>Détails du calcul</summary>

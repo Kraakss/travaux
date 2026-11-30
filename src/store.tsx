@@ -65,6 +65,8 @@ interface Store {
   supprimerDepense: (cid: string, id: string) => void
   /** Prix payé d'une ligne cochée de la liste de courses (null = effacer) */
   setPaye: (cid: string, cle: string, montant: number | null) => void
+  /** Quantité déjà en stock d'une ligne de la liste de courses (null = effacer) */
+  setStock: (cid: string, cle: string, quantite: number | null) => void
   dupliquerChantier: (cid: string) => void
   dupliquerPiece: (cid: string, pid: string) => void
   /** Liste de courses : coche ou décoche une ligne */
@@ -172,6 +174,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           if (montant === null) delete payes[cle]
           else payes[cle] = montant
           return { ...c, payes }
+        }),
+      setStock: (cid, cle, quantite) =>
+        majChantier(cid, (c) => {
+          const stock = { ...c.stock }
+          if (quantite === null || !(quantite > 0)) delete stock[cle]
+          else stock[cle] = quantite
+          return { ...c, stock }
         }),
       dupliquerChantier: (cid) =>
         setEtat((e) => {

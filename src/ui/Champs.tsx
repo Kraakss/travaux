@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   OUVERTURES_DEFAUT, parseNombre, type ChampDef, type Fiche, type Entrees, type Carreau, type Ouvertures, type Pertes,
 } from '../calculs/commun'
 import { PRESETS_CARREAU } from '../calculs/carrelage'
 import { Link2, Link2Off, Minus, Plus } from 'lucide-react'
 import { aideChamp } from './aides'
+import { Illustration } from './Illustrations'
 import { FACTEUR_SUPPORT, FICHES_DECOUPE, pertesDifficulte, type Difficulte, type Support } from '../calculs/ajustements'
 
 const texteDe = (v: number | null | undefined) => (v === null || v === undefined ? '' : String(v).replace('.', ','))
@@ -232,15 +233,20 @@ export function FormulaireFiche({
   suggestion?: { difficulte: Difficulte; raison: string }
 }) {
   const set = (id: string, v: Entrees[string]) => onChange({ ...entrees, [id]: v })
+  const defauts = useMemo(() => fiche.defauts() as Entrees, [fiche])
+  // obligatoire : mesure sans valeur par défaut (le calcul reste vide sans elle)
+  const requis = (c: ChampDef) => c.type === 'nombre' && defauts[c.id] === null
   const etiquette = (c: ChampDef) => {
     const aide = aideChamp(fiche.id, c.id, c.aide)
     return (
       <>
         <span className="etiquette">
           {c.label}
+          {requis(c) && <span className={entrees[c.id] == null ? 'requis vide' : 'requis'}>obligatoire</span>}
           {liables.includes(c.id) && <Lien lie={liens.includes(c.id)} onRelier={() => onRelier?.(c.id)} />}
         </span>
         {aide && <small className="aide">{aide}</small>}
+        <Illustration champ={c.id} />
       </>
     )
   }

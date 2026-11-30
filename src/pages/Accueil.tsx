@@ -4,7 +4,7 @@ import { Copy, HardHat, Trash2 } from 'lucide-react'
 import { useStore } from '../store'
 import { Page, AjoutNom } from '../ui/Page'
 import { Vide } from '../ui/Composants'
-import { devisGlobal } from '../calculs/chantier'
+import { resumeChantier } from '../calculs/chantier'
 import { fmtEuro } from '../calculs/format'
 
 export function Accueil() {
@@ -22,16 +22,30 @@ export function Accueil() {
         <>
           <AjoutNom label="Nom du nouveau chantier" placeholder="Nouveau chantier" bouton="Créer" onAjout={creer} />
           <ul className="liste">
-            {etat.chantiers.map((c) => (
+            {etat.chantiers.map((c) => {
+              const r = resumeChantier(c, etat.pertes, prixDuChantier(c, prixMap))
+              const part = r.budget > 0 ? Math.min(1, r.depense / r.budget) : 0
+              return (
               <li key={c.id} className="carte">
                 <Link to={`/chantier/${c.id}`} className="carte-lien">
-                  <span className="textes">
+                  <span className="textes tableau-bord">
                     <strong>{c.nom}</strong>
                     <small>
                       {c.pieces.length} pièce{c.pieces.length > 1 ? 's' : ''}
+                      {r.restants > 0 ? `, ${r.restants} article${r.restants > 1 ? 's' : ''} à acheter` : r.budget > 0 ? ', tout est acheté' : ''}
                     </small>
+                    {r.budget > 0 && (
+                      <>
+                        <span className="mini-jauge" aria-hidden="true">
+                          <span className={r.depense > r.budget ? 'rempli depasse' : 'rempli'} style={{ width: `${part * 100}%` }} />
+                        </span>
+                        <small>
+                          {fmtEuro(r.depense)} dépensés sur {fmtEuro(r.budget)} estimés
+                        </small>
+                      </>
+                    )}
                   </span>
-                  <span className="montant">{fmtEuro(devisGlobal(c, etat.pertes, prixDuChantier(c, prixMap)).total)}</span>
+                  <span className="montant">{fmtEuro(r.budget)}</span>
                 </Link>
                 <button className="bouton icone" aria-label={`Dupliquer ${c.nom}`} onClick={() => dupliquerChantier(c.id)}>
                   <Copy size={22} />
@@ -46,7 +60,8 @@ export function Accueil() {
                   <Trash2 size={22} />
                 </button>
               </li>
-            ))}
+              )
+            })}
           </ul>
         </>
       )}

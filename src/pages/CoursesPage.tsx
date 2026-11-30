@@ -6,21 +6,24 @@ import { Vide } from '../ui/Composants'
 import { ChampNombre } from '../ui/Champs'
 import { useStore } from '../store'
 import { Page, Introuvable } from '../ui/Page'
-import { devisGlobal } from '../calculs/chantier'
+import { devisGlobal, resteAAcheter, resumeCourses } from '../calculs/chantier'
 import { fmtEuro, fmtNombre } from '../calculs/format'
 
 export function CoursesPage() {
   const { cid } = useParams()
-  const { etat, prixMap, basculerCoche, decocherTout, setPaye } = useStore()
+  const { etat, prixMap, basculerCoche, decocherTout, setPaye, setStock } = useStore()
   const chantier = etat.chantiers.find((c) => c.id === cid)
   const devis = useMemo(() => (chantier ? devisGlobal(chantier, etat.pertes, prixDuChantier(chantier, prixMap)) : null), [chantier, etat.pertes, prixMap])
   if (!chantier || !devis) return <Introuvable quoi="Ce chantier" />
 
   const coches = new Set(chantier.coches ?? [])
   const lignes = devis.familles.flatMap((f) => f.lignes)
-  const restant = lignes.filter((l) => !coches.has(l.cle)).reduce((s, l) => s + l.total, 0)
+  const resume = resumeCourses(lignes, chantier)
   const nbCoches = lignes.filter((l) => coches.has(l.cle)).length
   const payes = chantier.payes ?? {}
+  const stock = chantier.stock ?? {}
+  // ligne terminée : cochée, ou entièrement couverte par le stock
+  const finie = (l: (typeof lignes)[number]) => coches.has(l.cle) || resteAAcheter(l.quantite, stock[l.cle]) === 0
   const totalPaye = lignes.reduce((s, l) => s + (coches.has(l.cle) ? (payes[l.cle] ?? 0) : 0), 0)
 
   return (
@@ -35,9 +38,9 @@ export function CoursesPage() {
         <div className="bande-total">
           <div className="ligne">
             <span>
-              Reste à acheter · {lignes.length - nbCoches} sur {lignes.length}
+              Reste à acheter : {resume.restants} article{resume.restants > 1 ? 's' : ''} sur {resume.total}
             </span>
-            <strong>{fmtEuro(restant)}</strong>
+            <strong>{fmtEuro(resume.montant)}</strong>
           </div>
           {totalPaye > 0 && (
             <div className="ligne">
@@ -49,7 +52,7 @@ export function CoursesPage() {
       )}
 
       {devis.familles.map((f) => {
-        const faits = f.lignes.filter((l) => coches.has(l.cle)).length
+        const faits = f.lignes.filter(finie).length
         return (
           <details key={f.famille} className="famille-menu" open={faits < f.lignes.length}>
             <summary>
@@ -59,18 +62,35 @@ export function CoursesPage() {
               </span>
             </summary>
             <ul className="courses">
-              {f.lignes.map((l) => (
+              {f.lignes.map((l) => {
+                const enStock = stock[l.cle] ?? 0
+                const reste = resteAAcheter(l.quantite, enStock)
+                return (
                 <li key={l.cle}>
-                  <label className={coches.has(l.cle) ? 'course fait' : 'course'}>
+                  <label className={finie(l) ? 'course fait' : 'course'}>
                     <input type="checkbox" checked={coches.has(l.cle)} onChange={() => basculerCoche(chantier.id, l.cle)} />
                     <span className="quoi">
                       <span>
-                        <strong>{fmtNombre(l.quantite, 1)}</strong> × {l.nom}
+                        <strong>{fmtNombre(reste, 1)}</strong> × {l.nom}
                       </span>
-                      <small>{l.unite}</small>
+                      <small>
+                        {l.unite}
+                        {enStock > 0 && ` · besoin ${fmtNombre(l.quantite, 1)}, ${fmtNombre(Math.min(enStock, l.quantite), 1)} déjà en stock`}
+                      </small>
                     </span>
-                    <span className="num">{fmtEuro(l.total)}</span>
+                    <span className="num">{fmtEuro(reste * l.prixUnitaire)}</span>
                   </label>
+                  {!coches.has(l.cle) && (
+                    <details className="stock" open={enStock > 0}>
+                      <summary>Déjà en stock ?</summary>
+                      <label className="paye">
+                        <span className="note">Quantité que vous avez déjà ({l.unite})</span>
+                        <span className="avec-unite">
+                          <ChampNombre value={stock[l.cle] ?? null} placeholder="0" onChange={(v) => setStock(chantier.id, l.cle, v)} />
+                        </span>
+                      </label>
+                    </details>
+                  )}
                   {coches.has(l.cle) && (
                     <label className="paye">
                       <span className="note">Prix payé (facultatif)</span>
@@ -81,7 +101,8 @@ export function CoursesPage() {
                     </label>
                   )}
                 </li>
-              ))}
+                )
+              })}
             </ul>
           </details>
         )

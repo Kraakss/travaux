@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { ArrowLeft, Euro, HardHat, House, MapPinOff, Settings } from 'lucide-react'
+import { ArrowLeft, Euro, House, MapPinOff, Settings } from 'lucide-react'
 import { Vide } from './Composants'
 import { AlerteStockage } from './Alertes'
 
@@ -20,7 +20,10 @@ export function Page({ titre, retour, children, actions }: { titre: string; reto
           </Link>
         ) : (
           <span className="marque" aria-hidden="true">
-            <HardHat size={26} />
+            {/* même maison que l'icône de l'appli (public/icon.svg) : graphite sur jaune chantier */}
+            <svg viewBox="110 110 292 292" width={30} height={30}>
+              <path d="M256 130 126 245h40v125h180V245h40zM226 290v80h60v-80z" fill="currentColor" fillRule="evenodd" />
+            </svg>
           </span>
         )}
         <h1>{titre}</h1>
