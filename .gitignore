@@ -3,3 +3,4 @@ dist
 dev-dist
 *.local
 .playwright-mcp/
+export-analyse/
