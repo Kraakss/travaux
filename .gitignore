@@ -6,3 +6,4 @@ dev-dist
 export-analyse/
 test-results/
 playwright-report/
+.claude/settings.local.json

@@ -10,7 +10,9 @@
     "test": "vitest run",
     "icons": "node scripts/gen-icons.mjs",
     "prix": "node scripts/maj-prix.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "prelint": "node -e \"process.exit(require('fs').existsSync('outils/lint/node_modules')?0:1)\" || npm ci --prefix outils/lint --no-audit --no-fund",
+    "lint": "node outils/lint/node_modules/eslint/bin/eslint.js -c outils/lint/eslint.config.js ."
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^5.3.0",
@@ -20,6 +22,7 @@
     "react-router-dom": "^7.18.5"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

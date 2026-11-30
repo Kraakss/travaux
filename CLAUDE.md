@@ -23,11 +23,11 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
 - `ajustements.ts` : `entreesEffectives` (difficulté ±5 points de perte, état des murs ×1,1 / ×0,7) AVANT les calculateurs.
 - `src/data/` : materiaux.ts (`VERSION_PRIX`, `comparables`), prix-sources.json, sources-formules.ts (lien, date, conditions, exclusions).
 - `scripts/maj-prix.mjs` : JSON-LD des fiches produits ; médiane ; contrôles (EUR, promotion, unité) ; `public/prix.json`,
-  `prix-historique.json`, `prix-diagnostic.json` (réécrit s'il change) ; workflows `deploy.yml` (push → tests, build, Pages), `maj-prix.yml` (lundi).
+  `prix-historique.json`, `prix-diagnostic.json` (réécrit s'il change) ; workflows `deploy.yml` (contrôles complets puis Pages ; relance maj-prix : tests + build), `maj-prix.yml` (lundi), `codeql.yml` ; Dependabot mensuel.
 
 ## Commandes
-- `npm test` (Vitest) ; `npm run build` ; `npm run dev` ; `npm run prix` (PC) ; `npm run e2e` (Playwright, Chrome installé : parcours en
-  ligne et hors ligne, débordements 360/390/430 px clair et sombre ; `CAPTURES=1` pour 4 captures). Déploiement : push, puis HTTP 200.
+- `npm test` (Vitest) ; `npm run lint` (ESLint isolé dans outils/lint, TypeScript 6) ; `npm run build` ; `npm run dev` ; `npm run prix` (PC) ; `npm run e2e` (Playwright, Chrome installé : parcours en
+  ligne et hors ligne, débordements 360/390/430 px clair et sombre, axe WCAG 2.2 AA ; `CAPTURES=1` : 4 captures). Déploiement : push, puis HTTP 200.
 
 ## Règles du projet
 - Calculateurs purs testés ; fractions puis `arrondiSup` (1e-9) ; sable, gravillons, béton prêt, hérisson au 0,5 m³.
@@ -39,9 +39,8 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
 - Jamais de contournement (captcha, proxy, fausse identité) ; 403 : on attend, on garde les prix. Leroy Merlin (CGU) et Castorama : jamais
   lus. Brico Dépôt : fiches produits seulement (recherche interdite par robots.txt), pauses, JAMAIS depuis un agent (WebFetch).
 - Dalle : 12 cm minimum seulement sur terre-plein de maison individuelle (NF DTU 13.3). NF C 15-100 : formulation prudente.
-- Ajouter une fiche : fichier dans src/calculs + `FICHES` (avec `groupe`) + `FIABILITE` + test (+ `LIENS_FICHES`) ; mesure vide
-  non obligatoire = `facultatif: true`. Valeur chiffrée = source lue (lien + date), sinon « estimé » ; prix non sourcé : « estime », 0,
-  « à compléter » (devis : « Devis incomplet : N prix à compléter », `prixACompleter`).
+- Skills projet (.claude/skills, règles détaillées) : `ajouter-fiche`, `audit-calculateur`, `audit-prix`. Valeur chiffrée = source lue
+  (lien + date), sinon « estimé » ; prix non sourcé : « estime », 0, « à compléter » (devis : « Devis incomplet », `prixACompleter`).
 - Sauvegardes : `FORMAT_SAUVEGARDE` = 6 (donnees.ts), à incrémenter si le format change ; anciens fichiers (3, 4, 5…) acceptés.
 - PWA en `registerType: 'prompt'` : bandeau « Mise à jour disponible », jamais pendant une saisie (`saisieEnCours`).
 
@@ -52,7 +51,7 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
 
 ## Préférences de Kevin
 - Débutant complet : réponses simples, en français, sans jargon. Un seul gros prompt autonome, travailler seul jusqu'au bout.
-- Vérification minimale : tests, build, HTTP 200. Toujours indiquer le modèle et l'effort conseillés pour la suite.
+- Vérification minimale : tests, lint, build, e2e, HTTP 200 (outillage : docs/outillage-developpement.md). Toujours indiquer le modèle et l'effort conseillés pour la suite.
 
 ## Outils
 - Context7 d'office pour React, Vite, vite-plugin-pwa, Vitest. Interface : skill frontend-design (téléphone, lisible, gros boutons, rapide).

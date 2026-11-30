@@ -130,7 +130,7 @@ function DimensionsPiece({ dims, onChange }: { dims: Dimensions; onChange: (d: D
               <div className="nom">
                 {titre}
                 <span className="surf">
-                  <ChampNombre value={d[s]} onChange={(v) => set({ [s]: v ?? 0 })} /> m² chacune
+                  <ChampNombre label={`Surface d'une ${nom}, en m²`} value={d[s]} onChange={(v) => set({ [s]: v ?? 0 })} /> m² chacune
                 </span>
               </div>
               <Compteur nom={nom} value={d[n]} onChange={(v) => set({ [n]: v })} />

@@ -168,7 +168,7 @@ export function MurParMur({ murs, onChange }: { murs: Mur[]; onChange: (m: Mur[]
           <li key={i} className="mur">
             <span className="mur-num">Mur {i + 1}</span>
             <span className="avec-unite">
-              <ChampNombre value={m.longueur} onChange={(v) => maj(i, { longueur: v })} />
+              <ChampNombre label={`Mur ${i + 1} : longueur en m`} value={m.longueur} onChange={(v) => maj(i, { longueur: v })} />
               <span>m</span>
             </span>
             <button

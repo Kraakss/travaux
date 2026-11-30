@@ -1,38 +1,74 @@
-name: Déploiement GitHub Pages
+name: Vérifications et déploiement GitHub Pages
 
+# - push sur main : tous les contrôles, puis publication (une anomalie bloque la publication)
+# - push sur une autre branche, Pull Request vers main : tous les contrôles, jamais de publication
+# - relance par maj-prix.yml (acteur github-actions[bot]) : comme avant (tests + build), pour ne pas bloquer les prix
+# - lancement manuel (onglet Actions) : tous les contrôles, puis publication si c'est main
 on:
   push:
+    branches: ['**', '!dependabot/**']
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      COMPLET: ${{ github.actor != 'github-actions[bot]' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            outils/lint/package-lock.json
       - run: npm ci
-      - run: npm test
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - name: TypeScript et build
+        run: npm run build
+      - name: ESLint
+        if: env.COMPLET == 'true'
+        run: npm ci --prefix outils/lint --no-audit --no-fund && npm run lint
+      - name: Tests Vitest
+        run: npm test
+      - name: Navigateur des tests E2E (Chromium)
+        if: env.COMPLET == 'true'
+        run: npx playwright install chromium --with-deps
+      - name: Tests E2E Playwright et accessibilité axe-core
+        if: env.COMPLET == 'true'
+        run: npm run e2e
+      - name: Rapport des tests E2E en cas d'échec
+        if: failure() && env.COMPLET == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultats-e2e
+          path: test-results/
+          retention-days: 7
+      - name: Préparer la publication
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
