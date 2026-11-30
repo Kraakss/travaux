@@ -320,6 +320,50 @@ export const SOURCES_FORMULES: SourceFormule[] = [
     id: 'plomberie-raccords', fiche: 'Plomberie', ratio: 'Raccords, coudes, colle',
     valeur: 'Raccords PER : 2 par arrivée ; coudes PVC : 2 par appareil ; colle PVC : 1 pot pour 8 appareils ; 1 robinet d’arrêt par arrivée', source: 'Pratique courante de plomberie', statut: 'a_confirmer',
   },
+  // ----- Fiches ajoutées le 30/11/2026 (sources lues le 30/11/2026) -----
+  {
+    id: 'lissage', fiche: 'Enduit de lissage', ratio: 'Consommation d’enduit de lissage en pâte',
+    valeur: '0,25 kg/m² par passe (lissage de 2 mm : « 5 kg = 20 m² environ ») ; seaux de 1,5 / 5 / 7 / 15 kg',
+    source: 'Bostik, fiche technique « Enduit de lissage pâte », édition du 07/08/2024', statut: 'fourchette',
+    lien: 'https://diy.bostik.com/sites/default/files/2025-09/FT%20Enduit%20de%20lissage%20p%C3%A2te.pdf', date: '2026-11-30',
+    conditions: 'Lissage avant peinture de murs et plafonds sains, défauts jusqu’à 2 mm',
+    exclusions: 'Rebouchage ou garnissage épais ; autres enduits (de 0,25 à 1,7 kg/m²/mm selon les fabricants) : lire la fiche du produit',
+  },
+  {
+    id: 'toile-colle', fiche: 'Toile de verre', ratio: 'Colle pour toile de verre',
+    valeur: '0,2 kg/m² (« ± 200 g/m² »), toiles jusqu’à 300 g/m² ; seaux de 1, 5 et 10 kg',
+    source: 'Bostik, fiche technique « Colle Fibre de verre » (référence BE-NL-2017/05/29)', statut: 'fourchette',
+    lien: 'https://www.bostik.com/files/live/sites/shared_bostik/files/import-belgium/colle-fibre-de-verre-be-fr.pdf', date: '2026-11-30',
+    conditions: 'Pose collée sur mur ou plafond préparé', exclusions: 'Toiles pré-encollées : pas de colle à acheter',
+  },
+  {
+    id: 'toile-rouleau', fiche: 'Toile de verre', ratio: 'Surface d’un rouleau',
+    valeur: 'Environ 25 m² : déduit du prix affiché (49,90 € soit 2,00 €/m²), la page ne donnant pas les dimensions',
+    source: 'Brico Dépôt, fiche « Toile en fibre de verre 135 gr/m² »', statut: 'a_confirmer',
+    lien: 'https://www.bricodepot.fr/catalogue/toile-en-fibre-de-verre-135-grm/prod45443/', date: '2026-11-30',
+    exclusions: 'Rouleaux de 50 m² ou autres formats : saisir la surface écrite sur l’étiquette',
+  },
+  {
+    id: 'cloture', fiche: 'Clôture en panneaux rigides', ratio: 'Panneaux, poteaux, colliers, scellement',
+    valeur: 'Panneau de 2,02 m (distance entre poteaux) ; poteaux de début, d’angle et de fin plus un entre chaque panneau, soit panneaux + 1 + angles ; colliers par poteau : 2 (1,03 à 1,23 m), 3 (1,53 à 1,73 m), 4 (1,93 m) ; trous d’environ 30 cm de diamètre, 40 cm de profondeur par défaut (lu sur le schéma, selon la hauteur du poteau) ; béton dosé comme un béton courant (350 kg/m³)',
+    source: 'Notice d’aide à la pose « Grillage rigide avec poteau rond », clotures-grillages.com (non datée)', statut: 'a_confirmer',
+    lien: 'https://clotures-grillages.com/product-documents/239/download', date: '2026-11-30',
+    conditions: 'Panneaux rigides sur poteaux ronds scellés dans le sol', exclusions: 'Poteaux à encoches ou à clips, pose sur muret (platines) : notice du modèle',
+  },
+  {
+    id: 'paves', fiche: 'Pavés sur lit de sable', ratio: 'Lit de pose et joints',
+    valeur: 'Lit de sable de 3 cm ± 1 cm après mise en place des pavés, d’épaisseur uniforme ; joints de 2 à 4 mm',
+    source: 'CERIB, « Carnet de chantier : guide de pose des pavés, dalles et bordures préfabriqués en béton », août 2010 (diffusé par Sika)', statut: 'verifie',
+    lien: 'https://fra.sika.com/dam/dms/fr01/r/fr-guide-de-pose-paves-dalles-bordures.pdf', date: '2026-11-30',
+    conditions: 'Allées et terrasses en pavés béton posés sur sable', exclusions: 'Fondation, géotextile, bordures et sable de joint non comptés ; voirie circulée : étude',
+  },
+  {
+    id: 'saturateur', fiche: 'Saturateur bois (terrasse)', ratio: 'Rendement du saturateur',
+    valeur: 'Environ 14 m²/L par couche, 2 couches',
+    source: 'Tollens, fiche technique « Saturateur soin du bois », mise à jour septembre 2023', statut: 'fourchette',
+    lien: 'https://www.tollens.com/download/fiche_technique/TGP_SDBSAT/1/Saturateur+soin+du+bois-fiche_technique.pdf', date: '2026-11-30',
+    conditions: 'Bois extérieur (terrasse, bardage) propre et sec', exclusions: 'Bois neuf très absorbant : rendement plus faible, voir le pot',
+  },
   // ----- Général -----
   {
     id: 'pertes', fiche: 'Toutes', ratio: 'Pertes par défaut',

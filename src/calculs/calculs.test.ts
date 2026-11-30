@@ -317,7 +317,8 @@ describe('Cohérence des données', () => {
     for (const m of MATERIAUX) {
       const p = (prixSources.materiaux as Record<string, { prix: number; statut: string; sources: { url: string; date: string }[] }>)[m.id]
       expect(p, `prix manquant : ${m.id}`).toBeTruthy()
-      expect(p.prix).toBeGreaterThan(0)
+      // prix vide autorisé seulement pour un estimé sans valeur trouvée en source (à compléter dans « Prix à vérifier »)
+      if (p.statut !== 'estime') expect(p.prix, m.id).toBeGreaterThan(0)
       if (p.statut === 'releve') {
         // relevé : fiche produit avec URL, ou à défaut prix relevé par l'utilisateur (date + note)
         if (p.sources.length === 0) {

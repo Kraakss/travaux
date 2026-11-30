@@ -2626,6 +2626,64 @@
       "prix": 0.5,
       "note": "Pas vendue en ligne chez Brico Dépôt : estimation (pièce de jonction de fourrures Placo).",
       "gamme": "milieu"
+    },
+    "enduit-lissage-5kg": {
+      "prix": 0,
+      "statut": "estime",
+      "gamme": "milieu",
+      "sources": [],
+      "note": "Aucun prix lu pendant la recherche des sources : à compléter dans « Prix à vérifier »."
+    },
+    "toile-verre-25": {
+      "prix": 49.9,
+      "statut": "estime",
+      "gamme": "milieu",
+      "sources": [],
+      "date": "2026-11",
+      "note": "Prix vu le 30/11/2026 sur la fiche Brico Dépôt « Toile en fibre de verre 135 gr/m² » (49,90 €, soit 2,00 €/m², donc environ 25 m²) : https://www.bricodepot.fr/catalogue/toile-en-fibre-de-verre-135-grm/prod45443/"
+    },
+    "colle-toile-verre-5kg": {
+      "prix": 0,
+      "statut": "estime",
+      "gamme": "milieu",
+      "sources": [],
+      "note": "Aucun prix lu pendant la recherche des sources : à compléter dans « Prix à vérifier »."
+    },
+    "panneau-rigide": {
+      "prix": 0,
+      "statut": "estime",
+      "gamme": "milieu",
+      "sources": [],
+      "note": "Aucun prix lu pendant la recherche des sources : à compléter dans « Prix à vérifier »."
+    },
+    "poteau-cloture": {
+      "prix": 0,
+      "statut": "estime",
+      "gamme": "milieu",
+      "sources": [],
+      "note": "Aucun prix lu pendant la recherche des sources : à compléter dans « Prix à vérifier »."
+    },
+    "collier-cloture": {
+      "prix": 0,
+      "statut": "estime",
+      "gamme": "milieu",
+      "sources": [],
+      "note": "Aucun prix lu pendant la recherche des sources : à compléter dans « Prix à vérifier »."
+    },
+    "paves-beton": {
+      "prix": 0,
+      "statut": "estime",
+      "gamme": "milieu",
+      "sources": [],
+      "note": "Aucun prix lu pendant la recherche des sources : à compléter dans « Prix à vérifier »."
+    },
+    "saturateur-075l": {
+      "prix": 23.5,
+      "statut": "estime",
+      "gamme": "milieu",
+      "sources": [],
+      "date": "2026-11",
+      "note": "Prix vu le 30/11/2026 sur la fiche Brico Dépôt « Saturateur Ultra Protect bois clairs 0,75 L » : https://www.bricodepot.fr/p/3239913591955/saturateur-ultra-protect-bois-clairs-0-75-l"
     }
   }
 }

@@ -263,6 +263,8 @@ export const LIENS_FICHES: Record<string, Record<string, Cle>> = {
   parquet: { longueur: 'longueur', largeur: 'largeur', ouvertures: 'ouvertures' },
   ragreage: { longueur: 'longueur', largeur: 'largeur' },
   peinture: { longueur: 'longueur', largeur: 'largeur', hauteur: 'hauteur', ouvertures: 'ouvertures' },
+  'enduit-lissage': { longueur: 'longueur', largeur: 'largeur', hauteur: 'hauteur', ouvertures: 'ouvertures' },
+  'toile-de-verre': { longueur: 'longueur', largeur: 'largeur', hauteur: 'hauteur', ouvertures: 'ouvertures' },
   'papier-peint': { longueur: 'longueur', largeur: 'largeur', hauteur: 'hauteur', portes: 'portes' },
   electricite: { piece: 'typePiece', surface: 'surfaceSol' },
 }

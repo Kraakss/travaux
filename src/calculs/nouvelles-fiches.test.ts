@@ -518,8 +518,8 @@ describe('19) Plomberie', () => {
 })
 
 describe('Menu et cohérence des nouvelles fiches', () => {
-  it('26 fiches (7 + 19), toutes rangées dans l’une des 6 familles du menu', () => {
-    expect(FICHES).toHaveLength(26)
+  it('31 fiches (7 + 19 + 5 du 30/11/2026), toutes rangées dans l’une des 6 familles du menu', () => {
+    expect(FICHES).toHaveLength(31)
     expect(GROUPES_FICHES).toHaveLength(6)
     for (const f of FICHES) expect(GROUPES_FICHES.map((g) => g.id), f.id).toContain(f.groupe)
     for (const g of GROUPES_FICHES) expect(FICHES.some((f) => f.groupe === g.id), g.id).toBe(true)

@@ -90,3 +90,22 @@ Aucune phase bloquée. Points à valider par l'utilisateur : voir le rapport fin
 - Choix simples notés : une mesure obligatoire que la pièce ne fournit pas (ex. longueur d'une cloison) est un réglage commun ;
   une fiche déjà présente dans une pièce n'empêche pas d'en ajouter une seconde (pièce décochée par défaut si l'on vient de son travail).
 - Tests : `src/calculs/plusieurs.test.ts` (3 pièces, mesures différentes, quantités, regroupement, pièce incomplète). 1 capture.
+
+## Phase 3 : nouveaux types de travaux (terminée)
+- 26 fiches existantes listées (src/calculs/index.ts). Recherche des travaux courants : l'embellissement (peinture, sols) arrive en tête
+  (Club de l'Amélioration de l'Habitat 2026, Ymanci, cités par la recherche) ; les fiches manquantes ont été cherchées dans les
+  finitions murales et les aménagements extérieurs.
+- 5 fiches retenues, sources lues le 30/11/2026 :
+  - Enduit de lissage : Bostik, fiche « Enduit de lissage pâte » (07/08/2024), 0,25 kg/m² par passe.
+  - Toile de verre : colle Bostik (± 200 g/m², fiche de 2017) ; rouleau d'environ 25 m² déduit de la fiche Brico Dépôt.
+  - Clôture en panneaux rigides : notice clotures-grillages.com (panneau 2,02 m, colliers 2/3/4, trous Ø 30 cm).
+  - Pavés sur lit de sable : CERIB, guide de pose (août 2010), lit de 3 cm ± 1 cm, joints 2 à 4 mm.
+  - Saturateur bois : Tollens, fiche technique (septembre 2023), 14 m²/L par couche, 2 couches.
+- Sources refusées pendant la recherche (403, non contournées) : Placo (fiche enduit), Adfors (Novelio), Bricomarché (guide clôture,
+  saturateur). Febelcem illisible (erreur de l'outil). D'autres sources ont été prises à la place.
+- Prix : 6 matériaux sans valeur trouvée en source → statut « estimé », prix vide, affiché « prix à compléter (Prix à vérifier) ».
+  Toile de verre (49,90 €) et saturateur 0,75 L (23,50 €) : prix vus sur les fiches Brico Dépôt, gardés « estimés ». Aucun prix existant modifié.
+  Règle de test adaptée : un prix vide est permis seulement pour un estimé.
+- Choix simples notés : profondeur des trous 40 cm par défaut (lue sur le schéma de la notice, à confirmer) ; béton de scellement dosé
+  comme le béton courant déjà sourcé ; fondation, géotextile et sable de joint des pavés non comptés (pas de valeur lue).
+- Fiches écartées et raisons : docs/idees.md. Tests : `src/calculs/fiches-2026.test.ts` (6) + propriétés sur les 31 fiches.

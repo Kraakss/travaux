@@ -170,6 +170,15 @@ const DEFINITIONS: MateriauDef[] = [
   { id: 'mortier', nom: 'Mortier de maçonnerie', famille: 'maconnerie', unite: 'sac de 25 kg' },
   { id: 'linteau', nom: 'Linteau béton', famille: 'maconnerie', unite: 'pièce de 1,2 m' },
 
+  // ---------- FICHES DU 30/11/2026 (finitions, extérieur) ----------
+  { id: 'enduit-lissage-5kg', nom: 'Enduit de lissage en pâte', famille: 'peinture', unite: 'seau de 5 kg' },
+  { id: 'toile-verre-25', nom: 'Toile de verre à peindre', famille: 'papier-peint', unite: 'rouleau d’environ 25 m²' },
+  { id: 'colle-toile-verre-5kg', nom: 'Colle pour toile de verre', famille: 'papier-peint', unite: 'seau de 5 kg' },
+  { id: 'panneau-rigide', nom: 'Panneau de clôture rigide', famille: 'exterieur', unite: 'panneau' },
+  { id: 'poteau-cloture', nom: 'Poteau de clôture', famille: 'exterieur', unite: 'poteau' },
+  { id: 'collier-cloture', nom: 'Collier de fixation de clôture', famille: 'exterieur', unite: 'pièce' },
+  { id: 'paves-beton', nom: 'Pavés béton', famille: 'exterieur', unite: 'm²' },
+  { id: 'saturateur-075l', nom: 'Saturateur bois extérieur', famille: 'exterieur', unite: 'pot de 0,75 L' },
   // ---------- NOUVELLES FICHES (cloisons, isolation, sols, extérieur, toiture, réseaux) ----------
   { id: 'carreau-platre-5', nom: 'Carreau de plâtre 5 cm (66,6 × 50 cm)', famille: 'placo', unite: 'carreau' },
   { id: 'carreau-platre-7', nom: 'Carreau de plâtre 7 cm (66,6 × 50 cm)', famille: 'placo', unite: 'carreau' },

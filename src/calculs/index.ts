@@ -19,6 +19,8 @@ import { ficheLambourdes, ficheDallesPlots } from './terrasse'
 import { ficheToiture } from './toiture'
 import { ficheElectricite } from './electricite'
 import { fichePlomberie } from './plomberie'
+import { ficheLissage, ficheToile } from './finitions'
+import { ficheCloture, fichePaves, ficheSaturateur } from './amenagements'
 
 export const FICHES: Fiche[] = [
   fichePlafond,
@@ -41,9 +43,14 @@ export const FICHES: Fiche[] = [
   ficheRagreage,
   fichePeinture,
   fichePapierPeint,
+  ficheLissage,
+  ficheToile,
   ficheFacade,
   ficheLambourdes,
   ficheDallesPlots,
+  fichePaves,
+  ficheCloture,
+  ficheSaturateur,
   ficheToiture,
   ficheElectricite,
   fichePlomberie,

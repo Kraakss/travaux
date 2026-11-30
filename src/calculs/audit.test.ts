@@ -31,7 +31,7 @@ describe('Prix : version 7, gamme et cohérence des unités', () => {
   it('chaque matériau d’une fiche a un prix', () => {
     for (const f of FICHES)
       for (const id of f.materiaux)
-        if (MATERIAUX_PAR_ID[id]) expect(MATERIAUX_PAR_ID[id].prix, `${f.id} → ${id}`).toBeGreaterThan(0)
+        if (MATERIAUX_PAR_ID[id] && MATERIAUX_PAR_ID[id].statut !== 'estime') expect(MATERIAUX_PAR_ID[id].prix, `${f.id} → ${id}`).toBeGreaterThan(0)
   })
   it('peinture : les formats ajoutés restent dans la gamme des pots (aucun premier prix)', () => {
     for (const g of GROUPES_LITRES) {

@@ -336,7 +336,7 @@ export function DevisPage() {
                   <td>
                     {l.nom}
                     <small>
-                      {l.unite} à {fmtEuro(l.prixUnitaire)}
+                      {l.unite}{l.prixUnitaire > 0 ? ` à ${fmtEuro(l.prixUnitaire)}` : ", prix à compléter (Prix à vérifier)"}
                       {l.note ? ` · ${l.note}` : ''}
                     </small>
                   </td>

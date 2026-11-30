@@ -114,6 +114,6 @@ describe('Anciennes données', () => {
     expect(lireSauvegarde(JSON.stringify(abime), 6).ok).toBe(false)
   })
   it('toutes les fiches restent listées', () => {
-    expect(FICHES).toHaveLength(26)
+    expect(FICHES).toHaveLength(31)
   })
 })
