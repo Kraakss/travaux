@@ -182,3 +182,24 @@ Rien de bloqué. Points à valider : voir le rapport final.
 - Aucun compte, licence ni abonnement n'a été nécessaire : aucune question à poser.
 - Tests : `src/calculs/main-oeuvre.test.ts` (9) : toutes les fiches couvertes (temps ou raison), min ≤ max, plus de surface ne réduit pas
   le temps, niveau (temps seul), coût TTC, temps modifié, anciennes sauvegardes (3, 4, 5).
+
+---
+
+# Mission du 30/11/2026 (5) : main-d'œuvre professionnelle sur les 14 fiches restantes (INTERROMPUE)
+
+Limite d'usage atteinte pendant la recherche : aucun code modifié. Notes de recherche gardées pour la reprise.
+
+**Sources lues (pages publiques)**
+- Plomberie (WC) : mesdepanneurs.fr « changer-wc » (mis à jour le 17/02/2026) : WC au sol 2 à 3 h, WC suspendu déjà installé 3 à 4 h ;
+  mesdepanneurs.fr « pose d'un WC suspendu » (non daté) : 1 h 30 à 3 h ; habitatpresto « prix pose WC » (19/07/2024) : 2 à 4 h.
+  → 3 sources concordantes pour un WC : ~1,5 à 4 h par appareil (lavabo, douche : aucune durée trouvée).
+
+**Recherches web sans valeur exploitable** (résumés de recherche, pages non lues) : cloison placo (« 20 à 40 m²/jour » Habitatpresto,
+phrase tronquée, non confirmée), béton cellulaire, carreaux de plâtre, ragréage (Weber : 300 à 500 m²/compagnon/jour en application
+mécanique seulement), pavés (pose mécanisée ou à sec seulement), enduit de lissage, béton à la bétonnière, saturateur, toiture
+(remaniement 100 m² en 3 à 5 jours à 2, abctravaux).
+
+**Reste à faire** : supprimer le niveau de l'exécutant (garder les champs lisibles), statuts sourcée / estimée / déduite / indicative,
+estimations des 14 fiches (analogies prévues : cloison et doublages depuis le plafond placo, alvéolaire depuis la cloison, toile de verre
+depuis le papier peint, ragréage depuis la chape, pavés depuis les dalles sur plots, béton cellulaire depuis les parpaings), dalles sur
+plots en vraie fourchette, toiture expliquée, sources, tests, docs, CLAUDE.md, e2e, déploiement.
