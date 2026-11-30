@@ -1,7 +1,904 @@
 {
   "version": 7,
-  "verifieLe": "2026-11-29T23:39:45.607Z",
-  "lus": 112,
-  "echecs": [],
+  "verifieLe": "2026-11-30T22:22:26.985Z",
+  "lus": 0,
+  "echecs": [
+    {
+      "id": "plaque-standard-250",
+      "produit": "plaque-standard-250",
+      "url": "https://www.bricodepot.fr/p/3334160411374/plaque-de-platre-ba13-250-cm-x-120-cm-epaisseur-1-25-cm-bords-amincis",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "plaque-hydro-250",
+      "produit": "plaque-hydro-250",
+      "url": "https://www.bricodepot.fr/p/3334160454258",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "plaque-feu-250",
+      "produit": "plaque-feu-250",
+      "url": "https://www.bricodepot.fr/catalogue/plaque-de-platre-ba-13-resistante-au-feu-nf-l-250-x-l-120-m-x-ep-13-mm/prod56917/",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "plaque-standard-300",
+      "produit": "plaque-standard-300",
+      "url": "https://www.bricodepot.fr/p/3334160532772/plaque-de-platre-ba13-bords-amincis-l-3-x-l-1-2-m-x-ep-13-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "fourrure-f530",
+      "produit": "fourrure-f530",
+      "url": "https://www.bricodepot.fr/p/3334160160593/fourrure-profilee-acier-galvanisee-45-mm-3m",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "suspente",
+      "produit": "suspente",
+      "url": "https://www.bricodepot.fr/catalogue/boite-de-100-suspentes-80-mm/prod57553/",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "cheville",
+      "produit": "cheville",
+      "url": "https://www.bricodepot.fr/p/5059340428789/cheville-a-expansion-en-acier-m4-46mm-pour-plaque-de-platre-pack-de-10",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "rail-rive",
+      "produit": "rail-rive",
+      "url": "https://www.bricodepot.fr/catalogue/corniere-cr2-en-acier-galvanise-type-l3023-l-3m/prod11928/",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "montant-m48",
+      "produit": "montant-m48",
+      "url": "https://www.bricodepot.fr/p/3700387903013/montant-m48-3-m-nf",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "rail-r48",
+      "produit": "rail-r48",
+      "url": "https://www.bricodepot.fr/p/3454976951120/lot-de-10-rails-r48-3-m-nf",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "vis-25",
+      "produit": "vis-25",
+      "url": "https://www.bricodepot.fr/p/3496250214699/vis-plaque-de-platre-ttpc-25-8-x-25-mm-500-pieces",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "vis-35",
+      "produit": "Seau de 1000 vis plaque de plâtre 3,5 × 35 mm (Brenner)",
+      "url": "https://www.bricodepot.fr/p/5063022017338",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "bande-joint",
+      "produit": "bande-joint",
+      "url": "https://www.bricodepot.fr/p/5059340820910/bande-a-joints-papier-rouleau-150-m-x-50-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "enduit-poudre",
+      "produit": "enduit-poudre",
+      "url": "https://www.bricodepot.fr/catalogue/enduit-a-joint-de-rebouchage-et-de-lissage-en-poudre-sachet-25-kg/prod93165/",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "enduit-pate",
+      "produit": "Enduit à joint en pâte, pot 25 kg (Brenner)",
+      "url": "https://www.bricodepot.fr/p/5059340821658",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "isolant-rouleau",
+      "produit": "isolant-rouleau",
+      "url": "https://www.bricodepot.fr/p/3596265180214/laine-de-verre-100-mm-comble-perdu-40-r-2-5-10-x-1-20-m-rouleau-kraft",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "bande-resiliente",
+      "produit": "bande-resiliente",
+      "url": "https://www.bricodepot.fr/p/3663602887225/bande-resiliente-en-mousse-30-m-x-50-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "carrelage-m2",
+      "produit": "Carrelage grès cérame beige effet marbre 60 × 60 cm (carton de 1,44 m²)",
+      "url": "https://www.bricodepot.fr/p/4262537230091",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "colle-carrelage",
+      "produit": "colle-carrelage",
+      "url": "https://www.bricodepot.fr/catalogue/mortier-colle-gris-pour-carrelage-25kg/prod11556/",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "joint-carrelage",
+      "produit": "joint-carrelage",
+      "url": "https://www.bricodepot.fr/p/8022452271144/joint-carrelage-fin-blanc-100-interieur-sol-et-mur-5-kg",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "croisillons",
+      "produit": "croisillons",
+      "url": "https://www.bricodepot.fr/catalogue/lot-de-250-croisillons-en-t-2mm/prod78286/",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "primaire-accroche",
+      "produit": "primaire-accroche",
+      "url": "https://www.bricodepot.fr/catalogue/primaire-universel-eco-responsable-bidon-5l/prod95610/",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "plinthe-carrelage",
+      "produit": "Plinthe grès cérame émaillé aspect marbre 7 × 61,5 cm",
+      "url": "https://www.bricodepot.fr/p/8033701926685",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "ragreage",
+      "produit": "ragreage",
+      "url": "https://www.bricodepot.fr/p/3388752041159/ragreage-de-sol-autolissant-gris-25-kg-interieur-epaisseur-1-a-10-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "peinture-murs-2_5l",
+      "produit": "Peinture mur intérieur mat blanc 2,5 L (Ripolin)",
+      "url": "https://www.bricodepot.fr/p/3174269073529",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "peinture-murs-5l",
+      "produit": "Peinture murs et plafonds intérieur mat blanc 5 L (Ripolin)",
+      "url": "https://www.bricodepot.fr/p/3174269078579",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "peinture-murs-10l",
+      "produit": "Peinture murs et plafonds intérieur mat blanc 10 L (Ripolin)",
+      "url": "https://www.bricodepot.fr/p/3174269078555",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "peinture-plafond-2_5l",
+      "produit": "Peinture plafonds résultat sans trace blanc mat 2,5 L (Ripolin)",
+      "url": "https://www.bricodepot.fr/p/3174269072805",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "peinture-plafond-5l",
+      "produit": "Peinture murs et plafonds intérieur mat blanc 5 L (Ripolin)",
+      "url": "https://www.bricodepot.fr/p/3174269078579",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "peinture-plafond-10l",
+      "produit": "Peinture murs et plafonds intérieur mat blanc 10 L (Ripolin)",
+      "url": "https://www.bricodepot.fr/p/3174269078555",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "sous-couche-2_5l",
+      "produit": "sous-couche-2_5l",
+      "url": "https://www.bricodepot.fr/p/5059340834306/sous-couche-universelle-2-5-l",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "sous-couche-5l",
+      "produit": "sous-couche-5l",
+      "url": "https://www.bricodepot.fr/p/5059340833873/sous-couche-murs-5-l",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "ruban-masquage",
+      "produit": "Ruban de masquage bleu extérieur 25 m × 36 mm",
+      "url": "https://www.bricodepot.fr/p/5063022681218",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "bache",
+      "produit": "bache",
+      "url": "https://www.bricodepot.fr/p/5059340336060/bache-de-protection-sols-3-x-4-m-12-m",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "colle-papier-peint",
+      "produit": "colle-papier-peint",
+      "url": "https://www.bricodepot.fr/p/3663602711346/colle-pour-papier-peint-intisse-250-g",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "ciment",
+      "produit": "ciment",
+      "url": "https://www.bricodepot.fr/p/3596700102672/ciment-gris-allcem-sac-35-kg",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "sable",
+      "produit": "sable",
+      "url": "https://www.bricodepot.fr/p/3760143542221/sable-a-maconner-en-big-bag-de-1-m3",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "gravillons",
+      "produit": "gravillons",
+      "url": "https://www.bricodepot.fr/catalogue/sac-big-bag-de-gravier-pour-confection-de-beton-1-m3/prod57408/",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "film-polyane",
+      "produit": "film-polyane",
+      "url": "https://www.bricodepot.fr/p/3585150018169/film-sous-dallage-0-15-mm-pour-dalle-et-chape-beton-6-x-25-m",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "bande-peripherique",
+      "produit": "bande-peripherique",
+      "url": "https://www.bricodepot.fr/p/3434550720328/bande-de-desolidarisation-rouleau-de-50-m",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "parpaing-10",
+      "produit": "parpaing-10",
+      "url": "https://www.bricodepot.fr/p/3666156000089/bloc-agglo-creux-100-x-200-x-500",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "parpaing-15",
+      "produit": "parpaing-15",
+      "url": "https://www.bricodepot.fr/p/3666156000041/bloc-agglo-creux-150-x-200-x-500",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "parpaing-20",
+      "produit": "parpaing-20",
+      "url": "https://www.bricodepot.fr/p/3666156000072/bloc-agglo-creux-200-x-200-x-500-nf",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "mortier",
+      "produit": "mortier",
+      "url": "https://www.bricodepot.fr/p/3538985404843/mortier-bas-carbone-multi-usage-sac-de-25-kg",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "carreau-platre-5",
+      "produit": "carreau-platre-5",
+      "url": "https://www.bricodepot.fr/p/3334160190682/carreau-de-platre-l-66-7-x-l-50-cm-x-ep-50-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "carreau-platre-7",
+      "produit": "carreau-platre-7",
+      "url": "https://www.bricodepot.fr/p/3334160190668/carreau-de-platre-alveole-l-66-7-x-l-50-cm-x-ep-70-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "carreau-platre-hydro-5",
+      "produit": "carreau-platre-hydro-5",
+      "url": "https://www.bricodepot.fr/p/3334160190620/carreau-de-platre-hydrofuge-l-66-7-x-l-50-cm-x-ep-50-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "carreau-platre-hydro-7",
+      "produit": "carreau-platre-hydro-7",
+      "url": "https://www.bricodepot.fr/p/3334160190606",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "colle-carreaux-platre",
+      "produit": "colle-carreaux-platre",
+      "url": "https://www.bricodepot.fr/p/3334160419844/colle-pour-montage-de-carreaux-de-platre-25-kg",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "platre-a-enduire",
+      "produit": "platre-a-enduire",
+      "url": "https://www.bricodepot.fr/p/3334160456986/platre-a-enduire-sac-de-25-kg",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "bande-resiliente-m",
+      "produit": "bande-resiliente-m",
+      "url": "https://www.bricodepot.fr/p/3663602887225/bande-resiliente-en-mousse-30-m-x-50-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "panneau-alveolaire-50",
+      "produit": "panneau-alveolaire-50",
+      "url": "https://www.bricodepot.fr/p/8435028303802/cloison-alveolaire-l-2-50-x-l-1-20-m-ep-50-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "vis-ttpc-35-500",
+      "produit": "vis-ttpc-35-500",
+      "url": "https://www.bricodepot.fr/catalogue/boite-de-500-vis-plaque-de-platre-ttpc-8-x-35-mm/prod76801/",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "vis-ttpc-70-200",
+      "produit": "Paquet de 200 vis plaque de plâtre 4,2 × 70 mm (Brenner)",
+      "url": "https://www.bricodepot.fr/p/5063022014009",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "appui-intermediaire",
+      "produit": "appui-intermediaire",
+      "url": "https://www.bricodepot.fr/p/3585501055669/appui-intermediaire-100-mm-50x",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "doublage-pse-80",
+      "produit": "doublage-pse-80",
+      "url": "https://www.bricodepot.fr/p/3334160434830/doublage-plaque-de-platre-polystyrene-th-32-l-2-50-x-l-1-20-m-x-ep-13-80-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "doublage-pse-100",
+      "produit": "doublage-pse-100",
+      "url": "https://www.bricodepot.fr/p/3334160434861/plaque-de-doublage-th-32-250-x-120-cm-ep-12-5-mm-100-mm-vendue-a-la-plaque-planodis",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "mortier-adhesif",
+      "produit": "mortier-adhesif",
+      "url": "https://www.bricodepot.fr/p/3334160432966/mortier-colle-adhesif-en-poudre-25-kg",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "laine-verre-100",
+      "produit": "Laine de verre 100 mm Mur 32 R 3,15, rouleau kraft 2,70 × 1,20 m",
+      "url": "https://www.bricodepot.fr/p/3596265336420",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "laine-verre-120",
+      "produit": "laine-verre-120",
+      "url": "https://www.bricodepot.fr/p/4017916554509/rouleau-d-isolation-serenity-mur-32-rk-ep-120mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "laine-verre-140",
+      "produit": "laine-verre-140",
+      "url": "https://www.bricodepot.fr/p/4017916554523/panneau-roule-laine-de-verre-serenity-32-ep-140-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "beton-cell-15",
+      "produit": "beton-cell-15",
+      "url": "https://www.bricodepot.fr/p/4065181015577/bloc-de-beton-cellulaire-62-5x25x15cm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "beton-cell-20",
+      "produit": "beton-cell-20",
+      "url": "https://www.bricodepot.fr/p/3346851091420/beton-cellulaire-ytong-62-5-x-25-x-20-cm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "colle-beton-cellulaire",
+      "produit": "colle-beton-cellulaire",
+      "url": "https://www.bricodepot.fr/catalogue/colle-beton-cellulaire-et-pave-de-verre-interieur-et-exterieur-sac-de-25kg/prod4879/",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "primaire-litre",
+      "produit": "Primaire d’accrochage 1 kg (Mapei)",
+      "url": "https://www.bricodepot.fr/p/8022452019036",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "spec",
+      "produit": "Kit protection à l’eau sous carrelage 6 m² (Mapei)",
+      "url": "https://www.bricodepot.fr/p/8022452271960",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "stratifie-m2",
+      "produit": "stratifie-m2",
+      "url": "https://www.bricodepot.fr/p/5063022628077/stratifie-treviso-8-2-mm-ac4",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "sous-couche-parquet",
+      "produit": "sous-couche-parquet",
+      "url": "https://www.bricodepot.fr/p/5063022038449/sous-couche-en-mousse-xps-avec-pare-vapeur-3-mm-10-2-m",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "plinthe-mdf",
+      "produit": "plinthe-mdf",
+      "url": "https://www.bricodepot.fr/p/5059340803326/plinthe-mdf-brut-reversible-9x69x2400-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "barre-seuil",
+      "produit": "Barre de seuil large aluminium mat 93 × 6 cm (Goodhome)",
+      "url": "https://www.bricodepot.fr/p/3663602529279",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "enduit-monocouche",
+      "produit": "enduit-monocouche",
+      "url": "https://www.bricodepot.fr/p/5413945050071/enduit-de-facade-monocouche-ton-rose-25-kg",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "baguette-angle",
+      "produit": "baguette-angle",
+      "url": "https://www.bricodepot.fr/p/3585501078408/baguette-d-angle-pour-facade-3-m-1",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "lame-pin-21",
+      "produit": "lame-pin-21",
+      "url": "https://www.bricodepot.fr/p/3460585140244/lame-de-terrasse-en-pin-vert-21x120x3000-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "lame-bois-27",
+      "produit": "lame-bois-27",
+      "url": "https://www.bricodepot.fr/p/5059340053295/lame-de-terrasse-en-pin-lemhi-c4-vert-l-240-x-l-14-4-cm-ep-27-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "lame-composite",
+      "produit": "Lame composite gris Neva Max 2,2 m × 14,5 cm (Blooma), prix à la lame",
+      "url": "https://www.bricodepot.fr/p/5063022685322",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "lambourde-45x70",
+      "produit": "lambourde-45x70",
+      "url": "https://www.bricodepot.fr/p/3460581143041/lambourde-en-bois-classe-4-3000-x-70-x-45-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "plot-reglable",
+      "produit": "plot-reglable",
+      "url": "https://www.bricodepot.fr/p/3663602426875/boite-de-10-plots-pour-lambourdes-h-35-a-85-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "vis-terrasse-450",
+      "produit": "vis-terrasse-450",
+      "url": "https://www.bricodepot.fr/p/4048962551174/seau-de-450-vis-terrasse-5x60-en-inox-a2",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "dalle-gres-60x60",
+      "produit": "dalle-gres-60x60",
+      "url": "https://www.bricodepot.fr/p/8016609022895/dalle-gris-60-x-60-cm-x-ep-20-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "tuile-mecanique",
+      "produit": "tuile-mecanique",
+      "url": "https://www.bricodepot.fr/p/8433002033646/tuile-marseille-rouge-ep-55-mm-466-x-260-x-55-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "liteau-27x40",
+      "produit": "liteau-27x40",
+      "url": "https://www.bricodepot.fr/p/3663602862932/latte-liteau-epicea-traite-classe-2-27-x-40mm-long-4m",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "ecran-hpv",
+      "produit": "ecran-hpv",
+      "url": "https://www.bricodepot.fr/catalogue/ecran-sous-toiture-et-pare-pluie-sopecran-et-hpv-r2-50-x-15-m/prod87886/",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "faitiere",
+      "produit": "faitiere",
+      "url": "https://www.bricodepot.fr/p/8433002007524/faitiere-a-pureau-variable-double-emboitement-hispania-ep-73-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "closoir-ventile",
+      "produit": "closoir-ventile",
+      "url": "https://www.bricodepot.fr/p/3467670022706/closoir-ventile-anthracite-l-0-39-mm-l-5-m",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "gouttiere-profile",
+      "produit": "gouttiere-profile",
+      "url": "https://www.bricodepot.fr/catalogue/profil-de-gouttiere-demi-ronde-pvc-gris-anthracite-developpe-25-4-metres/prod88390/",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "crochet-gouttiere",
+      "produit": "crochet-gouttiere",
+      "url": "https://www.bricodepot.fr/p/8019966005518/crochet-bandeau-en-pvc-dev-25-mm-gris",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "fond-gouttiere",
+      "produit": "fond-gouttiere",
+      "url": "https://www.bricodepot.fr/p/8019966019751/fond-de-gouttiere-en-pvc-25-mm-gris",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "tube-descente-80",
+      "produit": "tube-descente-80",
+      "url": "https://www.bricodepot.fr/p/8023926000024/tube-de-descente-gouttieres-en-pvc-o-80-mm-l-2-m-colori-sable",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "collier-descente",
+      "produit": "collier-descente",
+      "url": "https://www.bricodepot.fr/p/8011031201092/sachet-de-3-colliers-de-fixation-pour-gouttiere-en-pvc-o-80-mm-gris",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "coude-80",
+      "produit": "coude-80",
+      "url": "https://www.bricodepot.fr/p/8019966005877/coude-en-pvc-dev-25-cm-gris",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "prise-2pt",
+      "produit": "Prise 2P+T encastrable 16 A Neptune (Legrand)",
+      "url": "https://www.bricodepot.fr/p/3414973063073",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "interrupteur",
+      "produit": "Interrupteur va-et-vient encastré Neptune (Legrand)",
+      "url": "https://www.bricodepot.fr/p/3414973063479",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "boite-encastrement",
+      "produit": "Boîte d’encastrement mur creux Ø 40 mm",
+      "url": "https://www.bricodepot.fr/p/3545411204533",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "cable-3g25-100",
+      "produit": "cable-3g25-100",
+      "url": "https://www.bricodepot.fr/p/8009929052109/cable-electrique-r2v-3g2-5-mm-noir-100-m",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "cable-3g15-100",
+      "produit": "cable-3g15-100",
+      "url": "https://www.bricodepot.fr/p/8009929051720/cable-electrique-r2v-3g1-5-mm-noir-100-m-1",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "cable-3g6-m",
+      "produit": "cable-3g6-m",
+      "url": "https://www.bricodepot.fr/p/3601658012055/cable-electrique-r2v-3g6-mm-noir-vendu-au-metre",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "gaine-icta-100",
+      "produit": "gaine-icta-100",
+      "url": "https://www.bricodepot.fr/p/3661728070521/gaine-nue-icta-100-m-o-20-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "prise-rj45",
+      "produit": "prise-rj45",
+      "url": "https://www.bricodepot.fr/p/3662366031530/prise-ethernet-rj45-categorie-6-delta-mega-blanc",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "cable-cat6-100",
+      "produit": "cable-cat6-100",
+      "url": "https://www.bricodepot.fr/p/3170230062608/cable-ethernet-categorie-6-f-utp-blinde-l-100-m",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "disjoncteur",
+      "produit": "Disjoncteur phase neutre peignable 16 A (Legrand)",
+      "url": "https://www.bricodepot.fr/p/3245060928230",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "tableau-3-rangees",
+      "produit": "tableau-3-rangees",
+      "url": "https://www.bricodepot.fr/p/3545412909949/tableau-pre-equipe-t3-3r-39-modules-blanc",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "per-16",
+      "produit": "per-16",
+      "url": "https://www.bricodepot.fr/catalogue/couronne-tube-per-nu-rouge-16-25-metres/prod57154/",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "per-12",
+      "produit": "per-12",
+      "url": "https://www.bricodepot.fr/catalogue/couronne-tube-per-nu-bleu-12-25-metres/prod79421/",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "robinet-arret",
+      "produit": "robinet-arret",
+      "url": "https://www.bricodepot.fr/p/3540732791168/robinet-d-arret-a-souder-o-16-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "tube-pvc-32",
+      "produit": "tube-pvc-32",
+      "url": "https://www.bricodepot.fr/p/3601655000581/tube-gris-en-pvc-o-32-mm-2-metres",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "tube-pvc-40",
+      "produit": "tube-pvc-40",
+      "url": "https://www.bricodepot.fr/p/3601655000611/tube-gris-en-pvc-o-40-mm-2-metres",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "tube-pvc-100",
+      "produit": "tube-pvc-100",
+      "url": "https://www.bricodepot.fr/catalogue/tube-pvc-compact-pour-levacuation-des-eaux-usees--32mm-l-4m/prod8051/",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "coude-pvc-32",
+      "produit": "coude-pvc-32",
+      "url": "https://www.bricodepot.fr/p/3396047408037/coude-pvc-87-m-f-o-32-mm-pour-l-evacuation-gravitaire-des-eaux-usees-et-pluviales",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "coude-pvc-40",
+      "produit": "coude-pvc-40",
+      "url": "https://www.bricodepot.fr/p/3396047408044/coude-pvc-pour-evacuation-87-m-f-o-40-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "coude-pvc-100",
+      "produit": "coude-pvc-100",
+      "url": "https://www.bricodepot.fr/p/3396047518101/coude-pvc-pour-l-evacuation-gravitaire-des-eaux-usees-et-pluviales-87-f-f-o-100-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "siphon-bonde",
+      "produit": "siphon-bonde",
+      "url": "https://www.bricodepot.fr/p/3375537194070/siphon-de-lavabo-hauteur-reglable-45-a-90mm-o-sortie-32-mm",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    },
+    {
+      "id": "colle-pvc",
+      "produit": "colle-pvc",
+      "url": "https://www.bricodepot.fr/p/5059340615752/colle-pour-tuyaux-en-pvc-pot-250-ml",
+      "raison": "accès refusé (HTTP 403)",
+      "date": "2026-11-30",
+      "lu": "2026-11-30T22:22:26.985Z"
+    }
+  ],
   "aVerifier": []
 }

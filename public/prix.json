@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "misAJour": "2026-11-29T23:39:45.607Z",
+  "misAJour": "2026-11-30T22:22:26.985Z",
   "prix": {
     "plaque-standard-250": {
       "prix": 7.95,
@@ -1875,8 +1875,54 @@
       "statut": "estime",
       "date": "2026-11-29",
       "sources": []
+    },
+    "enduit-lissage-5kg": {
+      "prix": 0,
+      "statut": "estime",
+      "date": "2026-11-29",
+      "sources": []
+    },
+    "toile-verre-25": {
+      "prix": 0,
+      "statut": "estime",
+      "date": "2026-11-29",
+      "sources": []
+    },
+    "colle-toile-verre-5kg": {
+      "prix": 0,
+      "statut": "estime",
+      "date": "2026-11-29",
+      "sources": []
+    },
+    "panneau-rigide": {
+      "prix": 0,
+      "statut": "estime",
+      "date": "2026-11-29",
+      "sources": []
+    },
+    "poteau-cloture": {
+      "prix": 0,
+      "statut": "estime",
+      "date": "2026-11-29",
+      "sources": []
+    },
+    "collier-cloture": {
+      "prix": 0,
+      "statut": "estime",
+      "date": "2026-11-29",
+      "sources": []
+    },
+    "paves-beton": {
+      "prix": 0,
+      "statut": "estime",
+      "date": "2026-11-29",
+      "sources": []
+    },
+    "saturateur-075l": {
+      "prix": 0,
+      "statut": "estime",
+      "date": "2026-11-29",
+      "sources": []
     }
-  },
-  "echecs": [],
-  "aVerifier": []
+  }
 }
