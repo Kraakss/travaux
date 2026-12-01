@@ -13,6 +13,7 @@ import { ReglagesPage } from './pages/ReglagesPage'
 import { SourcesPage } from './pages/SourcesPage'
 import { CoursesPage } from './pages/CoursesPage'
 import { MagasinPage } from './pages/MagasinPage'
+import { EstimationFiche } from './pages/EstimationFiche'
 import { DonneesPage } from './pages/DonneesPage'
 import { MainOeuvrePage } from './pages/MainOeuvrePage'
 import { VerifierPrixPage } from './pages/VerifierPrixPage'
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="/chantier/:cid/plusieurs/:cat" element={<PlusieursPiecesPage />} />
           <Route path="/chantier/:cid/piece/:pid/nouveau/:cat" element={<SaisieTravail />} />
           <Route path="/chantier/:cid/piece/:pid/travail/:tid" element={<SaisieTravail />} />
+          <Route path="/estimation/:cat" element={<EstimationFiche />} />
           <Route path="/prix" element={<PrixPage />} />
           <Route path="/prix/verifier" element={<VerifierPrixPage />} />
           <Route path="/reglages" element={<ReglagesPage />} />

@@ -3,7 +3,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { FileText, Search, ShoppingCart, X, type LucideIcon } from 'lucide-react'
 import { fmtEuro, fmtNombre } from '../calculs/format'
-import { ecartBudget } from '../calculs/chantier'
+import { ecartBudget, type Totaux } from '../calculs/chantier'
 
 /** Écran vide : dit quoi faire, avec une seule action. */
 export function Vide({ icone: Icone, titre, texte, children }: { icone: LucideIcon; titre: string; texte: string; children?: ReactNode }) {
@@ -56,14 +56,32 @@ export function FeuilleBasse({ titre, ouvert, onFermer, children }: { titre: str
   )
 }
 
-/** Total TTC toujours visible, avec l'accès au devis et à la liste de courses du chantier. */
-export function BandeTotal({ libelle, total, cid }: { libelle: string; total: number; cid: string }) {
+/** Lignes « Marge pour imprévus » et « Total avec marge » sous un total de matériaux (rien si aucune marge) */
+export function LignesMarge({ totaux }: { totaux: Pick<Totaux, 'pourcent' | 'marge' | 'total'> }) {
+  if (!(totaux.pourcent > 0)) return null
+  return (
+    <>
+      <div className="ligne secondaire">
+        <span>Marge pour imprévus ({fmtNombre(totaux.pourcent, 1)} %)</span>
+        <span>+ {fmtEuro(totaux.marge)}</span>
+      </div>
+      <div className="ligne secondaire">
+        <span>Total avec marge TTC</span>
+        <span className="fort">{fmtEuro(totaux.total)}</span>
+      </div>
+    </>
+  )
+}
+
+/** Total TTC toujours visible, avec l'accès au devis et à la liste de courses du chantier ; marge pour imprévus à part. */
+export function BandeTotal({ libelle, total, cid, totaux }: { libelle: string; total: number; cid: string; totaux?: Totaux }) {
   return (
     <section className="bande-total" aria-label={libelle}>
       <div className="ligne">
-        <span>{libelle}</span>
+        <span>{totaux && totaux.pourcent > 0 ? libelle.replace(/^Total du chantier/, 'Matériaux du chantier') : libelle}</span>
         <strong>{fmtEuro(total)}</strong>
       </div>
+      {totaux && <LignesMarge totaux={totaux} />}
       <div className="liens">
         <Link to={`/chantier/${cid}/devis`}>
           <FileText size={20} /> Devis

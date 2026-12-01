@@ -69,7 +69,8 @@ describe('Cloison placo', () => {
     expect(arrondiSup(q(r, 'plaque-standard-250'))).toBe(7)
     expect(arrondiSup(q(r, 'montant-m48'))).toBe(10)
     expect(arrondiSup(q(r, 'rail-r48'))).toBe(3)
-    expect(info(r, 'bandeM')).toBeCloseTo(23.24, 2)
+    // SNIP fiche n° 18 : 3,47 ml/m² de cloison 2 faces → 8,3 m² × 2 faces × 1,735 = 28,80 m
+    expect(info(r, 'bandeM')).toBeCloseTo(28.801, 3)
     expect(r.avertissements).toEqual([])
   })
   it('doubler les montants double leur nombre', () => {

@@ -56,6 +56,9 @@ async function parcours(page: Page, nom: string) {
   await page.getByRole('checkbox', { name: /Inclure le détail des calculs/ }).check()
   await expect(page.locator('.imp-detail .imp-travail')).toHaveCount(1)
   await expect(page.locator('.imp-marge')).toHaveCount(1)
+  // le total avec main-d'œuvre comprend la marge (ligne libellée)
+  await page.getByRole('checkbox', { name: 'Inclure la main-d’œuvre' }).check()
+  await expect(page.locator('.main-oeuvre').getByText(/matériaux TTC \+ marge pour imprévus \+ main-d’œuvre TTC/)).toBeVisible()
 
   // 6. liste de courses : cocher un achat
   await page.getByRole('link', { name: 'Liste de courses' }).click()
@@ -104,6 +107,8 @@ async function parcours(page: Page, nom: string) {
   await page.goto('#/')
   await expect(page.getByText(nom)).toBeVisible()
   await expect(page.getByText(/dépensés sur/)).toBeVisible()
+  // accueil : le budget comprend la marge, sur une ligne à part
+  await expect(page.getByText(/marge pour imprévus \(10 %\)/)).toBeVisible()
 }
 
 test('estimation rapide sur l’accueil, puis enregistrée ou affinée', async ({ page }) => {
@@ -124,17 +129,29 @@ test('estimation rapide sur l’accueil, puis enregistrée ou affinée', async (
   await expect(page.getByRole('heading', { name: 'Estimation : Peinture' })).toBeVisible()
   await expect(page.locator('.carte-lien')).toContainText('12 m²')
 
-  // Affiner : la fiche complète du travail enregistré (carrelage : pas de hauteur)
+  // Affiner : la fiche complète pré-remplie, rien n'est créé tant qu'on n'enregistre pas (carrelage : pas de hauteur)
+  const affiner = async () => {
+    await page.getByText('Estimation rapide').click()
+    await page.getByLabel('Travail').selectOption({ label: 'Carrelage sol' })
+    await champ(page, /^Longueur/).fill('4')
+    await champ(page, /^Largeur/).fill('3')
+    await page.getByRole('button', { name: /Affiner/ }).click()
+    await expect(page.getByRole('heading', { name: 'Carrelage sol' })).toBeVisible()
+    await expect(page.getByText(/Estimation non enregistrée/)).toBeVisible()
+  }
   await page.goto('./')
-  await page.getByText('Estimation rapide').click()
-  await page.getByLabel('Travail').selectOption({ label: 'Carrelage sol' })
-  await champ(page, /^Longueur/).fill('4')
-  await champ(page, /^Largeur/).fill('3')
-  await page.getByRole('button', { name: /Affiner/ }).click()
-  await expect(page.getByRole('heading', { name: 'Carrelage sol' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Enregistrer' })).toBeVisible()
+  await affiner()
+  await expect(champ(page, /^Longueur/)).toHaveValue('4')
+  await page.goBack()
+  await expect(page.locator('.liste .carte')).toHaveCount(1)
+  await affiner()
+  await page.getByRole('button', { name: 'Enregistrer comme chantier' }).click()
+  await expect(page.getByRole('heading', { name: 'Estimation : Carrelage sol' })).toBeVisible()
   await page.goto('./')
   await expect(page.locator('.liste .carte')).toHaveCount(2)
+  // page d'affinage rechargée : rien n'était enregistré, on le dit
+  await page.goto('#/estimation/carrelage')
+  await expect(page.getByText('Estimation à refaire')).toBeVisible()
 })
 
 test('parcours complet en ligne', async ({ page }) => {

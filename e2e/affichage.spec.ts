@@ -42,6 +42,7 @@ const ECRANS = [
   '#/chantier/c/devis',
   '#/chantier/c/courses',
   '#/chantier/c/magasin',
+  '#/estimation/carrelage',
   '#/chantier/c/depenses',
   '#/prix',
   '#/prix/verifier',
@@ -118,8 +119,17 @@ for (const theme of ['light', 'dark'] as const)
     await expect(page.locator('.express .achat').first()).toBeVisible()
     await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
-    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
-    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id} ${v.nodes[0]?.target.join(' ')}`)).toEqual([])
+    const graves = async () =>
+      (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations
+        .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+        .map((v) => `${v.id} ${v.nodes[0]?.target.join(' ')}`)
+    expect(await graves()).toEqual([])
+    // Affiner : fiche complète pré-remplie, non enregistrée
+    await page.getByRole('button', { name: /Affiner/ }).click()
+    await expect(page.getByText(/Estimation non enregistrée/)).toBeVisible()
+    await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
+    expect(await graves()).toEqual([])
   })
 
 // Captures de contrôle (CAPTURES=1 npm run e2e) : accueil, fiche, devis, icône

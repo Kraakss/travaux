@@ -5,7 +5,7 @@ import { Copy, CopyPlus, DoorOpen, Trash2 } from 'lucide-react'
 import { useStore } from '../store'
 import { Page, AjoutNom, Introuvable } from '../ui/Page'
 import { BandeTotal, OngletsChantier, Vide } from '../ui/Composants'
-import { devisGlobal, totalPiece } from '../calculs/chantier'
+import { totalPiece, totauxChantier } from '../calculs/chantier'
 import { fmtEuro, fmtNombre } from '../calculs/format'
 import { deriverPiece, DIMENSIONS_VIDES } from '../calculs/piece'
 
@@ -13,11 +13,11 @@ export function ChantierPage() {
   const { cid } = useParams()
   const { etat, prixMap, ajouterPiece, supprimerPiece, dupliquerPiece } = useStore()
   const chantier = etat.chantiers.find((c) => c.id === cid)
-  const total = useMemo(
-    () => (chantier ? devisGlobal(chantier, etat.pertes, prixDuChantier(chantier, prixMap)).total : 0),
+  const totaux = useMemo(
+    () => (chantier ? totauxChantier(chantier, etat.pertes, prixDuChantier(chantier, prixMap)) : null),
     [chantier, etat.pertes, prixMap],
   )
-  if (!chantier) return <Introuvable quoi="Ce chantier" />
+  if (!chantier || !totaux) return <Introuvable quoi="Ce chantier" />
   const ajout = (
     <AjoutNom label="Nom de la nouvelle pièce" placeholder="ex. Salon, Cuisine…" bouton="Ajouter" onAjout={(nom) => ajouterPiece(chantier.id, nom)} />
   )
@@ -25,7 +25,7 @@ export function ChantierPage() {
   return (
     <Page titre={chantier.nom} retour="/">
       <OngletsChantier cid={chantier.id} />
-      <BandeTotal libelle="Total du chantier TTC" total={total} cid={chantier.id} />
+      <BandeTotal libelle="Total du chantier TTC" total={totaux.materiaux} totaux={totaux} cid={chantier.id} />
 
       <h2 className="titre-section">Pièces</h2>
       {chantier.pieces.length === 0 ? (

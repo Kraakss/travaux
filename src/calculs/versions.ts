@@ -5,7 +5,7 @@ import { resultatTravail, type Chantier, type Travail } from './chantier'
 import type { Pertes } from './commun'
 
 /** À incrémenter quand une formule de calcul change (les anciens travaux gardent leur numéro). */
-export const VERSION_CALCULS = 1
+export const VERSION_CALCULS = 2 // 2 : cloison placo, bande et enduit par m² de parement (SNIP fiche n° 18), 01/12/2026
 
 export interface Calcul {
   /** Date ISO de l'estimation */

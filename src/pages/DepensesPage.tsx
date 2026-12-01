@@ -7,7 +7,7 @@ import { Page, Introuvable } from '../ui/Page'
 import { FeuilleBasse, Jauge, OngletsChantier, Vide } from '../ui/Composants'
 import { ChampNombre } from '../ui/Champs'
 import { bilanDepenses, type Chantier } from '../calculs/chantier'
-import { fmtEuro } from '../calculs/format'
+import { fmtEuro, fmtNombre } from '../calculs/format'
 
 const aujourdhui = () => {
   const d = new Date()
@@ -124,6 +124,12 @@ export function DepensesPage() {
         <>
           <section className="bilan" aria-label="Prévu et dépensé">
             <Jauge prevu={bilan.total.prevu} depense={bilan.total.depense} grande />
+            {bilan.totaux.pourcent > 0 && (
+              <p className="note">
+                Prévu : matériaux {fmtEuro(bilan.totaux.materiaux)} + marge pour imprévus ({fmtNombre(bilan.totaux.pourcent, 1)} %){' '}
+                {fmtEuro(bilan.totaux.marge)}.
+              </p>
+            )}
           </section>
           {bouton}
 
