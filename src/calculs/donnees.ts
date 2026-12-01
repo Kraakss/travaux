@@ -155,6 +155,8 @@ export function lireSauvegarde(texte: string, versionPrix: number): { ok: true; 
       (c.depenses === undefined || (Array.isArray(c.depenses) && c.depenses.every(depenseValide))) &&
       (c.payes === undefined || (estObjet(c.payes) && Object.values(c.payes).every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0))) &&
       (c.stock === undefined || (estObjet(c.stock) && Object.values(c.stock).every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0))) &&
+      (c.margeImprevus === undefined || (typeof c.margeImprevus === 'number' && Number.isFinite(c.margeImprevus) && c.margeImprevus >= 0)) &&
+      (c.verifsMagasin === undefined || (Array.isArray(c.verifsMagasin) && c.verifsMagasin.every(estTexte))) &&
       c.pieces.every(
         (p: any) =>
           estObjet(p) && estTexte(p.id) && estTexte(p.nom) && Array.isArray(p.travaux) &&

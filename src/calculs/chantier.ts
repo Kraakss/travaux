@@ -52,6 +52,22 @@ export interface Chantier {
   garderPrix?: boolean
   /** Liste de courses : quantité déjà possédée par ligne {clé de la ligne: quantité}, déduite des achats */
   stock?: Record<string, number>
+  /** Marge pour imprévus, en % du total matériaux (absent = 0). Réserve d'argent : ne change aucune quantité */
+  margeImprevus?: number
+  /** « Avant d'aller au magasin » : identifiants des vérifications cochées */
+  verifsMagasin?: string[]
+}
+
+/** Marge pour imprévus valide (0 à 100 %) ; une valeur absente ou abîmée vaut 0 */
+export function margeDe(c: Pick<Chantier, 'margeImprevus'>): number {
+  const m = c.margeImprevus
+  return typeof m === 'number' && Number.isFinite(m) && m > 0 ? Math.min(m, 100) : 0
+}
+
+/** Montant de la marge pour imprévus et total qui l'inclut (arrondis au centime) */
+export function avecMarge(total: number, pourcent: number): { marge: number; total: number } {
+  const marge = cent((total * Math.max(0, pourcent)) / 100)
+  return { marge, total: cent(total + marge) }
 }
 
 /** Quantité qui reste à acheter pour une ligne : achats moins le stock, jamais négatif */
@@ -135,6 +151,7 @@ export function copierChantier(c: Chantier, id: () => string): Chantier {
     creeLe: new Date().toISOString(),
     pieces: c.pieces.map((p) => copierPiece(p, id, p.nom)),
     coches: [],
+    verifsMagasin: [],
     formats: { ...c.formats },
     depenses: [],
     payes: {},

@@ -14,6 +14,8 @@ const ETAT = {
       creeLe: '2026-11-30T10:00:00Z',
       depenses: [{ id: 'd', date: '2026-11-30', libelle: 'Peinture et rouleaux pour toute la maison', magasin: 'Brico Dépôt Artigues', montant: 123.45 }],
       stock: {},
+      margeImprevus: 10,
+      verifsMagasin: ['transport'],
       pieces: [
         {
           id: 'p',
@@ -39,6 +41,7 @@ const ECRANS = [
   '#/chantier/c/piece/p/travail/t3',
   '#/chantier/c/devis',
   '#/chantier/c/courses',
+  '#/chantier/c/magasin',
   '#/chantier/c/depenses',
   '#/prix',
   '#/prix/verifier',
@@ -100,6 +103,23 @@ for (const theme of ['light', 'dark'] as const)
     }
     if (mineurs.length) info.annotations.push({ type: 'axe non bloquant', description: mineurs.join('\n') })
     expect(bloquants).toEqual([])
+  })
+
+// Estimation rapide remplie (l'état de la carte n'est pas enregistré : on la remplit) : débordement à 360 px et axe, clair et sombre
+for (const theme of ['light', 'dark'] as const)
+  test(`estimation rapide remplie : 360 px et accessibilité, thème ${theme === 'light' ? 'clair' : 'sombre'}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 })
+    await page.emulateMedia({ colorScheme: theme })
+    await page.goto('#/')
+    await page.getByText('Estimation rapide').click()
+    await page.getByRole('textbox', { name: /^Longueur/ }).fill('4,2')
+    await page.getByRole('textbox', { name: /^Largeur/ }).fill('3,1')
+    await page.getByRole('textbox', { name: /^Hauteur/ }).fill('2,5')
+    await expect(page.locator('.express .achat').first()).toBeVisible()
+    await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id} ${v.nodes[0]?.target.join(' ')}`)).toEqual([])
   })
 
 // Captures de contrôle (CAPTURES=1 npm run e2e) : accueil, fiche, devis, icône

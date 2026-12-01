@@ -6,6 +6,7 @@ import { Page, AjoutNom } from '../ui/Page'
 import { Vide } from '../ui/Composants'
 import { resumeChantier } from '../calculs/chantier'
 import { fmtEuro } from '../calculs/format'
+import { EstimationRapide } from '../ui/EstimationRapide'
 
 export function Accueil() {
   const { etat, prixMap, ajouterChantier, supprimerChantier, dupliquerChantier } = useStore()
@@ -15,12 +16,16 @@ export function Accueil() {
   return (
     <Page titre="Mes chantiers">
       {etat.chantiers.length === 0 ? (
-        <Vide icone={HardHat} titre="Aucun chantier pour l’instant" texte="Un chantier regroupe les pièces d’une maison ou d’un appartement. Donnez-lui un nom pour commencer.">
-          <AjoutNom label="Nom du chantier" placeholder="ex. Maison de Lille" bouton="Créer" onAjout={creer} />
-        </Vide>
+        <>
+          <Vide icone={HardHat} titre="Aucun chantier pour l’instant" texte="Un chantier regroupe les pièces d’une maison ou d’un appartement. Donnez-lui un nom pour commencer.">
+            <AjoutNom label="Nom du chantier" placeholder="ex. Maison de Lille" bouton="Créer" onAjout={creer} />
+          </Vide>
+          <EstimationRapide />
+        </>
       ) : (
         <>
           <AjoutNom label="Nom du nouveau chantier" placeholder="Nouveau chantier" bouton="Créer" onAjout={creer} />
+          <EstimationRapide />
           <ul className="liste">
             {etat.chantiers.map((c) => {
               const r = resumeChantier(c, etat.pertes, prixDuChantier(c, prixMap))

@@ -12,6 +12,7 @@ import { PrixPage } from './pages/PrixPage'
 import { ReglagesPage } from './pages/ReglagesPage'
 import { SourcesPage } from './pages/SourcesPage'
 import { CoursesPage } from './pages/CoursesPage'
+import { MagasinPage } from './pages/MagasinPage'
 import { DonneesPage } from './pages/DonneesPage'
 import { MainOeuvrePage } from './pages/MainOeuvrePage'
 import { VerifierPrixPage } from './pages/VerifierPrixPage'
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="/chantier/:cid" element={<ChantierPage />} />
           <Route path="/chantier/:cid/devis" element={<DevisPage />} />
           <Route path="/chantier/:cid/courses" element={<CoursesPage />} />
+          <Route path="/chantier/:cid/magasin" element={<MagasinPage />} />
           <Route path="/chantier/:cid/depenses" element={<DepensesPage />} />
           <Route path="/chantier/:cid/piece/:pid" element={<PiecePage />} />
           <Route path="/chantier/:cid/plusieurs" element={<PlusieursPiecesPage />} />

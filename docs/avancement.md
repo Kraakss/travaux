@@ -250,3 +250,136 @@ Détail des calculs dans « Sources des calculs » (`mo-cloison`, `mo-plomberie`
   - toile de verre : un temps déjà modifié par l'utilisateur (en h par m² au sol) est désormais appliqué aux m² de mur. Il n'est pas
     écrasé, mais il faut le ressaisir (fonction ajoutée le 30/11/2026 : très peu probable).
 - Aucun prix, aucune formule de matériaux, aucun format de sauvegarde modifié (format 6). Tests : `main-oeuvre.test.ts` (13).
+
+# Mission du 01/12/2026 (2) : 5 fonctions inspirées de l'étude de la concurrence
+
+Branche `fonctions-concurrence`. Idées de `docs/etude-concurrence.md` (document d'étude, non commité).
+
+## Phase 0 : état du dépôt (terminée)
+`public/prix.json` et `public/prix-diagnostic.json` modifiés en local par `npm run prix` du 30/11 (23 h 06) : ils sont **en avance**
+sur origin/main (lecture de 22 h 22, 0 page lue), pas en retard. Aucun prix changé (163 matériaux comparés), seules les dates de
+lecture et le diagnostic (2 pages en 404) diffèrent. Données absentes de GitHub : laissées telles quelles, jamais commitées.
+
+## Phase 1 : marge pour imprévus (terminée)
+- Réglage par chantier (`chantier.margeImprevus`, % du total matériaux), désactivé par défaut. Écran Devis : « Aucune », 10 %,
+  15 % ou un autre pourcentage ; lignes « Total matériaux », « Marge pour imprévus (x %) », « Total avec marge » ; même chose dans
+  le PDF et le texte partagé, avec la phrase qui la distingue de la perte. Les quantités ne changent jamais (testé).
+- Choix rapides : 10 et 15 % seulement, sourcés (La Maison Saint-Gobain, travaux.com, lus le 01/12/2026 ; « Sources des calculs »,
+  `marge-imprevus`). **5 % non proposé** : aucune source lue.
+- Choix (ambiguïté) : la marge s'applique au total matériaux. Le « Total avec main-d'œuvre » (matériaux + main-d'œuvre) et le
+  budget de l'accueil (prévu / dépensé) restent sans marge : la marge est une réserve, pas une dépense prévue. Valeur plafonnée à 100 %.
+- Sauvegardes : champ facultatif, format 6 inchangé ; absent ou abîmé = 0 (`margeDe`). Tests : `nouveautes-decembre.test.ts`.
+- Contrôles : 323 tests, lint (2 avertissements connus), build.
+
+## Phase 2 : partage de la liste de courses (terminée)
+- Liste de courses : interrupteur « Inclure les prix » (désactivé par défaut) et bouton « Partager la liste ». Feuille de partage
+  du téléphone (Web Share), sinon copie du texte (presse-papiers, puis ancienne méthode) avec un message. Rien n'est envoyé par
+  l'appli ; fonctionne hors ligne (aucune requête).
+- Texte (`texteCourses`) : seulement ce qui reste à acheter (lignes cochées retirées, stock déduit, « besoin x dont y déjà en
+  stock ») ; avec les prix : montant par ligne, « prix à compléter » si un prix manque (jamais 0 €), reste à acheter TTC.
+- Partage commun au devis et à la liste (`src/ui/partage.ts`, `partagerTexte`) : un partage fermé par l'utilisateur ne déclenche
+  pas de copie ; un refus (NotAllowedError…) passe à la copie.
+- Contrôles : 330 tests, lint, build.
+
+## Phase 3 : avant d'aller au magasin (terminée)
+- Nouvel écran par chantier (`#/chantier/:cid/magasin`), ouvert depuis la liste de courses : cases à cocher mémorisées
+  (`chantier.verifsMagasin`, facultatif, format 6 inchangé ; un fichier où ce champ n'est pas une liste de textes est refusé, comme
+  pour le stock).
+- « Selon votre chantier » (`verificationsMagasin`, `src/calculs/magasin.ts`) : prix manquants (lien « Prix à vérifier »), prix
+  estimés (ni relevés ni saisis), quantités arrondies au conditionnement (avec un exemple), stock noté à recompter (ou « Noter ce
+  que vous avez déjà »), mesures (pièces sans dimensions nommées).
+- « Rappels pratiques », les mêmes pour tous et sans règle technique : références, emporter la liste, transport, tickets de caisse.
+- Choix : une vérification qui n'a plus lieu d'être disparaît, sa case reste mémorisée (elle revient cochée si la situation revient).
+  « Tout décocher » demande confirmation. Aucune norme ni chiffre technique dans ces textes (testé).
+- Contrôles : 337 tests, lint, build.
+
+## Phase 4 : détail des calculs dans le PDF (terminée)
+- Devis : interrupteur « Inclure le détail des calculs » (désactivé par défaut). Annexe du PDF, sur une nouvelle page, un bloc par
+  travail (`detailTravail`, `src/calculs/detail.ts`) : pièce et fiche, mesures et choix en clair (champs masqués ou vides omis,
+  ouvertures « 1 porte de 1,7 m² »), perte appliquée, valeurs calculées (surfaces, volumes…), fiabilité, avertissements et conseils
+  du calculateur, main-d'œuvre indicative (temps, coût, statut, source), date et version des calculs, puis « Ratios utilisés (la
+  formule en mots) » : chaque ratio de « Sources des calculs » de la fiche, avec sa source, son lien et sa date.
+- Choix : la « formule en mots » reprend les ratios déjà écrits et sourcés (aucun texte technique nouveau). Les ratios sont
+  retrouvés par le nom de la fiche (`ratiosDe`) ; ceux de la main-d'œuvre, du prix milieu de gamme et de la marge sont à part.
+  Chaque fiche a au moins un ratio (testé). A4 : texte 9 pt, bloc non coupé entre deux pages quand c'est possible.
+- Contrôles : 342 tests, lint, build.
+
+## Phase 5 : estimation rapide sur l'accueil (terminée)
+- Carte repliable « Estimation rapide » (accueil, avec ou sans chantier) : choix du travail, longueur et largeur de la pièce (et
+  hauteur sous plafond seulement si la fiche s'en sert), « Soit x m² au sol et y m² de murs », puis le résultat habituel des fiches
+  (`ResultatCalcul` : à acheter, conditionnements, prix et leur date, fiabilité, avertissements, main-d'œuvre à part). Rien n'est
+  enregistré tant qu'on ne le demande pas.
+- « Enregistrer comme chantier » crée en une fois le chantier « Estimation : <travail> », une pièce rectangulaire « Pièce » avec ces
+  dimensions et le travail lié à la pièce (estimation datée comme un travail ordinaire). « Affiner (portes, fenêtres, produits) »
+  crée la même chose et ouvre la fiche complète du travail.
+- Aucune logique dupliquée (`src/calculs/express.ts`) : la pièce remplit les champs liés (`valeursPiece`), la fiche calcule.
+- **Fiches proposées (11)** : peinture, carrelage sol, parquet / stratifié / vinyle, papier peint, enduit de lissage, plafond placo,
+  doublage collé, doublage sur ossature, isolation des combles, ragréage, chape traditionnelle. Testé : chacune donne des matériaux
+  avec ses valeurs par défaut, sans champ vide ni avertissement.
+- **Écartées** : cloisons, carreaux de plâtre et murs neufs (leur longueur n'est pas celle de la pièce), carrelage mural (hauteur de
+  faïence à saisir), toile de verre (format de rouleau à saisir), dalle béton et isolant sous chape (niveau « estimation » :
+  l'épaisseur et l'usage décident de tout), électricité, plomberie et toiture (validation professionnelle), fiches d'extérieur.
+- Choix : pièce sans porte ni fenêtre déduite (dit à l'écran ; « Affiner » permet de les ajouter) ; prix actuels (pas de chantier,
+  donc pas de « Garder les prix »).
+- Contrôles : 345 tests, lint, build ; E2E « estimation rapide » (enregistrer, affiner, carrelage sans hauteur).
+
+## Phase 6 : tests de navigateur et accessibilité (terminée)
+- `e2e/parcours.spec.ts` (en ligne et hors ligne) : marge 10 % (lignes à part), détail des calculs dans la version imprimable,
+  liste partagée avec les prix (texte copié relu dans le presse-papiers, le partage du système étant désactivé pour le test),
+  « Avant d'aller au magasin » (case cochée gardée après rechargement). Nouveau test : estimation rapide.
+- `e2e/affichage.spec.ts` : écran `#/chantier/c/magasin` ajouté aux 16 écrans (débordements 360/390/430 px, axe clair et sombre) ;
+  état de test avec une marge de 10 % ; estimation rapide remplie à 360 px, débordement et axe en clair et en sombre.
+- Résultat : 13 tests réussis (1 ignoré : captures sur demande), aucune anomalie axe « serious » ou « critical » : rien à corriger.
+
+## Phase 7 : contrôle croisé des calculs (terminée, aucune formule modifiée)
+Méthode : mêmes mesures saisies dans les outils publics (Playwright MCP, sans compte, le 01/12/2026), comparées aux calculateurs de
+Travaux (valeurs par défaut, perte 10 %). Leurs résultats servent de contrôle, jamais de source : aucun chiffre ni ratio repris.
+
+**Cloison placo** (CalculPro, cloison 72/48, BA13 1200 × 2500, montants M48 à 60 cm, 2 faces, hauteur 2,50 m ; porte 90 × 210,
+fenêtre 120 × 100). Travaux : `cloison-placo`, mêmes ouvertures (1,89 m² et 1,2 m²).
+
+| Cas | Plaques (Travaux / CalculPro) | Montants | Rails (barres de 3 m) | Bande à joint | Enduit |
+|---|---|---|---|---|---|
+| 1. 4 m, sans ouverture | 8 / 8 (0 %) | 8 / 8 | 3 / 3 | 28 / 30 m (−7 %) | 10 / 7 kg (+43 %) |
+| 2. 4 m, 1 porte | 6 / 8 (**−25 %**) | 10 / 10 | 3 / 4 (**−25 %**) | 23 / 30 m (**−24 %**) | 8 / 7 kg (+16 %) |
+| 3. 3 m, sans ouverture | 6 / 6 (0 %) | 6 / 6 | 2 / 3 (même longueur, 6 m) | 21 / 22 m (−5 %) | 7,5 / 5 kg (+50 %) |
+| 4. 6,2 m, porte + fenêtre | 10 / 12 (**−17 %**) | 14 / 15 (−7 %) | 5 / 6 (**−22 %** en longueur) | 35 / 44 m (**−21 %**) | 12 / 11 kg (+13 %) |
+
+Achats identiques pour vis (1 boîte), bande (1 rouleau de 150 m) et enduit (1 sac de 25 kg) dans les 4 cas.
+
+Recherche des règles (écarts > 10 %) :
+- **Enduit** (Travaux plus haut) : 0,5 kg/m² de plaque, haut de la fourchette sourcée 0,3–0,5 (prudent). Lu : guide des enduits
+  Placo (poudre « 330 g/m² ») et SNIP fiche conseil n° 18, version 2025 (« 350 g/m² par face pour les enduits en poudre »,
+  plaques de 1200). Aucune source n'impose de baisser : **écart à vérifier** (proposition : 0,35 kg/m² pour l'enduit en poudre).
+- **Bande à joint** (Travaux plus bas) : 1,4 m par m² de plaque. SNIP fiche n° 18 : 3,47 ml par m² de cloison 72/48 (2 faces),
+  soit environ 1,74 m par m² de plaque (−19 % chez nous). Achat inchangé dans les cas courants (rouleau de 150 m).
+  **Écart à vérifier**, proposition à valider : 1,74 m/m² (toutes les fiches placo utilisent ce ratio, `VERSION_CALCULS` à incrémenter).
+- **Plaques avec ouvertures** : Travaux retire la surface des portes et fenêtres ; CalculPro compte des plaques entières par
+  colonne (calepinage). SNIP fiche n° 18 donne des ratios par m² d'ouvrage, sans règle sur les baies. Aucune source n'impose
+  l'une ou l'autre méthode : **écart à vérifier** (une porte « coûte » souvent plus de chutes que sa surface).
+- **Rails avec ouvertures** : CalculPro ajoute des rails autour des baies. Extrait d'un guide fabricant (Fermacell, cloisons en
+  plaques de fibres-gypse, lu seulement en extrait de recherche) : « au-dessus du passage de porte, on dispose un rail en guise de
+  linteau ». Longueur des retours non lue : rien d'inventé, **écart à vérifier** (proposition : un rail en linteau par porte).
+- Remarque (< 10 %) : hauteurs limites des cloisons M48 affichées par CalculPro (2,60 / 2,90 / 3,20 / 3,60 m selon entraxe et
+  doublage) un peu plus hautes que celles de Travaux (2,50 / 2,80 / 3,05 / 3,45 m), qui restent du côté prudent.
+
+**Carrelage sol** (floorplanning.app) : l'outil demande une inscription (mot de passe) ; sans compte, contrôle fait sur ses
+**projets d'exemple publics** (mesures, format, joint et réserve affichés), recalculés dans Travaux (`carrelage`).
+
+| Cas (floorplanning) | Surface | Travaux, perte 10 % | Travaux, même réserve | floorplanning | Écart |
+|---|---|---|---|---|---|
+| A. 3,70 × 2,90 m, 60 × 60, joint 3 mm, réserve 5 % | 10,73 m² | 33 carreaux | 32 | 51 | **−35 %** |
+| B. 4,15 × 3,25 m, 60 × 60, joint 3 mm, réserve 8 % | 13,49 m² | 42 | 41 | 46 | −9 % (−11 %) |
+| C. 4,15 × 3,25 m, 30 × 60, joint 3 mm, réserve 8 % | 13,49 m² | 83 | 81 | 98 | **−15 %** |
+| D. 2,40 × 1,80 m moins baignoire et coffrage, 30 × 60, joint 2 mm, réserve 10 % | 2,82 m² | 18 | 18 | 35 | **−49 %** |
+
+- Cause : floorplanning compte **chaque coupe comme un carreau entier** (aucune chute réutilisée) sur un calepinage réel ; Travaux
+  applique la perte en % (guides de pose : 10 % en pose droite, 15 % en diagonale, ±5 points selon la difficulté).
+- Vérification à la main du cas A (pose depuis un angle) : 6 colonnes entières + 1 bande de 8 cm, 4 rangées entières + 1 rangée de
+  49 cm, soit 24 entiers et 11 coupes, dont les bandes se tirent des chutes des coupes de 49 cm : environ 31 carreaux. Le chiffre
+  de Travaux (33) est plausible ; celui de floorplanning est un plafond (aucune réutilisation).
+- Aucune source technique (DTU 52.2, fabricants) n'impose un calcul carreau par carreau : **formule inchangée**, **écart à
+  vérifier** pour les très petites pièces encombrées (cas D) et les grands formats dans une petite pièce (cas A) : la difficulté
+  « complexe » (+5 points) existe déjà ; un conseil à l'écran serait un texte technique nouveau, donc non ajouté sans source.
+
+Contrôles : 345 tests, lint, build (aucun code de calcul modifié pendant cette phase).
