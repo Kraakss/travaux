@@ -11,7 +11,8 @@ Particulier débutant ou bricoleur régulier, sur téléphone, en intérieur com
 
 ## Parcours principal
 0. Pour un premier chiffre : « Estimation rapide » sur l'accueil (un travail, longueur, largeur, hauteur si besoin), sans rien
-   créer ; puis « Enregistrer comme chantier » ou « Affiner ».
+   créer ; puis « Enregistrer comme chantier », ou « Affiner » (fiche complète pré-remplie, toujours rien de créé avant
+   l'enregistrement).
 1. Créer un chantier, puis ses pièces.
 2. Saisir une fois les dimensions de chaque pièce (rectangle, L, U, T ou mur par mur).
 3. Ajouter des travaux : les mesures viennent de la pièce, le résultat s'affiche tout de suite. Un même travail peut être
@@ -64,3 +65,10 @@ Particulier débutant ou bricoleur régulier, sur téléphone, en intérieur com
 ## Marge pour imprévus
 - Réserve d'argent facultative (0 % par défaut), en % du total matériaux, sur une ligne à part : elle ne change aucune quantité
   (la perte, elle, est dans les quantités). Choix rapides 10 et 15 % (repères publics lus) ou saisie libre.
+- Comprise dans tous les totaux du chantier (devis, accueil, en-tête du chantier, dépenses prévues, total avec main-d'œuvre, PDF),
+  toujours sur une ligne libellée ; les montants par pièce restent sans marge.
+
+## Quantités de placo (cloison)
+- Bande et enduit comptés par m² de parement visible (la plaque intérieure d'un double parement n'est pas jointée) : SNIP fiche n° 18,
+  guide Placo. Aucun rail ajouté au droit des portes (rail bas interrompu, rail en imposte). Les chutes autour des portes ne sont
+  pas calculées : la fiche le dit.

@@ -1,7 +1,13 @@
 import {
   type Fiche, type Resultat, type Pertes, type Ouvertures, OUVERTURES_DEFAUT, FORMATS_PLAQUE, TYPES_PLAQUE,
-  idPlaque, surfacePlaque, nb, div, arrondiSup, perteEffective, surfaceOuvertures, nbPortes,
+  idPlaque, surfacePlaque, nb, div, arrondiSup, perteEffective, surfaceOuvertures, nbPortes, nbOuvertures,
 } from './commun'
+
+/** Bande à joint, m par m² de parement (une face) : SNIP fiche n° 18 (2025), 3,47 et 3,33 ml/m² de cloison 2 faces */
+export const BANDE_1_PEAU = 3.47 / 2
+export const BANDE_2_PEAUX = 3.33 / 2
+/** Enduit à joint en poudre, kg par m² de parement : SNIP fiche n° 18 (350 g/m² par face) ; guide Placo 330 g/m² */
+export const ENDUIT_POUDRE_KG = 0.35
 
 export interface EntreesCloison {
   longueur: number | null
@@ -38,7 +44,10 @@ export function calculerCloison(e: EntreesCloison, pertes: Pertes): Resultat {
   const portes = nbPortes(e.ouvertures)
   const montants =
     L > 0 && H > 0 ? (arrondiSup(L / entraxe) + 1 + 2 * portes) * arrondiSup(H / 3) * (doubler ? 2 : 1) : 0
-  const bandeM = A * 1.4
+  // Joints traités sur la peau extérieure de chaque face seulement (SNIP fiche n° 18, plaques de 1200 mm, toute hauteur) :
+  // bande 3,47 ml/m² de cloison 1 peau, 3,33 ml/m² 2 peaux (2 faces, 5 % de chutes compris) ; enduit en poudre 0,35 kg/m² par face
+  const F = S * faces // m² de parement visible
+  const bandeM = F * (peaux === 2 ? BANDE_2_PEAUX : BANDE_1_PEAU)
 
   const lignes: Resultat['lignes'] = [
     { materiauId: idPlaque(e.type, e.format), quantite: div(Am, surfacePlaque(e.format)) },
@@ -46,7 +55,7 @@ export function calculerCloison(e: EntreesCloison, pertes: Pertes): Resultat {
     { materiauId: 'rail-r48', quantite: (2 * L) / 3 },
     { materiauId: peaux === 2 ? 'vis-35' : 'vis-25', quantite: (Am * 15) / 1000 },
     { materiauId: 'bande-joint', quantite: bandeM / 150 },
-    { materiauId: 'enduit-poudre', quantite: (A * 0.5) / 25 },
+    { materiauId: 'enduit-poudre', quantite: (F * ENDUIT_POUDRE_KG) / 25 },
   ]
   if (e.isolant) lignes.push({ materiauId: 'isolant-rouleau', quantite: (S * (1 + perte)) / 9 })
   if (e.resiliente) lignes.push({ materiauId: 'bande-resiliente', quantite: (2 * L) / 30 })
@@ -63,8 +72,14 @@ export function calculerCloison(e: EntreesCloison, pertes: Pertes): Resultat {
     )
   }
 
+  const notes: string[] = []
+  if (nbOuvertures(e.ouvertures) > 0)
+    notes.push('Autour d’une porte, aucun joint de plaque ne doit se trouver à moins de 20 cm de l’huisserie : les plaques y sont découpées et font plus de chutes que la surface retirée.')
+  if (H > 3) notes.push('Au-delà de 3 m de haut, les joints horizontaux entre plaques demandent de la bande et de l’enduit en plus (non comptés).')
+
   return {
     lignes: lignes.filter((x) => x.quantite > 0),
+    notes,
     infos: [
       { cle: 'surface', label: 'Surface de cloison', valeur: S, unite: 'm²' },
       { cle: 'surfacePlaques', label: 'Surface de plaques (avec marge)', valeur: Am, unite: 'm²' },

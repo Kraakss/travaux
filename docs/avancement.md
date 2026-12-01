@@ -383,3 +383,69 @@ Recherche des règles (écarts > 10 %) :
   « complexe » (+5 points) existe déjà ; un conseil à l'écran serait un texte technique nouveau, donc non ajouté sans source.
 
 Contrôles : 345 tests, lint, build (aucun code de calcul modifié pendant cette phase).
+
+# Mission du 01/12/2026 (3) : corrections placo, carrelage des petites pièces, cohérence de l'interface
+
+Branche `placo-carrelage-coherence`.
+
+## Phase 0 : fichiers de prix locaux (terminée)
+- `public/prix.json` : ne différait de origin/main que par des dates et heures de lecture (163 prix identiques) → annulé (`git restore`).
+- `public/prix-diagnostic.json` : différence autre que des dates (passage local du 30/11 à 23 h 06 : 110 pages lues au lieu de 0,
+  2 échecs en 404 au lieu de 112 refus 403) → laissé tel quel, non commité.
+
+## Phase 1 : corrections placo, cloison (terminée)
+Sources lues en entier le 01/12/2026 : SNIP fiche conseil n° 18 (2025, 17 pages) ; Placo « Guide enduits et mortiers » (64 pages) ;
+Fermacell « Cloisons, prescription et mise en œuvre » (84 pages, état 01/2012) ; Règles professionnelles FFB-CAPEB-SNIP « Ouvrages en
+plaques de plâtre » (146 pages) ; Siniat, carnet de pose « Comment réaliser une cloison » (page web).
+- **Bande à joint** : 1,4 m par m² de plaque (plaques intérieures comprises) → **1,735 m par m² de parement** en 1 plaque par face,
+  **1,665 m** en 2 plaques par face (SNIP : 3,47 et 3,33 ml/m² de cloison deux faces, chutes comprises ; la plaque intérieure n'est
+  pas bandée). Cas 4 × 2,5 m : 28 m → 34,7 m (1 peau) ; 56 m → 33,3 m (2 peaux). Achat inchangé (rouleau de 150 m).
+- **Enduit** : 0,5 kg par m² de plaque → **0,35 kg par m² de parement**. Les deux sources valent pour les mêmes conditions que le
+  calcul (enduit en poudre, bande papier, plaques de 1200 mm) : SNIP 350 g/m² par face, Placo 330 g/m² ; la plus haute est retenue.
+  Cas 4 × 2,5 m : 10 kg → 7 kg (1 sac de 25 kg dans les deux cas).
+- **Rail au-dessus des portes : pas de changement.** Les Règles professionnelles (§ 6.3.4.3, 6.3.6.1) confirment un rail fixé sur la
+  traverse haute de l'huisserie, mais aussi que le rail bas est interrompu au droit de la porte : la longueur totale reste 2 × la
+  longueur de la cloison (déduction notée « à confirmer »). Fermacell (rail en linteau) vaut pour ses plaques en fibres-gypse, pas
+  pour les plaques de plâtre ; le NF DTU 25.41 est payant et n'a pas été lu (une copie non autorisée trouvée en ligne a été écartée).
+- **Plaques autour des portes : calcul inchangé**, note courte dans la fiche quand il y a une ouverture (premier joint à 20 cm au
+  moins de l'huisserie, Règles professionnelles § 6.3.11.3, donc plus de chutes). Autre note sourcée (SNIP) : au-delà de 3 m de
+  haut, la bande et l'enduit des joints horizontaux ne sont pas comptés.
+- `VERSION_CALCULS` 1 → 2 (les travaux enregistrés gardent leur numéro). « Sources des calculs » : `bande-cloison`,
+  `enduit-cloison`, `rail-huisserie`, `joints-huisserie` ; `bande-14` et `enduit` ne concernent plus que le plafond.
+- **À vérifier (non changé, hors périmètre)** : plafond placo, bande 1,4 m/m² contre 1,58 ml/m² au SNIP (plafond 8 × 10 m) ; hauteurs
+  limites M48 : Siniat donne 3,40 m (entraxe 0,40, montants accolés) contre 3,45 m dans l'appli, qui suit les Règles
+  professionnelles (tableau 9 : 3,45 m) ; en 2 plaques par face l'appli reste en dessous des Règles (3,45 contre 3,50 m).
+- Tests : `corrections-placo-carrelage.test.ts` (9) ; cas chiffré de `calculs.test.ts` mis à jour. Contrôles : 354 tests, lint, build.
+
+## Phase 2 : carrelage dans les petites pièces (terminée, rien changé)
+- Recherche (01/12/2026) d'une règle sérieuse sur la perte selon la taille de la pièce, le format, la pose et la complexité, et sur la
+  réserve : le NF DTU 52.2 est payant (non lu) ; la FAQ du fabricant Keope conseille « de 5 % à 10 % » de réserve, plus si les
+  carreaux sont chers ou difficiles à retrouver (section quantités lue), sans règle par taille de pièce ni par format ; les autres
+  résultats sont des calculateurs ou des articles sans source (10 % droite, 15 % diagonale, 20 % chevrons, déjà dans l'appli).
+- **Aucune source claire** : perte par défaut, réglage de difficulté et textes à l'écran **inchangés** ; l'écart reste « à vérifier ».
+- Cas « petite salle de bains avec baignoire » (2,40 × 1,80 m moins 1,5 m² de baignoire et coffrage = 2,82 m², carreaux 30 × 60,
+  joint 2 mm), refait : difficulté simple 17 carreaux, normale 18, complexe 19 ; dans tous les cas **3 cartons de 1,44 m² achetés
+  (24 carreaux)**. Le projet d'exemple de floorplanning en compte 35 (chaque coupe comptée comme un carreau entier). Effet de la
+  mission : aucun (pas de changement de formule).
+- Contrôles : 354 tests, lint, build (aucun code modifié dans cette phase).
+
+## Phase 3 : cohérence de l'interface (terminée)
+- **Marge pour imprévus incluse partout où le total du chantier s'affiche**, toujours sur une ligne à part et libellée
+  (`totauxChantier`, composant `LignesMarge`) : devis (écran, texte, PDF), en-tête du chantier (« Matériaux du chantier TTC »,
+  « Marge pour imprévus (x %) », « Total avec marge TTC »), accueil (budget estimé marge comprise et ligne « Matériaux … + marge
+  pour imprévus … »), dépenses (prévu du chantier marge comprise, avec le détail ; ligne « Marge pour imprévus » dans le tableau du
+  PDF), « Total avec main-d'œuvre » (matériaux + marge + main-d'œuvre, écran et PDF).
+- Choix : la marge est une réserve du chantier ; les montants **par pièce** (pièce, devis par pièce, jauges par pièce) restent sans
+  marge. Remplace le choix de la mission (2) (total avec main-d'œuvre et accueil sans marge).
+- **« Affiner » ne crée plus rien** : nouvel écran `#/estimation/:fiche` (`EstimationFiche`), fiche complète pré-remplie avec les
+  mesures de l'estimation rapide (champs liés comme dans une pièce), bandeau « Estimation non enregistrée », seul « Enregistrer
+  comme chantier » crée le chantier, la pièce et le travail. Page rechargée (mesures perdues) : « Estimation à refaire », rien
+  n'avait été enregistré. Peu invasif : nouvelle route, aucune donnée ni sauvegarde modifiée.
+- Tests : 2 tests unitaires (totaux, accueil, dépenses) ; E2E ajustés (total avec main-d'œuvre, accueil après restauration,
+  « Affiner » sans création puis enregistrement, page rechargée) ; axe et débordement à 360 px sur l'écran « Affiner ».
+- Note : un serveur d'aperçu oublié (port 4173) servait une version ancienne aux tests E2E (`reuseExistingServer`) ; arrêté, suite
+  relancée sur une version reconstruite : 13 réussis. Contrôles : 356 tests, lint, build.
+
+## Phase 4 : bilan (terminée)
+- `docs/produit.md` (parcours « Affiner », marge dans tous les totaux du chantier, quantités de placo), `CLAUDE.md` (60 lignes),
+  ce document. Livraison : branche `placo-carrelage-coherence`, Pull Request, contrôles GitHub, fusion, déploiement, HTTP 200.

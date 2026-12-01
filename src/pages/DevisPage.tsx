@@ -2,7 +2,7 @@ import { dateEstimation, prixChanges, prixDuChantier } from '../calculs/versions
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Check, ClipboardList, Printer, RefreshCw, Share2, ShoppingCart, TriangleAlert } from 'lucide-react'
-import { Vide } from '../ui/Composants'
+import { LignesMarge, Vide } from '../ui/Composants'
 import { useStore } from '../store'
 import { Page, Introuvable } from '../ui/Page'
 import { avecMarge, bilanDepenses, devisGlobal, devisParPiece, ecartBudget, margeDe, totalPiece, type Chantier } from '../calculs/chantier'
@@ -259,9 +259,9 @@ function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan, mo, regla
             </strong>
           </div>
           <div className="imp-total">
-            <span>Total avec main-d’œuvre (matériaux TTC + main-d’œuvre TTC)</span>
+            <span>Total avec main-d’œuvre (matériaux TTC{margeDe(chantier) > 0 ? ' + marge pour imprévus' : ''} + main-d’œuvre TTC)</span>
             <strong>
-              {fmtEuro(devis.total + mo.min)} à {fmtEuro(devis.total + mo.max)}
+              {fmtEuro(avecMarge(devis.total, margeDe(chantier)).total + mo.min)} à {fmtEuro(avecMarge(devis.total, margeDe(chantier)).total + mo.max)}
             </strong>
           </div>
           <p className="imp-mention">
@@ -299,6 +299,14 @@ function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan, mo, regla
                   </tr>
                 )
               })}
+              {bilan.totaux.pourcent > 0 && (
+                <tr>
+                  <td>Marge pour imprévus ({fmtNombre(bilan.totaux.pourcent, 1)} %)</td>
+                  <td className="num">{fmtEuro(bilan.totaux.marge)}</td>
+                  <td className="num">–</td>
+                  <td className="num">–</td>
+                </tr>
+              )}
             </tbody>
             <tfoot>
               <tr>
@@ -398,18 +406,7 @@ export function DevisPage() {
               <span>{marge > 0 ? 'Total matériaux TTC' : 'Total TTC'}</span>
               <strong>{fmtEuro(devis.total)}</strong>
             </div>
-            {marge > 0 && (
-              <>
-                <div className="ligne secondaire">
-                  <span>Marge pour imprévus ({fmtNombre(marge, 1)} %)</span>
-                  <span>+ {fmtEuro(totaux.marge)}</span>
-                </div>
-                <div className="ligne secondaire">
-                  <span>Total avec marge TTC</span>
-                  <span className="fort">{fmtEuro(totaux.total)}</span>
-                </div>
-              </>
-            )}
+            <LignesMarge totaux={{ pourcent: marge, ...totaux }} />
           </div>
           {prixACompleter(devis) > 0 && (
             <p className="alerte" role="status">
@@ -431,7 +428,7 @@ export function DevisPage() {
               <small>
                 Non compris dans le total ({mo.estimes} travaux estimés{mo.nonEstimes > 0 ? `, ${mo.nonEstimes} non estimés` : ''}
                 {mo.pro > 0 ? `, dont ${mo.pro} à faire valider par un professionnel` : ''} ; {baseMO(etat.mainOeuvre)}).
-                {avecMO ? ` Avec la main-d’œuvre (matériaux TTC + main-d’œuvre TTC) : ${fmtEuro(devis.total + mo.min)} à ${fmtEuro(devis.total + mo.max)}.` : ''}{' '}
+                {avecMO ? ` Avec la main-d’œuvre (matériaux TTC${marge > 0 ? ' + marge pour imprévus' : ''} + main-d’œuvre TTC) : ${fmtEuro(totaux.total + mo.min)} à ${fmtEuro(totaux.total + mo.max)}.` : ''}{' '}
                 {MENTION_MO}
               </small>
             </div>

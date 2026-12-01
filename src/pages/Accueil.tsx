@@ -5,7 +5,7 @@ import { useStore } from '../store'
 import { Page, AjoutNom } from '../ui/Page'
 import { Vide } from '../ui/Composants'
 import { resumeChantier } from '../calculs/chantier'
-import { fmtEuro } from '../calculs/format'
+import { fmtEuro, fmtNombre } from '../calculs/format'
 import { EstimationRapide } from '../ui/EstimationRapide'
 
 export function Accueil() {
@@ -48,6 +48,11 @@ export function Accueil() {
                           {fmtEuro(r.depense)} dépensés sur {fmtEuro(r.budget)} estimés
                         </small>
                       </>
+                    )}
+                    {r.totaux.pourcent > 0 && (
+                      <small className="marge-accueil">
+                        Matériaux {fmtEuro(r.totaux.materiaux)} + marge pour imprévus ({fmtNombre(r.totaux.pourcent, 1)} %) {fmtEuro(r.totaux.marge)}
+                      </small>
                     )}
                   </span>
                   <span className="montant">{fmtEuro(r.budget)}</span>

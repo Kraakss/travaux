@@ -9,6 +9,7 @@ import { trouverFiche } from '../calculs'
 import { besoinHauteur, estimationExpress, FICHES_EXPRESS, type MesuresExpress } from '../calculs/express'
 import { deriverPiece } from '../calculs/piece'
 import { fmtNombre } from '../calculs/format'
+import type { EtatAffiner } from '../pages/EstimationFiche'
 
 export function EstimationRapide() {
   const { etat, prixMap, enregistrerEstimation } = useStore()
@@ -19,7 +20,7 @@ export function EstimationRapide() {
   const est = useMemo(() => estimationExpress(ficheId, m), [ficheId, m])
   const der = est ? deriverPiece(est.dims) : null
 
-  const enregistrer = (affiner: boolean) => {
+  const enregistrer = () => {
     if (!est) return
     const ids = enregistrerEstimation({
       nomChantier: `Estimation : ${est.fiche.nom}`,
@@ -29,8 +30,10 @@ export function EstimationRapide() {
       entrees: est.entrees,
       liens: est.liens,
     })
-    nav(affiner ? `/chantier/${ids.cid}/piece/${ids.pid}/travail/${ids.tid}` : `/chantier/${ids.cid}`)
+    nav(`/chantier/${ids.cid}`)
   }
+  // Affiner : la fiche complète, pré-remplie, sans rien créer (EstimationFiche)
+  const affiner = () => est && nav(`/estimation/${est.fiche.id}`, { state: { mesures: m } satisfies EtatAffiner })
 
   return (
     <details className="famille-menu express">
@@ -76,13 +79,13 @@ export function EstimationRapide() {
       {est ? (
         <div className="express-resultat">
           <ResultatCalcul fiche={est.fiche} entrees={est.entrees} pertes={etat.pertes} prix={prixMap} />
-          <button className="bouton large" onClick={() => enregistrer(false)}>
+          <button className="bouton large" onClick={enregistrer}>
             <Save /> Enregistrer comme chantier
           </button>
-          <button className="bouton large" onClick={() => enregistrer(true)}>
+          <button className="bouton large" onClick={affiner}>
             <SlidersHorizontal /> Affiner
           </button>
-          <p className="note">Les deux créent un chantier « Estimation : {est.fiche.nom} » avec une pièce. Affiner ouvre ensuite la fiche complète : portes, fenêtres, choix des produits.</p>
+          <p className="note">Affiner ouvre la fiche complète (portes, fenêtres, choix des produits) sans rien créer ; Enregistrer crée le chantier « Estimation : {est.fiche.nom} » avec une pièce.</p>
         </div>
       ) : (
         <p className="note express-attente">Saisissez les mesures : le résultat s’affiche ici.</p>

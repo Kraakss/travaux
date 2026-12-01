@@ -88,11 +88,26 @@ export function resumeCourses(lignes: LigneDevis[], c: Pick<Chantier, 'coches' |
   return { restants, total: lignes.length, montant: cent(montant) }
 }
 
-/** Tableau de bord d'un chantier (accueil) : budget estimé, dépensé, articles restant à acheter */
-export function resumeChantier(c: Chantier, pertes: Pertes, prix: Prix): { budget: number; depense: number; restants: number } {
+/** Totaux d'un chantier : matériaux, marge pour imprévus (ligne à part, en % des matériaux) et total avec marge */
+export interface Totaux {
+  materiaux: number
+  pourcent: number
+  marge: number
+  total: number
+}
+
+export function totauxChantier(c: Chantier, pertes: Pertes, prix: Prix, devis = devisGlobal(c, pertes, prix)): Totaux {
+  const pourcent = margeDe(c)
+  const m = avecMarge(devis.total, pourcent)
+  return { materiaux: devis.total, pourcent, marge: m.marge, total: m.total }
+}
+
+/** Tableau de bord d'un chantier (accueil) : budget estimé (marge comprise), dépensé, articles restant à acheter */
+export function resumeChantier(c: Chantier, pertes: Pertes, prix: Prix): { budget: number; depense: number; restants: number; totaux: Totaux } {
   const devis = devisGlobal(c, pertes, prix)
   const { total } = bilanDepenses(c, pertes, prix)
-  return { budget: devis.total, depense: total.depense, restants: resumeCourses(devis.familles.flatMap((f) => f.lignes), c).restants }
+  const totaux = totauxChantier(c, pertes, prix, devis)
+  return { budget: totaux.total, depense: total.depense, restants: resumeCourses(devis.familles.flatMap((f) => f.lignes), c).restants, totaux }
 }
 
 export interface Depense {
@@ -126,7 +141,7 @@ export function ecartBudget(prevu: number, depense: number): { euros: number; po
  * Prévu / dépensé : une ligne par pièce (dépenses rattachées à la pièce), une ligne « sans pièce »
  * (dépenses non rattachées + prix payés dans la liste de courses), et le total (prévu = devis global).
  */
-export function bilanDepenses(c: Chantier, pertes: Pertes, prix: Prix): { pieces: LigneBilan[]; horsPiece: LigneBilan; total: { prevu: number; depense: number } } {
+export function bilanDepenses(c: Chantier, pertes: Pertes, prix: Prix): { pieces: LigneBilan[]; horsPiece: LigneBilan; total: { prevu: number; depense: number }; totaux: Totaux } {
   const depenses = c.depenses ?? []
   const ids = new Set(c.pieces.map((p) => p.id))
   const somme = (l: Depense[]) => cent(l.reduce((s, d) => s + d.montant, 0))
@@ -134,7 +149,9 @@ export function bilanDepenses(c: Chantier, pertes: Pertes, prix: Prix): { pieces
   const courses = cent(Object.entries(c.payes ?? {}).reduce((s, [cle, v]) => s + (coches.has(cle) ? v : 0), 0))
   const pieces = c.pieces.map((p) => ({ id: p.id, nom: p.nom, prevu: totalPiece(p, pertes, prix), depense: somme(depenses.filter((d) => d.pieceId === p.id)) }))
   const horsPiece = { id: '', nom: 'Sans pièce', prevu: null, depense: cent(somme(depenses.filter((d) => !d.pieceId || !ids.has(d.pieceId))) + courses) }
-  return { pieces, horsPiece, total: { prevu: devisGlobal(c, pertes, prix).total, depense: cent(somme(depenses) + courses) } }
+  // prévu du chantier = matériaux + marge pour imprévus (les pièces restent sans marge : c'est une réserve du chantier)
+  const totaux = totauxChantier(c, pertes, prix)
+  return { pieces, horsPiece, total: { prevu: totaux.total, depense: cent(somme(depenses) + courses) }, totaux }
 }
 
 /** Copie d'une pièce avec de nouveaux identifiants */
