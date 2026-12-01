@@ -489,4 +489,13 @@ export const SOURCES_FORMULES: SourceFormule[] = [
     source: 'Relevé Brico Dépôt du 30/11/2026 (une page à la fois). Leroy Merlin et Castorama refusent les lecteurs automatiques (pages 403 et 503) : non utilisés, aucun contournement',
     statut: 'fourchette',
   },
+  {
+    id: 'marge-imprevus', fiche: 'Devis (tous les chantiers)', ratio: 'Marge pour imprévus (choix rapides 10 % et 15 %)',
+    valeur: 'Aucune par défaut. Choix rapides 10 % et 15 % du total matériaux, ou un autre pourcentage saisi. Ligne à part du devis : ne change aucune quantité (la perte, elle, est dans les quantités). Pas de choix rapide à 5 % : aucune source lue',
+    source: 'La Maison Saint-Gobain, « Rénover sa maison : guide complet » (« une marge de 10 à 15 % pour faire face aux imprévus »), et travaux.com, « 12 conseils pour réussir ses travaux de rénovation » (mis à jour le 21/08/2026 : « 10 à 15 % du budget total pour les imprévus »), lus le 01/12/2026',
+    statut: 'fourchette',
+    lien: 'https://www.lamaisonsaintgobain.fr/guides-travaux/renovation-maison/renovation-de-maison-qui-contacter', date: '2026-12-01',
+    conditions: 'Budget d’un chantier de rénovation : repère de prudence, pas une règle technique',
+    exclusions: 'Les guides parlent du budget global (main-d’œuvre comprise) ; dans l’appli la marge s’applique au total matériaux',
+  },
 ]

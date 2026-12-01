@@ -5,30 +5,130 @@ import { Check, ClipboardList, Printer, RefreshCw, Share2, ShoppingCart, Triangl
 import { Vide } from '../ui/Composants'
 import { useStore } from '../store'
 import { Page, Introuvable } from '../ui/Page'
-import { bilanDepenses, devisGlobal, devisParPiece, ecartBudget, totalPiece, type Chantier } from '../calculs/chantier'
-import { prixACompleter, type Devis } from '../calculs/devis'
+import { avecMarge, bilanDepenses, devisGlobal, devisParPiece, ecartBudget, margeDe, totalPiece, type Chantier } from '../calculs/chantier'
+import { prixACompleter, type Devis, type Prix } from '../calculs/devis'
 import { fmtEuro, fmtNombre } from '../calculs/format'
 import { texteDevis } from '../calculs/texte'
 import { mainOeuvreChantier, type ReglagesMainOeuvre } from '../calculs/mainOeuvre'
-import { baseMO, MENTION_MO, texteTemps } from '../ui/MainOeuvre'
+import { baseMO, MENTION_MO, STATUTS_MO, texteTemps } from '../ui/MainOeuvre'
+import { partagerTexte } from '../ui/partage'
+import { ChampNombre } from '../ui/Champs'
+import { dateSource, detailTravail, type DetailTravail } from '../calculs/detail'
+import { VERSION_CALCULS } from '../calculs/versions'
+import type { Pertes } from '../calculs/commun'
 
-async function copier(texte: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(texte)
-    return true
-  } catch {
-    try {
-      const zone = document.createElement('textarea')
-      zone.value = texte
-      document.body.appendChild(zone)
-      zone.select()
-      const ok = document.execCommand('copy')
-      zone.remove()
-      return ok
-    } catch {
-      return false
-    }
-  }
+const jourCourt = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString('fr-FR')
+
+/** Annexe du PDF : le détail de chaque travail (mesures, perte, ratios et sources, fiabilité, main-d'œuvre, version) */
+function DetailCalculs({ chantier, pertes, prix, reglages }: { chantier: Chantier; pertes: Pertes; prix: Prix; reglages: ReglagesMainOeuvre }) {
+  const details = chantier.pieces.flatMap((p) => p.travaux.map((t) => detailTravail(t, p, pertes, prix, reglages))).filter((d): d is DetailTravail => !!d)
+  return (
+    <section className="imp-detail">
+      <h2>Détail des calculs</h2>
+      <p className="imp-mention">
+        Pour chaque travail : les mesures saisies, la perte, les valeurs calculées et les ratios utilisés avec leur source (écran « Sources
+        des calculs » de l’appli). Version actuelle des calculs : {VERSION_CALCULS}.
+      </p>
+      {details.map((d) => (
+        <article key={d.id} className="imp-travail">
+          <h3>
+            {d.piece} : {d.nom}
+          </h3>
+          <dl>
+            <dt>Mesures et choix</dt>
+            <dd>{d.mesures.length ? d.mesures.map((m) => `${m.label} : ${m.valeur}`).join(' ; ') : 'Aucune'}</dd>
+            {d.perte !== null && (
+              <>
+                <dt>Perte</dt>
+                <dd>{fmtNombre(d.perte, 1)} % ajoutés aux quantités (chutes, casse), puis arrondi au conditionnement vendu</dd>
+              </>
+            )}
+            {d.infos.length > 0 && (
+              <>
+                <dt>Valeurs calculées</dt>
+                <dd>{d.infos.map((i) => `${i.label} : ${i.valeur}`).join(' ; ')}</dd>
+              </>
+            )}
+            <dt>Fiabilité</dt>
+            <dd>
+              {d.fiabilite.titre}. {d.fiabilite.texte}
+            </dd>
+            {d.avertissements.length > 0 && (
+              <>
+                <dt>Avertissements</dt>
+                <dd>{d.avertissements.join(' ')}</dd>
+              </>
+            )}
+            {d.notes.length > 0 && (
+              <>
+                <dt>Conseils</dt>
+                <dd>{d.notes.join(' ')}</dd>
+              </>
+            )}
+            <dt>Main-d’œuvre indicative</dt>
+            <dd>
+              {d.mo.etat === 'estimee'
+                ? `${texteTemps(d.mo.heuresMin, d.mo.heuresMax, reglages)}, coût si artisan ${fmtEuro(d.mo.min)} à ${fmtEuro(d.mo.max)} TTC ; statut : ${STATUTS_MO[d.mo.statut].texte}${d.sourceMO && d.mo.statut !== 'modifiee' ? ` (${d.sourceMO.source})` : ''}. Non comprise dans le total.`
+                : `non estimée (${d.mo.raison})`}
+            </dd>
+            <dt>Estimation</dt>
+            <dd>{d.calcul ? `le ${jourCourt(d.calcul.le)}, version des calculs ${d.calcul.versionCalculs}` : 'travail enregistré avant le suivi des versions'}</dd>
+          </dl>
+          {d.ratios.length > 0 && (
+            <>
+              <h4>Ratios utilisés (la formule en mots)</h4>
+              <ul>
+                {d.ratios.map((s) => (
+                  <li key={s.id}>
+                    <strong>{s.ratio}</strong> : {s.valeur}
+                    <small>
+                      Source : {s.source}
+                      {s.lien ? ` (${s.lien})` : ''} ; vérifiée le {jourCourt(dateSource(s))}
+                    </small>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </article>
+      ))}
+    </section>
+  )
+}
+
+/** Repères publics de marge pour imprévus (voir « Sources des calculs », marge-imprevus) */
+const MARGES_REPERES = [10, 15]
+export const TEXTE_MARGE =
+  'La perte (chutes, casse) est déjà comptée dans les quantités. La marge pour imprévus est une réserve d’argent pour les surprises du chantier : elle ne change aucune quantité.'
+
+/** Réglage de la marge pour imprévus (% du total matériaux) */
+function ReglageMarge({ chantier }: { chantier: Chantier }) {
+  const { setMarge } = useStore()
+  const marge = margeDe(chantier)
+  return (
+    <section className="famille marge" aria-labelledby="titre-marge">
+      <h2 id="titre-marge">Marge pour imprévus</h2>
+      <p className="note">{TEXTE_MARGE}</p>
+      <div className="segments">
+        <button type="button" className={marge === 0 ? 'segment actif' : 'segment'} aria-pressed={marge === 0} onClick={() => setMarge(chantier.id, null)}>
+          Aucune
+        </button>
+        {MARGES_REPERES.map((m) => (
+          <button key={m} type="button" className={marge === m ? 'segment actif' : 'segment'} aria-pressed={marge === m} onClick={() => setMarge(chantier.id, m)}>
+            {m} %
+          </button>
+        ))}
+      </div>
+      <label className="champ">
+        <span className="etiquette">Autre pourcentage</span>
+        <span className="avec-unite">
+          <ChampNombre value={marge || null} placeholder="0" onChange={(v) => setMarge(chantier.id, v)} />
+          <span>%</span>
+        </span>
+      </label>
+      <small className="note">Repère courant : 10 à 15 % du budget (guides de rénovation, voir Sources des calculs).</small>
+    </section>
+  )
 }
 
 /** Version imprimable A4 du devis (cachée à l'écran) */
@@ -74,7 +174,7 @@ function BandeauEstimation({ chantier }: { chantier: Chantier }) {
   )
 }
 
-function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan, mo, reglages }: { chantier: Chantier; devis: Devis; parPiece: { nom: string; devis: Devis }[]; avecCourses: boolean; bilan: ReturnType<typeof bilanDepenses> | null; mo: ReturnType<typeof mainOeuvreChantier> | null; reglages: ReglagesMainOeuvre }) {
+function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan, mo, reglages, detail }: { chantier: Chantier; devis: Devis; parPiece: { nom: string; devis: Devis }[]; avecCourses: boolean; bilan: ReturnType<typeof bilanDepenses> | null; mo: ReturnType<typeof mainOeuvreChantier> | null; reglages: ReglagesMainOeuvre; detail: { pertes: Pertes; prix: Prix } | null }) {
   const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
   return (
     <div className="impression">
@@ -129,9 +229,22 @@ function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan, mo, regla
         </section>
       ))}
       <div className="imp-total">
-        <span>Total général TTC</span>
+        <span>{margeDe(chantier) > 0 ? 'Total matériaux TTC' : 'Total général TTC'}</span>
         <strong>{fmtEuro(devis.total)}</strong>
       </div>
+      {margeDe(chantier) > 0 && (
+        <>
+          <div className="imp-total imp-marge">
+            <span>Marge pour imprévus ({fmtNombre(margeDe(chantier), 1)} %)</span>
+            <strong>{fmtEuro(avecMarge(devis.total, margeDe(chantier)).marge)}</strong>
+          </div>
+          <div className="imp-total">
+            <span>Total avec marge TTC</span>
+            <strong>{fmtEuro(avecMarge(devis.total, margeDe(chantier)).total)}</strong>
+          </div>
+          <p className="imp-mention">{TEXTE_MARGE}</p>
+        </>
+      )}
       {prixACompleter(devis) > 0 && (
         <p className="imp-mention">
           Devis incomplet : {prixACompleter(devis)} prix à compléter (écran « Prix à vérifier » de l’appli).
@@ -238,6 +351,7 @@ function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan, mo, regla
           </ul>
         </section>
       )}
+      {detail && <DetailCalculs chantier={chantier} pertes={detail.pertes} prix={detail.prix} reglages={reglages} />}
     </div>
   )
 }
@@ -249,6 +363,7 @@ export function DevisPage() {
   const [avecCourses, setAvecCourses] = useState(false)
   const [avecDepenses, setAvecDepenses] = useState(false)
   const [avecMO, setAvecMO] = useState(false)
+  const [avecDetail, setAvecDetail] = useState(false)
   const chantier = etat.chantiers.find((c) => c.id === cid)
   const devis = useMemo(() => (chantier ? devisGlobal(chantier, etat.pertes, prixDuChantier(chantier, prixMap)) : null), [chantier, etat.pertes, prixMap])
   if (!chantier || !devis) return <Introuvable quoi="Ce chantier" />
@@ -256,17 +371,12 @@ export function DevisPage() {
   const mo = mainOeuvreChantier(chantier, etat.mainOeuvre)
   const sousTotaux = chantier.pieces.map((p) => ({ nom: p.nom, total: totalPiece(p, etat.pertes, prixDuChantier(chantier, prixMap)) }))
 
+  const marge = margeDe(chantier)
+  const totaux = avecMarge(devis.total, marge)
   const partager = async () => {
-    const texte = texteDevis(chantier.nom, devis, sousTotaux)
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ title: `Devis – ${chantier.nom}`, text: texte })
-        return
-      } catch (err) {
-        if (err instanceof DOMException && err.name === 'AbortError') return
-      }
-    }
-    setMessage((await copier(texte)) ? 'Devis copié : collez-le dans un message.' : 'Copie impossible sur ce téléphone.')
+    const issue = await partagerTexte(`Devis – ${chantier.nom}`, texteDevis(chantier.nom, devis, sousTotaux, marge))
+    if (issue === 'partage' || issue === 'annule') return
+    setMessage(issue === 'copie' ? 'Devis copié : collez-le dans un message.' : 'Copie impossible sur ce téléphone.')
     window.setTimeout(() => setMessage(''), 3500)
   }
 
@@ -285,9 +395,21 @@ export function DevisPage() {
         <>
           <div className="bande-total">
             <div className="ligne">
-              <span>Total TTC</span>
+              <span>{marge > 0 ? 'Total matériaux TTC' : 'Total TTC'}</span>
               <strong>{fmtEuro(devis.total)}</strong>
             </div>
+            {marge > 0 && (
+              <>
+                <div className="ligne secondaire">
+                  <span>Marge pour imprévus ({fmtNombre(marge, 1)} %)</span>
+                  <span>+ {fmtEuro(totaux.marge)}</span>
+                </div>
+                <div className="ligne secondaire">
+                  <span>Total avec marge TTC</span>
+                  <span className="fort">{fmtEuro(totaux.total)}</span>
+                </div>
+              </>
+            )}
           </div>
           {prixACompleter(devis) > 0 && (
             <p className="alerte" role="status">
@@ -317,6 +439,7 @@ export function DevisPage() {
           <Link to={`/chantier/${chantier.id}/courses`} className="bouton principal large no-print">
             <ShoppingCart /> Liste de courses
           </Link>
+          <ReglageMarge chantier={chantier} />
           <div className="formulaire">
             <label className="champ interrupteur">
               <span className="etiquette">Inclure la liste de courses</span>
@@ -333,6 +456,14 @@ export function DevisPage() {
             <label className="champ interrupteur">
               <span className="etiquette">Inclure le suivi des dépenses</span>
               <input type="checkbox" checked={avecDepenses} onChange={(ev) => setAvecDepenses(ev.target.checked)} />
+              <span className="glissiere" aria-hidden="true" />
+            </label>
+            <label className="champ interrupteur">
+              <span className="textes-interrupteur">
+                <span className="etiquette">Inclure le détail des calculs</span>
+                <small className="note">Mesures, perte, ratios et sources de chaque travail, en annexe</small>
+              </span>
+              <input type="checkbox" checked={avecDetail} onChange={(ev) => setAvecDetail(ev.target.checked)} />
               <span className="glissiere" aria-hidden="true" />
             </label>
             <button className="bouton large" onClick={() => window.print()}>
@@ -419,7 +550,7 @@ export function DevisPage() {
 
       {devis.familles.length > 0 && (
         <div className="total">
-          <span>Total TTC</span>
+          <span>{marge > 0 ? 'Total matériaux TTC' : 'Total TTC'}</span>
           <strong>{fmtEuro(devis.total)}</strong>
         </div>
       )}
@@ -451,6 +582,7 @@ export function DevisPage() {
         bilan={avecDepenses ? bilanDepenses(chantier, etat.pertes, prixDuChantier(chantier, prixMap)) : null}
         mo={avecMO && mo.estimes > 0 ? mo : null}
         reglages={etat.mainOeuvre}
+        detail={avecDetail ? { pertes: etat.pertes, prix: prixDuChantier(chantier, prixMap) } : null}
       />
     </Page>
   )

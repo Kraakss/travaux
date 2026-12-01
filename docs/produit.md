@@ -10,12 +10,15 @@ Un particulier qui rénove lui-même sa maison ne sait pas combien acheter, ni c
 Particulier débutant ou bricoleur régulier, sur téléphone, en intérieur comme en extérieur. Pas de compte, pas de jargon.
 
 ## Parcours principal
+0. Pour un premier chiffre : « Estimation rapide » sur l'accueil (un travail, longueur, largeur, hauteur si besoin), sans rien
+   créer ; puis « Enregistrer comme chantier » ou « Affiner ».
 1. Créer un chantier, puis ses pièces.
 2. Saisir une fois les dimensions de chaque pièce (rectangle, L, U, T ou mur par mur).
 3. Ajouter des travaux : les mesures viennent de la pièce, le résultat s'affiche tout de suite. Un même travail peut être
    appliqué à plusieurs pièces d'un coup (un travail indépendant par pièce).
 4. Lire « À acheter » : conditionnements, besoin calculé, surplus, prix et niveau de fiabilité.
-5. Ouvrir le devis du chantier (PDF ou texte), puis la liste de courses (stock, achats cochés, prix payés).
+5. Ouvrir le devis du chantier (PDF ou texte ; marge pour imprévus facultative, à part ; détail des calculs en annexe sur demande),
+   puis la liste de courses (stock, achats cochés, prix payés, partage en texte) et « Avant d'aller au magasin » (vérifications).
 6. Suivre les dépenses réelles par rapport au prévu.
 7. Sauvegarder dans un fichier, restaurer sur un autre téléphone.
 
@@ -57,3 +60,7 @@ Particulier débutant ou bricoleur régulier, sur téléphone, en intérieur com
 - **Prix de l'utilisateur** : jamais écrasé.
 - **Prix du devis** : le devis garde la date de l'estimation. Si les prix changent, l'utilisateur choisit Recalculer ou Garder.
 - **Enseignes** : Leroy Merlin interdit l'extraction et Castorama bloque : ils ne sont jamais lus. Brico Dépôt : prix du dépôt affiché par défaut (Artigues).
+
+## Marge pour imprévus
+- Réserve d'argent facultative (0 % par défaut), en % du total matériaux, sur une ligne à part : elle ne change aucune quantité
+  (la perte, elle, est dans les quantités). Choix rapides 10 et 15 % (repères publics lus) ou saisie libre.

@@ -1,7 +1,9 @@
 import { prixDuChantier } from '../calculs/versions'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { RotateCcw, ShoppingCart, TriangleAlert } from 'lucide-react'
+import { Check, ListChecks, RotateCcw, Share2, ShoppingCart, TriangleAlert } from 'lucide-react'
+import { texteCourses } from '../calculs/texte'
+import { partagerTexte } from '../ui/partage'
 import { Vide } from '../ui/Composants'
 import { ChampNombre } from '../ui/Champs'
 import { useStore } from '../store'
@@ -15,6 +17,8 @@ export function CoursesPage() {
   const { etat, prixMap, basculerCoche, decocherTout, setPaye, setStock } = useStore()
   const chantier = etat.chantiers.find((c) => c.id === cid)
   const devis = useMemo(() => (chantier ? devisGlobal(chantier, etat.pertes, prixDuChantier(chantier, prixMap)) : null), [chantier, etat.pertes, prixMap])
+  const [avecPrix, setAvecPrix] = useState(false)
+  const [message, setMessage] = useState('')
   if (!chantier || !devis) return <Introuvable quoi="Ce chantier" />
 
   const coches = new Set(chantier.coches ?? [])
@@ -26,6 +30,12 @@ export function CoursesPage() {
   // ligne terminée : cochée, ou entièrement couverte par le stock
   const finie = (l: (typeof lignes)[number]) => coches.has(l.cle) || resteAAcheter(l.quantite, stock[l.cle]) === 0
   const totalPaye = lignes.reduce((s, l) => s + (coches.has(l.cle) ? (payes[l.cle] ?? 0) : 0), 0)
+  const partager = async () => {
+    const issue = await partagerTexte(`Liste de courses – ${chantier.nom}`, texteCourses(chantier.nom, lignes, chantier, avecPrix))
+    if (issue === 'partage' || issue === 'annule') return
+    setMessage(issue === 'copie' ? 'Liste copiée : collez-la dans un message.' : 'Copie impossible sur ce téléphone.')
+    window.setTimeout(() => setMessage(''), 3500)
+  }
 
   return (
     <Page titre="Liste de courses" retour={`/chantier/${chantier.id}`}>
@@ -50,6 +60,30 @@ export function CoursesPage() {
             </div>
           )}
         </div>
+      )}
+
+      {lignes.length > 0 && (
+        <>
+          <Link to={`/chantier/${chantier.id}/magasin`} className="bouton large">
+            <ListChecks /> Avant d’aller au magasin
+          </Link>
+          <div className="formulaire partage-liste">
+            <label className="champ interrupteur">
+              <span className="etiquette">Inclure les prix</span>
+              <input type="checkbox" checked={avecPrix} onChange={(ev) => setAvecPrix(ev.target.checked)} />
+              <span className="glissiere" aria-hidden="true" />
+            </label>
+            <button className="bouton large" onClick={partager}>
+              <Share2 /> Partager la liste
+            </button>
+            <p className="note">Seulement ce qui reste à acheter, stock déduit. Le texte part par l’appli que vous choisissez.</p>
+          </div>
+          {message && (
+            <p className="message" role="status">
+              <Check size={20} /> {message}
+            </p>
+          )}
+        </>
       )}
 
       {prixACompleter(devis) > 0 && (

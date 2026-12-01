@@ -220,6 +220,8 @@ details.options .formulaire { border: 0; padding: 0 0 var(--e-3); background: no
 .bande-total .ligne { display: flex; align-items: baseline; justify-content: space-between; gap: var(--e-3); flex-wrap: wrap; }
 .bande-total .ligne span { font-size: .95rem; }
 .bande-total .ligne strong { font-size: 2rem; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.bande-total .ligne.secondaire span { font-variant-numeric: tabular-nums; }
+.bande-total .ligne.secondaire .fort { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
 .bande-total .liens { display: flex; gap: var(--e-2); }
 .bande-total .liens a { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--cible); border-radius: var(--r-s); background: rgb(255 255 255 / .12); color: var(--bande-texte); text-decoration: none; font-weight: 700; }
 
@@ -302,6 +304,7 @@ button.lien.libre { background: var(--surface-2); color: var(--discret); min-hei
 .course .quoi { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .course small { color: var(--discret); font-size: .85rem; }
 .course.fait .quoi { text-decoration: line-through; color: var(--discret); }
+.lien-verif { display: inline-flex; align-items: center; min-height: var(--cible); margin: -6px 0 var(--e-2) 40px; font-weight: 700; }
 .course .num { white-space: nowrap; font-weight: 700; }
 .choix-format { font-size: 1rem; }
 
@@ -366,6 +369,17 @@ button.lien.libre { background: var(--surface-2); color: var(--discret); min-hei
   .imp-courses li { break-inside: avoid; padding: 5pt 0; border-bottom: .5pt solid #bbb; }
   .imp-courses .case { display: inline-block; width: 9pt; height: 9pt; border: 1pt solid #000; margin-right: 6pt; vertical-align: -1pt; }
   .imp-courses small { color: #444; }
+  .imp-detail { break-before: page; }
+  .imp-detail h2 { font-size: 12.5pt; margin-bottom: 4pt; }
+  .imp-travail { break-inside: avoid-page; border-top: 1pt solid #000; padding-top: 5pt; margin-top: 8pt; font-size: 9pt; }
+  .imp-travail h3 { font-size: 10.5pt; margin-bottom: 3pt; }
+  .imp-travail h4 { font-size: 9pt; margin: 4pt 0 2pt; }
+  .imp-travail dl { display: grid; grid-template-columns: 34mm 1fr; gap: 2pt 6pt; margin: 0; }
+  .imp-travail dt { font-weight: 700; }
+  .imp-travail dd { margin: 0; }
+  .imp-travail ul { margin: 0; padding-left: 12pt; }
+  .imp-travail li { margin-bottom: 2pt; }
+  .imp-travail small { display: block; color: #444; font-size: 8pt; overflow-wrap: anywhere; }
 }
 .textes-interrupteur { display: flex; flex-direction: column; gap: 2px; }
 .collant-bas { position: sticky; bottom: 80px; z-index: 5; padding-top: var(--e-2); background: linear-gradient(transparent, var(--fond) 30%); }
@@ -450,3 +464,10 @@ input[type='date'] { width: 100%; min-height: 52px; padding: 0 var(--e-3); font-
 .visionneuse .bouton.danger { color: #ff8a80; border-color: #ff8a80; }
 .formulaire.sans-cadre { border: 0; padding: 0; background: none; }
 .deux-champs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-3); }
+/* Estimation rapide (accueil) */
+.express > summary svg { flex: none; }
+.express-corps { padding-bottom: var(--e-3); }
+.express-corps input { min-width: 0; width: 100%; }
+.express-resultat { display: flex; flex-direction: column; gap: var(--e-3); padding-bottom: var(--e-3); }
+.express-attente { padding-bottom: var(--e-3); }
+.derivees { font-weight: 700; color: var(--texte); }

@@ -1,12 +1,14 @@
 // Parcours complet d'un utilisateur, en ligne puis hors ligne.
 import { test, expect, type Page } from '@playwright/test'
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, context }) => {
   await page.addInitScript(() => {
-    // pas d'introduction ; pas de feuille de partage du système (la sauvegarde part en téléchargement)
+    // pas d'introduction ; pas de feuille de partage du système (la sauvegarde part en téléchargement, les textes sont copiés)
     localStorage.setItem('travaux:intro-vue', '1')
     Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true })
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true })
   })
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   page.on('dialog', (d) => d.accept())
 })
 
@@ -46,6 +48,15 @@ async function parcours(page: Page, nom: string) {
   await expect(page.locator('.ecran-devis').getByText(/Estimé le/)).toBeVisible()
   await expect(page.locator('.bande-total').getByText('Total TTC')).toBeVisible()
 
+  // 5 bis. marge pour imprévus (ligne à part) et détail des calculs dans le PDF
+  await page.getByRole('button', { name: '10 %' }).click()
+  await expect(page.locator('.bande-total').getByText('Marge pour imprévus (10 %)')).toBeVisible()
+  await expect(page.locator('.bande-total').getByText('Total avec marge TTC')).toBeVisible()
+  await expect(page.locator('.imp-detail')).toHaveCount(0)
+  await page.getByRole('checkbox', { name: /Inclure le détail des calculs/ }).check()
+  await expect(page.locator('.imp-detail .imp-travail')).toHaveCount(1)
+  await expect(page.locator('.imp-marge')).toHaveCount(1)
+
   // 6. liste de courses : cocher un achat
   await page.getByRole('link', { name: 'Liste de courses' }).click()
   const reste = page.locator('.bande-total .ligne').first()
@@ -53,8 +64,24 @@ async function parcours(page: Page, nom: string) {
   await page.locator('.course input[type="checkbox"]').first().check()
   await expect(reste).not.toHaveText(texteAvant)
 
+  // 6 bis. partager la liste (ici : copiée), avec les prix
+  await page.getByRole('checkbox', { name: 'Inclure les prix' }).check()
+  await page.getByRole('button', { name: 'Partager la liste' }).click()
+  await expect(page.getByText('Liste copiée')).toBeVisible()
+  const copie = await page.evaluate(() => navigator.clipboard.readText())
+  expect(copie).toContain(`Liste de courses – ${nom}`)
+  expect(copie).toContain('Reste à acheter')
+
+  // 6 ter. avant d'aller au magasin : une case cochée reste cochée
+  await page.getByRole('link', { name: 'Avant d’aller au magasin' }).click()
+  await expect(page.getByRole('heading', { name: 'Avant d’aller au magasin' })).toBeVisible()
+  await page.getByRole('checkbox', { name: /Prévoir le transport/ }).check()
+  await page.reload()
+  await expect(page.getByRole('checkbox', { name: /Prévoir le transport/ })).toBeChecked()
+  await expect(page.getByText('1 sur')).toBeVisible()
+
   // 7. dépenses
-  await page.goto(page.url().replace(/\/courses$/, ''))
+  await page.goto(page.url().replace(/\/magasin$/, ''))
   await page.getByRole('link', { name: 'Dépenses' }).click()
   await page.getByRole('button', { name: 'Ajouter une dépense' }).click()
   const feuille = page.getByRole('dialog')
@@ -78,6 +105,37 @@ async function parcours(page: Page, nom: string) {
   await expect(page.getByText(nom)).toBeVisible()
   await expect(page.getByText(/dépensés sur/)).toBeVisible()
 }
+
+test('estimation rapide sur l’accueil, puis enregistrée ou affinée', async ({ page }) => {
+  await page.goto('./')
+  await page.getByText('Estimation rapide').click()
+  await page.getByLabel('Travail').selectOption({ label: 'Peinture' })
+  await champ(page, /^Longueur/).fill('4')
+  await champ(page, /^Largeur/).fill('3')
+  await expect(page.getByText('Saisissez les mesures')).toBeVisible() // la peinture a besoin de la hauteur
+  await champ(page, /^Hauteur/).fill('2,5')
+  await expect(page.getByText(/Soit 12 m² au sol et 35 m² de murs/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'À acheter' })).toBeVisible()
+  await expect(page.locator('.achat').first()).toBeVisible()
+  await expect(page.getByText('Calcul courant')).toBeVisible()
+  // rien n'est créé tant qu'on n'enregistre pas
+  await expect(page.locator('.liste .carte')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Enregistrer comme chantier' }).click()
+  await expect(page.getByRole('heading', { name: 'Estimation : Peinture' })).toBeVisible()
+  await expect(page.locator('.carte-lien')).toContainText('12 m²')
+
+  // Affiner : la fiche complète du travail enregistré (carrelage : pas de hauteur)
+  await page.goto('./')
+  await page.getByText('Estimation rapide').click()
+  await page.getByLabel('Travail').selectOption({ label: 'Carrelage sol' })
+  await champ(page, /^Longueur/).fill('4')
+  await champ(page, /^Largeur/).fill('3')
+  await page.getByRole('button', { name: /Affiner/ }).click()
+  await expect(page.getByRole('heading', { name: 'Carrelage sol' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Enregistrer' })).toBeVisible()
+  await page.goto('./')
+  await expect(page.locator('.liste .carte')).toHaveCount(2)
+})
 
 test('parcours complet en ligne', async ({ page }) => {
   await page.goto('./')

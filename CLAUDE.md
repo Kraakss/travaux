@@ -3,7 +3,7 @@
 ## L'appli
 PWA React + TypeScript (Vite) : matériaux des travaux de maison et devis TTC. Chantier → pièces → travaux (une fiche remplie).
 GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navigateur (localStorage `travaux:v1`). Produit : docs/produit.md.
-État (30/11/2026) : audit externe traité ; plusieurs pièces, 5 fiches, main-d'œuvre (docs/avancement.md). Idées : docs/idees.md.
+État (01/12/2026) : docs/avancement.md. Idées : docs/idees.md, docs/etude-concurrence.md (local, jamais commité).
 
 ## Où est quoi
 - `src/calculs/` : une fiche par fichier (31, dont finitions.ts et amenagements.ts), liste dans `index.ts` (`FICHES`, `GROUPES_FICHES`) ; outils `commun.ts` (`arrondiSup`, `nb`, `div`) ;
@@ -11,15 +11,16 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
   `resumeCourses`, `resumeChantier`) ; `decompte.ts` (besoin calculé, surplus, date des prix). Tests `*.test.ts` à côté.
 - Données : `donnees.ts` (sauvegarde, `chargerEtat` : état illisible copié dans `travaux:secours`, reprise de `travaux:precedent` ;
   `enregistrerEtat` signale l'échec). Brouillon de saisie : `brouillon.ts` (`travaux:brouillon`). Bandeaux : `src/ui/Alertes.tsx`.
-- Fiabilité : `fiabilite.ts` (courant / estimation / pro ; électricité, plomberie, toiture = « validation professionnelle »).
-- Plusieurs pièces : `plusieurs.ts` + `PlusieursPiecesPage` (réglages communs, mesures par pièce, un travail indépendant par pièce).
+- Fiabilité : `fiabilite.ts` (courant / estimation / pro : électricité, plomberie, toiture). Plusieurs pièces : `plusieurs.ts`.
 - Main-d'œuvre (toujours d'un professionnel, pas de niveau) : `mainOeuvre.ts` (`TEMPS` h/unité par personne pour les 31 fiches, statut
   sourcée/estimée/déduite/indicative, règle dans sources-formules « mo-… ») ; « Temps estimé » et « Coût si artisan TTC », à part.
 - Versions : `versions.ts` ; `travail.calcul` (date, `VERSION_CALCULS`, version et prix appliqués). Devis « Estimé le », bandeau
   « Prix mis à jour » (Recalculer / Garder = `chantier.garderPrix`, `prixDuChantier`). Sans `calcul` : calcul comme avant.
-- Chantier : `coches`, `payes`, `stock` (déjà possédé, déduit des achats), `formats`, `depenses`. Prix utilisateur : `magasin` facultatif.
-- Photos : IndexedDB `travaux-photos` (`src/ui/photosStockage.ts`, JAMAIS localStorage), 1280 px JPEG 0,7, effacées avec leur parent.
-- Pièce (`piece.dims`) : `piece.ts` (`LIENS_FICHES`, `changerDimensions` ; forme L/U/T, mur par mur, `formeLibre`) ; écran `DessinPiece.tsx`.
+- Chantier : `coches`, `payes`, `stock` (déduit des achats), `formats`, `depenses`, `margeImprevus` (% du total matériaux, `margeDe`),
+  `verifsMagasin` (`magasin.ts`). Prix utilisateur : `magasin` facultatif. `detail.ts` (annexe PDF), `express.ts` (estimation
+  rapide, 11 fiches), `texte.ts` (devis, courses) + `ui/partage.ts` (Web Share, sinon copie).
+- Photos : IndexedDB `travaux-photos` (`photosStockage.ts`, JAMAIS localStorage). Pièce : `piece.ts` (`LIENS_FICHES`, `changerDimensions`,
+  L/U/T, mur par mur, `formeLibre`) ; écran `DessinPiece.tsx`.
 - `ajustements.ts` : `entreesEffectives` (difficulté ±5 points de perte, état des murs ×1,1 / ×0,7) AVANT les calculateurs.
 - `src/data/` : materiaux.ts (`VERSION_PRIX`, `comparables`), prix-sources.json, sources-formules.ts (lien, date, conditions, exclusions).
 - `scripts/maj-prix.mjs` : JSON-LD des fiches produits ; médiane ; contrôles (EUR, promotion, unité) ; `public/prix.json`,

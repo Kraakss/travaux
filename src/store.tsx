@@ -73,6 +73,12 @@ interface Store {
   /** Liste de courses : coche ou décoche une ligne */
   basculerCoche: (cid: string, cle: string) => void
   decocherTout: (cid: string) => void
+  /** Marge pour imprévus du chantier, en % (null ou 0 = aucune) */
+  setMarge: (cid: string, pourcent: number | null) => void
+  /** « Avant d'aller au magasin » : coche ou décoche une vérification */
+  basculerVerif: (cid: string, id: string) => void
+  /** Estimation rapide enregistrée : nouveau chantier, une pièce rectangulaire et le travail */
+  enregistrerEstimation: (e: { nomChantier: string; nomPiece: string; dims: Dimensions; categorie: string; entrees: Entrees; liens: string[] }) => { cid: string; pid: string; tid: string }
   /** Format de pot imposé pour un groupe (undefined = le moins cher) */
   choisirFormat: (cid: string, groupe: string, pot: string | undefined) => void
   /** Restauration d'une sauvegarde : remplace tout */
@@ -207,6 +213,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           return { ...c, coches: coches.includes(cle) ? coches.filter((x) => x !== cle) : [...coches, cle] }
         }),
       decocherTout: (cid) => majChantier(cid, (c) => ({ ...c, coches: [] })),
+      setMarge: (cid, pourcent) =>
+        majChantier(cid, (c) => {
+          const { margeImprevus: _ancienne, ...reste } = c
+          return pourcent !== null && Number.isFinite(pourcent) && pourcent > 0 ? { ...reste, margeImprevus: Math.min(pourcent, 100) } : reste
+        }),
+      basculerVerif: (cid, id) =>
+        majChantier(cid, (c) => {
+          const v = c.verifsMagasin ?? []
+          return { ...c, verifsMagasin: v.includes(id) ? v.filter((x) => x !== id) : [...v, id] }
+        }),
+      enregistrerEstimation: ({ nomChantier, nomPiece, dims, categorie, entrees, liens }) => {
+        const ids = { cid: nouvelId(), pid: nouvelId(), tid: nouvelId() }
+        const travail: Travail = { id: ids.tid, categorie, entrees, liens, calcul: estimer('', categorie, entrees) }
+        const c: Chantier = {
+          id: ids.cid,
+          nom: nomChantier,
+          creeLe: new Date().toISOString(),
+          pieces: [{ id: ids.pid, nom: nomPiece, dims: { ...DIMENSIONS_VIDES, ...dims }, travaux: [travail] }],
+        }
+        setEtat((e) => ({ ...e, chantiers: [c, ...e.chantiers] }))
+        return ids
+      },
       choisirFormat: (cid, groupe, pot) =>
         majChantier(cid, (c) => {
           const formats = { ...c.formats }
