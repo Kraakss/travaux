@@ -9,8 +9,13 @@ import { ecartBudget, type Totaux } from '../calculs/chantier'
 export function Vide({ icone: Icone, titre, texte, children }: { icone: LucideIcon; titre: string; texte: string; children?: ReactNode }) {
   return (
     <div className="vide">
-      <span className="symbole">
-        <Icone size={30} />
+      <span className="symbole" aria-hidden="true">
+        <svg className="plan-vide" viewBox="0 0 112 88">
+          <path className="sol" d="M14 10h84v68H14z" />
+          <path d="M14 10h84v68H62M44 78H14V10" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 4" />
+          <path className="repere" d="M8 4h6v6H8zM98 78h6v6h-6z" />
+        </svg>
+        <Icone size={32} />
       </span>
       <strong>{titre}</strong>
       <p>{texte}</p>
@@ -67,7 +72,7 @@ export function LignesMarge({ totaux }: { totaux: Pick<Totaux, 'pourcent' | 'mar
       </div>
       <div className="ligne secondaire">
         <span>Total avec marge TTC</span>
-        <span className="fort">{fmtEuro(totaux.total)}</span>
+        <span key={totaux.total} className="fort chiffre">{fmtEuro(totaux.total)}</span>
       </div>
     </>
   )
@@ -79,7 +84,7 @@ export function BandeTotal({ libelle, total, cid, totaux }: { libelle: string; t
     <section className="bande-total" aria-label={libelle}>
       <div className="ligne">
         <span>{totaux && totaux.pourcent > 0 ? libelle.replace(/^Total du chantier/, 'Matériaux du chantier') : libelle}</span>
-        <strong>{fmtEuro(total)}</strong>
+        <strong key={total} className="chiffre">{fmtEuro(total)}</strong>
       </div>
       {totaux && <LignesMarge totaux={totaux} />}
       <div className="liens">

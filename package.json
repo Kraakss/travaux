@@ -15,7 +15,7 @@
     "lint": "node outils/lint/node_modules/eslint/bin/eslint.js -c outils/lint/eslint.config.js ."
   },
   "dependencies": {
-    "@fontsource/atkinson-hyperlegible": "^5.3.0",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
     "lucide-react": "^1.84.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -2,9 +2,12 @@
 import { deflateSync } from 'node:zlib'
 import { writeFileSync } from 'node:fs'
 
-// Identité de l'appli : jaune chantier #FFC21A (fond) et graphite #15171A (maison), comme src/styles.css et public/icon.svg
+// Identité de l'appli : jaune chantier #FFC21A (fond) et graphite chaud #1C1A17 (maison et graduation de mètre ruban),
+// comme src/styles.css et public/icon.svg
 const JAUNE = [255, 194, 26]
-const GRAPHITE = [21, 23, 26]
+const GRAPHITE = [28, 26, 23]
+// graduation sous la maison : 11 traits tous les 22 px, un long tous les 5 (dans la zone sûre des icônes « maskable »)
+const TRAITS = Array.from({ length: 11 }, (_, i) => ({ x: 143 + 22 * i, h: i % 5 === 0 ? 30 : 16 }))
 
 function dansPolygone(x, y, pts) {
   let dedans = false
@@ -22,6 +25,7 @@ function couleur(x, y) {
   // x, y dans un repère 512 x 512
   if (x >= 226 && x <= 286 && y >= 290 && y <= 370) return JAUNE
   if (dansPolygone(x, y, MAISON)) return GRAPHITE
+  if (TRAITS.some((t) => x >= t.x && x <= t.x + 6 && y >= 392 && y <= 392 + t.h)) return GRAPHITE
   return JAUNE
 }
 

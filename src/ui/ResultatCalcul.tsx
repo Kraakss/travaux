@@ -87,7 +87,7 @@ export function ResultatCalcul({ fiche, entrees, pertes, prix }: { fiche: Fiche;
       )}
       <div className="total">
         <span>Total TTC</span>
-        <strong>{fmtEuro(devis.total)}</strong>
+        <strong key={devis.total} className="chiffre">{fmtEuro(devis.total)}</strong>
       </div>
       {connues.length > 0 && (
         <p className="note">

@@ -493,3 +493,47 @@ plaques de plâtre » (146 pages) ; Siniat, carnet de pose « Comment réaliser 
 ## Fin (terminée)
 - `docs/produit.md` (plafond, note de hauteur, réserve carrelage, relevé de prix manuel), `CLAUDE.md` (60 lignes), ce document.
   Livraison : branche `calculs-prix-pc`, Pull Request, contrôles GitHub, fusion, déploiement, HTTP 200.
+
+# Mission du 02/12/2026 (2) : refonte graphique (visuel uniquement)
+
+Choix de Kevin : refonte complète (police, palette, icône), au lieu d'une simple finition. Aucun calcul, aucune donnée, aucun
+format de sauvegarde, aucun texte ni libellé modifié.
+
+## Phase 1 : système de design (terminée)
+- Jetons en tête de `src/styles.css` : couleurs (`light-dark()` : fond plâtre chaud #EFEDE8 / #141311, graphite chaud #1C1A17,
+  une seule couleur d'accent, le jaune chantier #FFC21A), couleurs d'état (ok, info, attention, neutre : 3 niveaux de fiabilité et
+  statuts de main-d'œuvre), espacements par 4 px (`--e-1` à `--e-6`), rayons (`--r-s` à `--r-plein`), ombres (`--ombre-1`, `-2`),
+  typographie (`--police`, tailles `--t-*`, graisses `--g-*`), durées (`--d-court` 150, `--d-moyen` 200, `--d-long` 250 ms).
+- Police variable auto-hébergée : `@fontsource-variable/atkinson-hyperlegible-next` (même famille, lisible, hors ligne via le
+  précache) ; ancienne `@fontsource/atkinson-hyperlegible` retirée. Chiffres tabulaires sur les montants et les quantités.
+- Zones tactiles : 48 px gardés (plus que les 44 px demandés). Choix : liens en couleur du texte, soulignés (une seule couleur
+  d'accent) ; focus graphite en clair, jaune en sombre.
+
+## Phase 2 : composants et écrans (terminée)
+- Tous les écrans passent par les classes communes (`.carte`, `.bouton`, `.champ`, `.resultat`, `.famille`, `.bande-total`…) :
+  cartes aérées avec ombre légère, champs de 56 px, bordures fines, barre du bas avec ombre, en-tête plus affirmé.
+- Élément marquant : bande du total, grands chiffres (2,5 rem) bordés d'une graduation de mètre ruban.
+- Carte de chantier (accueil) : le montant passe sous le nom quand la place manque (le nom tenait sur 6 lignes).
+- États vides : petit plan de pièce en SVG (pointillés, repères jaunes) derrière l'icône. Schémas : `currentColor`, déjà à la palette.
+- PDF : en-tête souligné de jaune, total bordé de jaune, police et chiffres tabulaires. Icône : graphite chaud et graduation sous la
+  maison (`scripts/gen-icons.mjs`, PNG régénérés) ; manifeste `theme_color` #1C1A17 ; `theme-color` clair et sombre dans index.html.
+
+## Phase 3 : animations (terminée)
+- Transition entre pages : View Transitions API (`src/ui/Transitions.tsx` : clics sur les liens internes, `flushSync`,
+  `HashRouter useTransitions={false}` ; HashRouter ne gère pas `viewTransition`), sinon fondu CSS (`.sans-vt`). Liens des feuilles
+  basses laissés au routeur (ils naviguent avec `replace` et `state`).
+- Appui sur les boutons (scale .97), cartes qui glissent en place, totaux qui remontent quand ils changent (clé React = valeur).
+- Choix : les cartes et les totaux n'animent **que transform** ; le fondu passe par la transition de page (une image de la page).
+  Raison : axe mesurait les contrastes pendant un fondu d'opacité et les trouvait trop faibles.
+- Tout est coupé avec `prefers-reduced-motion` (CSS et JS). Fluidité, émulation mobile, processeur ×4 : images de 4 à 6 ms en
+  moyenne, une seule image longue (60 à 70 ms) au rendu de la nouvelle page, aucune pendant les animations.
+
+## Phase 4 : vérification (terminée)
+- Captures 390 px, clair et sombre, avant et après : `docs/captures/avant`, `docs/captures/apres` (accueil, chantier, pièce,
+  fiche, devis, courses), MCP Playwright.
+- Corrigé après captures : carte de chantier trop serrée ; bande du total sombre confondue avec le bloc main-d'œuvre (fond plus
+  sombre et liseré) ; bouton collant descendu à 76 px (il cachait à moitié les boutons « porte en plus / en moins » : axe
+  target-size).
+- E2E : 13 réussis (axe WCAG 2.2 AA sans erreur grave ni critique, débordements 360/390/430 px clair et sombre). Aucun test modifié.
+- Taille : JS + CSS 641,9 → 648,9 ko (+1,1 %) ; tous les fichiers précachés 682 258 → 707 678 octets (+3,7 %, police latin-ext
+  comprise). Contrôles : 361 tests, lint (2 avertissements anciens), build.

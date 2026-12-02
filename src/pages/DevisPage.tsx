@@ -404,7 +404,7 @@ export function DevisPage() {
           <div className="bande-total">
             <div className="ligne">
               <span>{marge > 0 ? 'Total matériaux TTC' : 'Total TTC'}</span>
-              <strong>{fmtEuro(devis.total)}</strong>
+              <strong key={devis.total} className="chiffre">{fmtEuro(devis.total)}</strong>
             </div>
             <LignesMarge totaux={{ pourcent: marge, ...totaux }} />
           </div>
