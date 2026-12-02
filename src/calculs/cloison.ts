@@ -75,6 +75,7 @@ export function calculerCloison(e: EntreesCloison, pertes: Pertes): Resultat {
   const notes: string[] = []
   if (nbOuvertures(e.ouvertures) > 0)
     notes.push('Autour d’une porte, aucun joint de plaque ne doit se trouver à moins de 20 cm de l’huisserie : les plaques y sont découpées et font plus de chutes que la surface retirée.')
+  if (H > limite - 0.1) notes.push('Selon le système, la hauteur maximale peut être plus basse : vérifiez la notice du fabricant.')
   if (H > 3) notes.push('Au-delà de 3 m de haut, les joints horizontaux entre plaques demandent de la bande et de l’enduit en plus (non comptés).')
 
   return {

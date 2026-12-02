@@ -3,7 +3,7 @@
 ## L'appli
 PWA React + TypeScript (Vite) : matériaux des travaux de maison et devis TTC. Chantier → pièces → travaux (une fiche remplie).
 GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navigateur (localStorage `travaux:v1`). Produit : docs/produit.md.
-État (01/12/2026) : docs/avancement.md. Idées : docs/idees.md, docs/etude-concurrence.md (local, jamais commité).
+État (02/12/2026) : docs/avancement.md. Idées : docs/idees.md, docs/etude-concurrence.md (local, jamais commité).
 
 ## Où est quoi
 - `src/calculs/` : une fiche par fichier (31, dont finitions.ts et amenagements.ts), liste dans `index.ts` (`FICHES`, `GROUPES_FICHES`) ; outils `commun.ts` (`arrondiSup`, `nb`, `div`) ;
@@ -24,7 +24,7 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
 - `ajustements.ts` : `entreesEffectives` (difficulté ±5 points de perte, état des murs ×1,1 / ×0,7) AVANT les calculateurs.
 - `src/data/` : materiaux.ts (`VERSION_PRIX`, `comparables`), prix-sources.json, sources-formules.ts (lien, date, conditions, exclusions).
 - `scripts/maj-prix.mjs` : JSON-LD des fiches produits ; médiane ; contrôles (EUR, promotion, unité) ; `public/prix.json`,
-  `prix-historique.json`, `prix-diagnostic.json` (réécrit s'il change) ; workflows `deploy.yml` (contrôles complets puis Pages ; relance maj-prix : tests + build), `maj-prix.yml` (lundi), `codeql.yml` ; Dependabot mensuel.
+  `prix-historique.json`, `prix-diagnostic.json` (réécrit s'il change) ; workflows `deploy.yml` (contrôles complets puis Pages ; relance maj-prix : tests + build), `maj-prix.yml` (lundi, 403 depuis GitHub : relevé à la main sur le PC puis PR), `codeql.yml` ; Dependabot mensuel.
 
 ## Commandes
 - `npm test` (Vitest) ; `npm run lint` (ESLint isolé dans outils/lint, TypeScript 6) ; `npm run build` ; `npm run dev` ; `npm run prix` (PC) ; `npm run e2e` (Playwright, Chrome installé : parcours en
@@ -32,7 +32,7 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
 
 ## Règles du projet
 - Calculateurs purs testés ; fractions puis `arrondiSup` (1e-9) ; sable, gravillons, béton prêt, hérisson au 0,5 m³.
-  Formule modifiée : source lue en entier, test, `VERSION_CALCULS` + 1 (2 : placo SNIP). Propriétés (proprietes.test.ts) : plus de surface ou de perte ne réduit rien.
+  Formule modifiée : source lue en entier, test, `VERSION_CALCULS` + 1 (3 : plafond SNIP). Propriétés (proprietes.test.ts) : plus de surface ou de perte ne réduit rien.
 - Prix utilisateur JAMAIS écrasé (`migrerPrix`). Prix par défaut changés : incrémenter `version` de prix-sources.json.
 - 3 notions : prix de référence, votre prix magasin, prix payé. Référence « milieu de gamme » : médiane de 3 produits là où la gamme
   compte, sinon « produit de référence » ; premier prix en comparaison ; pots jamais de gammes mélangées (`formatsComparaison`).
