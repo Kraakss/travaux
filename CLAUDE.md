@@ -32,7 +32,7 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
 
 ## Règles du projet
 - Calculateurs purs testés ; fractions puis `arrondiSup` (1e-9) ; sable, gravillons, béton prêt, hérisson au 0,5 m³.
-  Formule modifiée : source lue en entier, test, `VERSION_CALCULS` + 1 (3 : plafond SNIP). Propriétés (proprietes.test.ts) : plus de surface ou de perte ne réduit rien.
+  Formule modifiée : source lue en entier, test, `VERSION_CALCULS` + 1 (4 : doublage, enduit SNIP). Propriétés (proprietes.test.ts) : plus de surface ou de perte ne réduit rien.
 - Prix utilisateur JAMAIS écrasé (`migrerPrix`). Prix par défaut changés : incrémenter `version` de prix-sources.json.
 - 3 notions : prix de référence, votre prix magasin, prix payé. Référence « milieu de gamme » : médiane de 3 produits là où la gamme
   compte, sinon « produit de référence » ; premier prix en comparaison ; pots jamais de gammes mélangées (`formatsComparaison`).

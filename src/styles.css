@@ -270,6 +270,7 @@ details.options .formulaire { border: 0; padding: 0 0 var(--e-3); background: no
   background: var(--bande-fond); color: var(--bande-texte); border-radius: var(--r-l);
   padding: calc(var(--e-5) + 6px) var(--e-4) var(--e-4); display: flex; flex-direction: column; gap: var(--e-3);
   box-shadow: var(--ombre-2), inset 0 0 0 1px light-dark(transparent, #35322d);
+  container-type: inline-size; /* le montant se règle sur la largeur de la bulle */
 }
 .bande-total::before {
   content: ''; position: absolute; inset: 0 0 auto; height: 14px; pointer-events: none;
@@ -279,7 +280,9 @@ details.options .formulaire { border: 0; padding: 0 0 var(--e-3); background: no
 }
 .bande-total .ligne { display: flex; align-items: baseline; justify-content: space-between; gap: var(--e-1) var(--e-3); flex-wrap: wrap; }
 .bande-total .ligne span { font-size: .95rem; }
-.bande-total .ligne strong { font-size: var(--t-total); font-weight: var(--g-titre); line-height: 1.05; letter-spacing: -.02em; color: var(--accent); }
+/* montant : réduit avec la largeur de la bulle (12 caractères, « 999 999,99 € », tiennent à 360 px), jamais sous 1,75 rem ;
+   au-delà, il passe à la ligne plutôt que d'être coupé */
+.bande-total .ligne strong { max-width: 100%; font-size: clamp(1.75rem, 12cqi, var(--t-total)); font-weight: var(--g-titre); line-height: 1.05; letter-spacing: -.02em; color: var(--accent); overflow-wrap: anywhere; }
 .bande-total .ligne.secondaire { padding-top: var(--e-2); border-top: 1px solid rgb(242 239 234 / .14); }
 .bande-total .ligne.secondaire + .ligne.secondaire { padding-top: 0; border-top: 0; }
 .bande-total .ligne.secondaire span { font-variant-numeric: tabular-nums; }
@@ -452,6 +455,8 @@ button.lien.libre { background: var(--surface-2); color: var(--discret); min-hei
    69 px = hauteur de la barre du menu (.onglets : 4 + 64 + 1) */
 .app.avec-pied { height: 100dvh; min-height: 0; padding-bottom: calc(69px + env(safe-area-inset-bottom)); }
 .app.avec-pied .contenu { min-height: 0; overflow-y: auto; padding-bottom: var(--e-4); }
+/* dans cette zone qui défile, aucun bloc ne rétrécit : la bulle du total (overflow: hidden) y était écrasée et son montant caché */
+.app.avec-pied .contenu > * { flex-shrink: 0; }
 .pied { flex: none; padding: var(--e-2) var(--e-4); background: var(--fond); }
 [hidden] { display: none !important; }
 .famille-menu { background: var(--surface); }

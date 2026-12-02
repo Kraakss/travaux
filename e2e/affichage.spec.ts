@@ -146,3 +146,31 @@ test('captures de contrôle', async ({ page }) => {
   await page.goto('pwa-512.png')
   await page.screenshot({ path: `${dossier}/4-icone.png` })
 })
+
+// Bulle du total de la pièce : à 360 px, un total long reste entier dans sa bulle après l'ouverture de la pièce
+// (la zone qui défile écrasait la bulle, qui masque son débordement, dès que la pièce avait plusieurs travaux)
+test('total long entièrement visible dans sa bulle à 360 px', async ({ page }) => {
+  const peinture = (i: number) => ({ id: `p${i}`, categorie: 'peinture', entrees: { longueur: 4.2, largeur: 3.1, hauteur: 2.5 } })
+  const etat = {
+    ...ETAT,
+    chantiers: [{ ...ETAT.chantiers[0], pieces: [{
+      id: 'h', nom: 'Hangar', dims: { longueur: 90, largeur: 90, hauteur: 2.5, portes: 0, fenetres: 0 }, liens: [],
+      travaux: [{ id: 'c1', categorie: 'carrelage', entrees: { longueur: 90, largeur: 90 } }, peinture(1), peinture(2), peinture(3)],
+    }] }],
+  }
+  await page.addInitScript((e) => localStorage.setItem('travaux:v1', e), JSON.stringify(etat))
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('#/chantier/c')
+  await page.locator('a[href="#/chantier/c/piece/h"]').click()
+  const montant = page.locator('.bande-total strong')
+  await expect(montant).toHaveText(/^\d{3}\s\d{3},\d{2}\s€$/)
+  await page.waitForTimeout(600) // fin des animations d'ouverture
+  const mesure = await page.evaluate(() => {
+    const b = document.querySelector('.bande-total')!
+    const rb = b.getBoundingClientRect()
+    const rs = b.querySelector('strong')!.getBoundingClientRect()
+    return { coupe: b.scrollHeight - b.clientHeight, dedans: rs.left >= rb.left && rs.right <= rb.right && rs.top >= rb.top && rs.bottom <= rb.bottom }
+  })
+  expect(mesure.coupe).toBeLessThanOrEqual(1)
+  expect(mesure.dedans).toBe(true)
+})
