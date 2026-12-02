@@ -22,9 +22,9 @@ export default defineConfig({
         scope: BASE,
         display: 'standalone',
         orientation: 'portrait',
-        // identité : graphite (barre et écran de lancement) et icône jaune chantier #FFC21A
-        background_color: '#15171a',
-        theme_color: '#15171a',
+        // identité : graphite chaud (écran de lancement) et icône jaune chantier #FFC21A ; barre du navigateur : index.html
+        background_color: '#1c1a17',
+        theme_color: '#1c1a17',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

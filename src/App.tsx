@@ -21,6 +21,7 @@ import { DepensesPage } from './pages/DepensesPage'
 import { PlusieursPiecesPage } from './pages/PlusieursPiecesPage'
 import { Introuvable } from './ui/Page'
 import { MiseAJour } from './ui/Alertes'
+import { TransitionsPages } from './ui/Transitions'
 
 export default function App() {
   const [intro, setIntro] = useState(() => !introVue())
@@ -34,7 +35,8 @@ export default function App() {
           }}
         />
       )}
-      <HashRouter>
+      <HashRouter useTransitions={false}>
+        <TransitionsPages />
         <MiseAJour />
         <Routes>
           <Route path="/" element={<Accueil />} />

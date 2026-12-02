@@ -46,9 +46,9 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
 - PWA en `registerType: 'prompt'` : bandeau « Mise à jour disponible », jamais pendant une saisie (`saisieEnCours`).
 
 ## Design (voir docs/design.md)
-- Variables CSS en tête de `src/styles.css` (`light-dark()`, `html[data-theme]`) ; jamais de couleur en dur ; un seul bouton jaune par écran.
-- Identité : jaune #FFC21A + graphite #15171A (maison de public/icon.svg, `scripts/gen-icons.mjs`, en-tête, manifest).
-- Composants `src/ui/Composants.tsx`, aides `aides.ts`, schémas `Illustrations.tsx` ; Lucide, aucun emoji, Atkinson ; cibles ≥ 48 px, AA, rien ne déborde à 360 px.
+- Jetons CSS en tête de `src/styles.css` (couleurs `light-dark()`, `html[data-theme]`, espaces, rayons, ombres, police, durées) ; jamais de couleur
+  en dur ; un seul bouton jaune par écran. Jaune #FFC21A, graphite chaud #1C1A17, fond plâtre ; icône avec graduation (`gen-icons.mjs`).
+- `ui/Composants.tsx`, `Illustrations.tsx` ; Lucide, Atkinson Next variable, cibles ≥ 48 px, AA, 360 px ; animations : transform seul, fondu par `Transitions.tsx`.
 
 ## Préférences de Kevin
 - Débutant complet : réponses simples, en français, sans jargon. Un seul gros prompt autonome, travailler seul jusqu'au bout.
