@@ -137,21 +137,49 @@ export function ecartBudget(prevu: number, depense: number): { euros: number; po
   return { euros: cent(depense - prevu), pourcent: prevu > 0 ? Math.round(((depense - prevu) / prevu) * 1000) / 10 : null }
 }
 
+/** Article coché de la liste de courses : le prix payé noté, sinon le prix estimé de ce qui restait à acheter (affiché « ≈ ») */
+export function achatCoche(l: LigneDevis, c: Pick<Chantier, 'payes' | 'stock'>): { montant: number; estime: boolean } {
+  const paye = c.payes?.[l.cle]
+  if (paye !== undefined) return { montant: paye, estime: false }
+  return { montant: cent(resteAAcheter(l.quantite, c.stock?.[l.cle]) * l.prixUnitaire), estime: true }
+}
+
 /**
- * Prévu / dépensé : une ligne par pièce (dépenses rattachées à la pièce), une ligne « sans pièce »
- * (dépenses non rattachées + prix payés dans la liste de courses), et le total (prévu = devis global).
+ * Prévu / dépensé, seule source de calcul des dépenses : une ligne par pièce (achats rattachés à la pièce), une ligne
+ * « sans pièce » (autres achats non rattachés + articles cochés de la liste de courses), et le total (prévu = devis
+ * global, marge comprise). Article coché : prix payé noté, sinon prix estimé ; décoché : rien n'est compté.
  */
-export function bilanDepenses(c: Chantier, pertes: Pertes, prix: Prix): { pieces: LigneBilan[]; horsPiece: LigneBilan; total: { prevu: number; depense: number }; totaux: Totaux } {
+export function bilanDepenses(c: Chantier, pertes: Pertes, prix: Prix): {
+  pieces: LigneBilan[]
+  horsPiece: LigneBilan
+  total: { prevu: number; depense: number }
+  totaux: Totaux
+  /** articles cochés : montant compté au prix payé, au prix estimé, et nombre d'articles estimés */
+  courses: { paye: number; estime: number; nbEstimes: number }
+} {
   const depenses = c.depenses ?? []
   const ids = new Set(c.pieces.map((p) => p.id))
   const somme = (l: Depense[]) => cent(l.reduce((s, d) => s + d.montant, 0))
-  const coches = new Set(c.coches ?? [])
-  const courses = cent(Object.entries(c.payes ?? {}).reduce((s, [cle, v]) => s + (coches.has(cle) ? v : 0), 0))
+  const devis = devisGlobal(c, pertes, prix)
+  const lignes = new Map(devis.familles.flatMap((f) => f.lignes).map((l) => [l.cle, l]))
+  const courses = { paye: 0, estime: 0, nbEstimes: 0 }
+  for (const cle of new Set(c.coches ?? [])) {
+    const l = lignes.get(cle)
+    // ligne disparue du devis : seul un prix payé noté compte encore
+    const a = l ? achatCoche(l, c) : { montant: c.payes?.[cle] ?? 0, estime: false }
+    if (a.estime) {
+      courses.estime += a.montant
+      courses.nbEstimes++
+    } else courses.paye += a.montant
+  }
+  courses.paye = cent(courses.paye)
+  courses.estime = cent(courses.estime)
+  const coursesTotal = cent(courses.paye + courses.estime)
   const pieces = c.pieces.map((p) => ({ id: p.id, nom: p.nom, prevu: totalPiece(p, pertes, prix), depense: somme(depenses.filter((d) => d.pieceId === p.id)) }))
-  const horsPiece = { id: '', nom: 'Sans pièce', prevu: null, depense: cent(somme(depenses.filter((d) => !d.pieceId || !ids.has(d.pieceId))) + courses) }
+  const horsPiece = { id: '', nom: 'Sans pièce', prevu: null, depense: cent(somme(depenses.filter((d) => !d.pieceId || !ids.has(d.pieceId))) + coursesTotal) }
   // prévu du chantier = matériaux + marge pour imprévus (les pièces restent sans marge : c'est une réserve du chantier)
-  const totaux = totauxChantier(c, pertes, prix)
-  return { pieces, horsPiece, total: { prevu: totaux.total, depense: cent(somme(depenses) + courses) }, totaux }
+  const totaux = totauxChantier(c, pertes, prix, devis)
+  return { pieces, horsPiece, total: { prevu: totaux.total, depense: cent(somme(depenses) + coursesTotal) }, totaux, courses }
 }
 
 /** Copie d'une pièce avec de nouveaux identifiants */

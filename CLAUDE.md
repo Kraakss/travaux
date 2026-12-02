@@ -16,9 +16,9 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
   sourcée/estimée/déduite/indicative, règle dans sources-formules « mo-… ») ; « Temps estimé » et « Coût si artisan TTC », à part.
 - Versions : `versions.ts` ; `travail.calcul` (date, `VERSION_CALCULS`, version et prix appliqués). Devis « Estimé le », bandeau
   « Prix mis à jour » (Recalculer / Garder = `chantier.garderPrix`, `prixDuChantier`). Sans `calcul` : calcul comme avant.
-- Chantier : `coches`, `payes`, `stock`, `formats`, `depenses`, `margeImprevus` (`totauxChantier` : tous les totaux du chantier, ligne
-  à part, jamais par pièce), `verifsMagasin` (`magasin.ts`). Prix utilisateur : `magasin` facultatif. `detail.ts` (annexe PDF), `express.ts` (estimation
-  rapide, 11 fiches ; « Affiner » = `EstimationFiche`, rien créé avant l'enregistrement), `texte.ts` + `ui/partage.ts`.
+- Chantier : `formats`, `margeImprevus` (`totauxChantier`, ligne à part, jamais par pièce), `verifsMagasin` (`magasin.ts`). Achats : un seul écran
+  Courses (`/depenses` y redirige) : `coches` + `payes` (coché sans prix = estimé « ≈ », `achatCoche`), `depenses` = autres achats, `stock` ;
+  dépensé = `bilanDepenses` seul. `detail.ts` (PDF), `express.ts` (« Affiner » = `EstimationFiche`, rien créé avant), `texte.ts` + `ui/partage.ts`.
 - Photos : IndexedDB `travaux-photos` (`photosStockage.ts`, JAMAIS localStorage). Pièce : `piece.ts` (`LIENS_FICHES`, `changerDimensions`,
   L/U/T, mur par mur, `formeLibre`) ; écran `DessinPiece.tsx`.
 - `ajustements.ts` : `entreesEffectives` (difficulté ±5 points de perte, état des murs ×1,1 / ×0,7) AVANT les calculateurs.
@@ -33,7 +33,7 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
 ## Règles du projet
 - Calculateurs purs testés ; fractions puis `arrondiSup` (1e-9) ; sable, gravillons, béton prêt, hérisson au 0,5 m³.
   Formule modifiée : source lue en entier, test, `VERSION_CALCULS` + 1 (4 : doublage, enduit SNIP). Propriétés (proprietes.test.ts) : plus de surface ou de perte ne réduit rien.
-- Prix utilisateur JAMAIS écrasé (`migrerPrix`). Prix par défaut changés : incrémenter `version` de prix-sources.json.
+- Prix utilisateur JAMAIS écrasé (`migrerPrix` ; `magasin` facultatif). Prix par défaut changés : incrémenter `version` de prix-sources.json.
 - 3 notions : prix de référence, votre prix magasin, prix payé. Référence « milieu de gamme » : médiane de 3 produits là où la gamme
   compte, sinon « produit de référence » ; premier prix en comparaison ; pots jamais de gammes mélangées (`formatsComparaison`).
 - Prix TTC, « releve » / « estime » ; `lot` = unités de l'appli par prix lu (audit.test.ts). « Prix à vérifier » : signalés, estimés, > 90 jours.

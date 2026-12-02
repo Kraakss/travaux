@@ -116,8 +116,8 @@ export function verificationsMagasin(c: Chantier, devis: Devis, prix: Record<str
     {
       id: 'tickets',
       titre: 'Garder les tickets de caisse',
-      detail: 'Notez ensuite le prix payé dans la liste de courses ou les dépenses.',
-      lien: { vers: `/chantier/${c.id}/depenses`, texte: 'Dépenses' },
+      detail: 'Notez ensuite le prix payé dans la liste de courses, ou en « autre achat ».',
+      lien: { vers: `/chantier/${c.id}/courses`, texte: 'Courses' },
       origine: 'rappel',
     },
   )

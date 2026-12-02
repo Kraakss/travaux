@@ -149,8 +149,11 @@ svg { flex: none; }
 .liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-3); }
 .carte { display: flex; align-items: center; gap: var(--e-1); background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-m); padding: var(--e-2); box-shadow: var(--ombre-1); }
 .carte-lien { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--e-3); padding: var(--e-2); min-height: 64px; border-radius: var(--r-s); text-decoration: none; color: inherit; }
-.carte-lien .textes { display: flex; flex-direction: column; gap: var(--e-1); min-width: 0; }
-.carte-lien strong { font-size: 1.08rem; line-height: 1.25; overflow-wrap: anywhere; }
+.carte-lien { flex-wrap: wrap; row-gap: var(--e-1); }
+/* noms : retour à la ligne entre deux mots, jamais au milieu : le texte réserve au moins son mot le plus long (min-content) ;
+   si le montant ne tient plus à côté, il passe dessous ; seul un mot plus large que toute la carte serait coupé */
+.carte-lien .textes { display: flex; flex-direction: column; gap: var(--e-1); flex: 1 1 min-content; min-width: 0; }
+.carte-lien strong { font-size: 1.08rem; line-height: 1.25; overflow-wrap: break-word; }
 .carte-lien small { color: var(--discret); font-size: .9rem; }
 .carte-lien .montant { margin-left: auto; font-weight: var(--g-titre); font-size: 1.1rem; white-space: nowrap; }
 /* carte de chantier (accueil) : le montant passe sous le nom quand la place manque */
@@ -509,6 +512,7 @@ button.lien.libre { background: var(--surface-2); color: var(--discret); min-hei
 .mini-jauge .rempli.depasse { background: var(--orange); }
 .tableau-bord { flex: 1; }
 .bilan { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-l); padding: var(--e-4); box-shadow: var(--ombre-1); }
+.par-piece .groupe { padding-bottom: var(--e-3); }
 .ligne-bilan { display: flex; flex-direction: column; gap: var(--e-2); padding: var(--e-3) 0; border-top: 1px solid var(--trait); }
 .ligne-bilan:first-child { border-top: 0; }
 .ligne-bilan strong.nom { font-size: 1.02rem; }
