@@ -109,7 +109,7 @@ export function Recherche({ valeur, onChange, placeholder }: { valeur: string; o
   )
 }
 
-/** Onglets d'un chantier : pièces et dépenses */
+/** Onglets d'un chantier : pièces et courses (achats : liste de courses et autres achats) */
 export function OngletsChantier({ cid }: { cid: string }) {
   const classe = ({ isActive }: { isActive: boolean }) => (isActive ? 'segment actif' : 'segment')
   return (
@@ -117,8 +117,8 @@ export function OngletsChantier({ cid }: { cid: string }) {
       <NavLink to={`/chantier/${cid}`} end className={classe}>
         Pièces
       </NavLink>
-      <NavLink to={`/chantier/${cid}/depenses`} className={classe}>
-        Dépenses
+      <NavLink to={`/chantier/${cid}/courses`} className={classe}>
+        Courses
       </NavLink>
     </nav>
   )

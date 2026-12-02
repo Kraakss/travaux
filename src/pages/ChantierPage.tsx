@@ -4,8 +4,8 @@ import { useMemo } from 'react'
 import { Copy, CopyPlus, DoorOpen, Trash2 } from 'lucide-react'
 import { useStore } from '../store'
 import { Page, AjoutNom, Introuvable } from '../ui/Page'
-import { BandeTotal, OngletsChantier, Vide } from '../ui/Composants'
-import { totalPiece, totauxChantier } from '../calculs/chantier'
+import { BandeTotal, Jauge, OngletsChantier, Vide } from '../ui/Composants'
+import { bilanDepenses, totalPiece } from '../calculs/chantier'
 import { fmtEuro, fmtNombre } from '../calculs/format'
 import { deriverPiece, DIMENSIONS_VIDES } from '../calculs/piece'
 
@@ -13,11 +13,13 @@ export function ChantierPage() {
   const { cid } = useParams()
   const { etat, prixMap, ajouterPiece, supprimerPiece, dupliquerPiece } = useStore()
   const chantier = etat.chantiers.find((c) => c.id === cid)
-  const totaux = useMemo(
-    () => (chantier ? totauxChantier(chantier, etat.pertes, prixDuChantier(chantier, prixMap)) : null),
+  // une seule source pour le total et le dépensé : bilanDepenses (prévu = total marge comprise)
+  const bilan = useMemo(
+    () => (chantier ? bilanDepenses(chantier, etat.pertes, prixDuChantier(chantier, prixMap)) : null),
     [chantier, etat.pertes, prixMap],
   )
-  if (!chantier || !totaux) return <Introuvable quoi="Ce chantier" />
+  if (!chantier || !bilan) return <Introuvable quoi="Ce chantier" />
+  const totaux = bilan.totaux
   const ajout = (
     <AjoutNom label="Nom de la nouvelle pièce" placeholder="ex. Salon, Cuisine…" bouton="Ajouter" onAjout={(nom) => ajouterPiece(chantier.id, nom)} />
   )
@@ -26,6 +28,11 @@ export function ChantierPage() {
     <Page titre={chantier.nom} retour="/">
       <OngletsChantier cid={chantier.id} />
       <BandeTotal libelle="Total du chantier TTC" total={totaux.materiaux} totaux={totaux} cid={chantier.id} />
+      {(bilan.total.prevu > 0 || bilan.total.depense > 0) && (
+        <section className="bilan depense-chantier" aria-label="Dépensé sur le total du chantier">
+          <Jauge prevu={bilan.total.prevu} depense={bilan.total.depense} />
+        </section>
+      )}
 
       <h2 className="titre-section">Pièces</h2>
       {chantier.pieces.length === 0 ? (

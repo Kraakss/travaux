@@ -575,3 +575,37 @@ format de sauvegarde, aucun texte ni libellé modifié.
   bande = 707 px, bas de la bande = haut du menu ; écran raccourci à 420 px avec un champ en saisie : le champ reste visible, le
   bouton ouvre la feuille. E2E : 13 réussis (axe sans erreur grave). Les autres écrans gardent leur bouton collant.
 - Contrôles : 365 tests, lint (2 avertissements anciens), build.
+
+## Livraison du 03/12/2026
+- **PR n° 15** (doublage 1,73 m/m², enduit du plafond, bouton « Ajouter un travail » dans sa bande) : contrôles verts, fusion,
+  déploiement, HTTP 200, 365 tests.
+- **PR n° 16** (bulle du total) : cause, la zone qui défile de l'écran de la pièce (PR n° 15) rétrécissait la bulle du total, seul
+  bloc qui masque son débordement (graduation) : 178 → 46 px, montant caché. Correction : `flex-shrink: 0` dans cette zone ;
+  montant des bulles réglé sur leur largeur (1,75 à 2,5 rem), passage à la ligne plutôt que coupure. Test E2E (total long entier à
+  360 px, échoue sans la correction). Contrôles verts, fusion, déploiement, HTTP 200, 365 tests. CLAUDE.md : version des calculs 4.
+
+# Mission du 03/12/2026 (2) : Dépenses et Courses réunies
+
+- **Un seul écran d'achats, « Courses »** : l'onglet Dépenses du chantier devient « Courses » ; `#/chantier/…/depenses` redirige
+  vers Courses (`Navigate`, `replace`) ; `DepensesPage.tsx` supprimé (son formulaire passe dans `CoursesPage.tsx`). Données
+  inchangées (`coches`, `payes`, `depenses`, `stock`), `FORMAT_SAUVEGARDE` inchangé : rien n'est perdu ni converti.
+- **Article coché** : le champ « Prix payé » s'affiche aussitôt, avec le prix estimé en indication. Sans prix saisi, la ligne
+  compte au prix estimé (ce qui restait à acheter, stock déduit), affichée « ≈ » ; prix saisi : ce montant compte ; décoché : rien
+  ne compte. Choix : pas d'ouverture du clavier à chaque coche (on coche souvent plusieurs articles en magasin) ; le prix noté est
+  gardé quand on décoche (il revient si on recoche), sans être compté.
+- **Autres achats** : bouton « Ajouter un autre achat » (formulaire de l'ancien écran Dépenses : montant, quoi, magasin, date,
+  pièce), liste avec suppression ; les dépenses existantes y apparaissent.
+- **Écran Courses** : en haut, reste à acheter et dépensé (« ≈ » si des prix estimés sont compris) ; en bas, « Par pièce »
+  repliable avec les jauges.
+- **Chantier** : sous le total, la jauge « dépensés sur … prévus » (composant `Jauge` tel quel : prévu = total marge comprise ;
+  orange au-delà de 100 %, barre plafonnée, elle ne dépasse jamais).
+- **Une seule source** : `bilanDepenses` (+ `achatCoche`) ; accueil, chantier, Courses et PDF lisent la même valeur.
+  Changement voulu : un article coché sans prix compte désormais au prix estimé (avant : 0 €). Un prix payé d'une ligne disparue
+  du devis reste compté, comme avant.
+- **Noms de travaux** : retour à la ligne entre deux mots (`overflow-wrap: break-word`, texte d'au moins son mot le plus long) ; si
+  le montant ne tient plus à côté, il passe dessous. « Avant d'aller au magasin » : le rappel des tickets mène à Courses.
+- `docs/captures/bulle` supprimé du dépôt.
+- Tests : `courses-depenses.test.ts` (6 : coché sans prix, stock déduit, coché avec prix, décoché, autre achat, dépassement) ;
+  E2E du parcours, étape 7 adaptée (onglet « Courses » au lieu de « Dépenses », bouton « Ajouter un autre achat ») ; l'écran
+  `#/chantier/c/depenses` des tests d'affichage et d'axe passe désormais par la redirection. Contrôles : 371 tests, lint, build,
+  14 E2E.

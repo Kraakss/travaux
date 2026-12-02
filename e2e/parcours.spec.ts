@@ -83,10 +83,10 @@ async function parcours(page: Page, nom: string) {
   await expect(page.getByRole('checkbox', { name: /Prévoir le transport/ })).toBeChecked()
   await expect(page.getByText('1 sur')).toBeVisible()
 
-  // 7. dépenses
+  // 7. dépenses, réunies avec la liste de courses : onglet « Courses » du chantier, puis « Ajouter un autre achat »
   await page.goto(page.url().replace(/\/magasin$/, ''))
-  await page.getByRole('link', { name: 'Dépenses' }).click()
-  await page.getByRole('button', { name: 'Ajouter une dépense' }).click()
+  await page.locator('.onglets-chantier').getByRole('link', { name: 'Courses' }).click()
+  await page.getByRole('button', { name: 'Ajouter un autre achat' }).click()
   const feuille = page.getByRole('dialog')
   await feuille.getByRole('textbox').first().fill('50')
   await feuille.getByPlaceholder('ex. Carrelage, colle, outils…').fill('Peinture')

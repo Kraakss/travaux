@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { HashRouter, Route, Routes } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Introduction } from './ui/Introduction'
 import { introVue, marquerIntro } from './ui/affichage'
 import { StoreProvider } from './store'
@@ -17,7 +17,6 @@ import { EstimationFiche } from './pages/EstimationFiche'
 import { DonneesPage } from './pages/DonneesPage'
 import { MainOeuvrePage } from './pages/MainOeuvrePage'
 import { VerifierPrixPage } from './pages/VerifierPrixPage'
-import { DepensesPage } from './pages/DepensesPage'
 import { PlusieursPiecesPage } from './pages/PlusieursPiecesPage'
 import { Introuvable } from './ui/Page'
 import { MiseAJour } from './ui/Alertes'
@@ -44,7 +43,8 @@ export default function App() {
           <Route path="/chantier/:cid/devis" element={<DevisPage />} />
           <Route path="/chantier/:cid/courses" element={<CoursesPage />} />
           <Route path="/chantier/:cid/magasin" element={<MagasinPage />} />
-          <Route path="/chantier/:cid/depenses" element={<DepensesPage />} />
+          {/* ancien écran Dépenses : réuni avec la liste de courses */}
+          <Route path="/chantier/:cid/depenses" element={<Navigate to="../courses" relative="path" replace />} />
           <Route path="/chantier/:cid/piece/:pid" element={<PiecePage />} />
           <Route path="/chantier/:cid/plusieurs" element={<PlusieursPiecesPage />} />
           <Route path="/chantier/:cid/plusieurs/:cat" element={<PlusieursPiecesPage />} />
