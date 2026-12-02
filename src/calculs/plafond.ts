@@ -7,6 +7,9 @@ import {
 export const ECART_SUSPENTES = 1.2
 /** Bande à joint (ml par m² de plafond) : SNIP fiche n° 18 (2025), plafond sur fourrures, périphérie et 5 % de chutes compris */
 export const BANDE_PLAFOND = 1.58
+/** Enduit à joint (kg par m² de plafond, une face, plaques de 1200 mm) : SNIP fiche n° 18 (2025), « 350 g/m² par face » en poudre,
+ *  « 450 g/m² par face » pour les enduits prêts à l'emploi (en pâte) */
+export const ENDUIT_PLAFOND_KG = { poudre: 0.35, pate: 0.45 }
 
 export interface EntreesPlafond {
   longueur: number | null
@@ -44,7 +47,7 @@ export function calculerPlafond(e: EntreesPlafond, pertes: Pertes): Resultat {
     { materiauId: 'rail-rive', quantite: perimetre / 3 },
     { materiauId: 'vis-25', quantite: (Sm * 10) / 1000 },
     { materiauId: 'bande-joint', quantite: (S * BANDE_PLAFOND) / 150 },
-    { materiauId: e.enduit === 'pate' ? 'enduit-pate' : 'enduit-poudre', quantite: (S * 0.5) / 25 },
+    { materiauId: e.enduit === 'pate' ? 'enduit-pate' : 'enduit-poudre', quantite: (S * ENDUIT_PLAFOND_KG[e.enduit === 'pate' ? 'pate' : 'poudre']) / 25 },
   ]
   if (e.isolant) lignes.push({ materiauId: 'isolant-rouleau', quantite: Sm / 9 })
 

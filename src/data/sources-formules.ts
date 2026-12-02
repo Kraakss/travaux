@@ -76,7 +76,12 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   },
   {
     id: 'enduit', fiche: 'Plafond placo', ratio: 'Enduit à joint',
-    valeur: '0,3 à 0,5 kg par m² (on retient 0,5 kg, côté prudent)', source: 'Fiches techniques des enduits à joint (fabricants)', statut: 'verifie',
+    valeur: 'En poudre : 0,35 kg par m² ; en pâte (prêt à l’emploi) : 0,45 kg par m². Corrigé le 03/12/2026 (avant : 0,5 kg par m² pour les deux)',
+    source: 'SNIP, fiche conseil n° 18 (version 2025), lue en entier le 03/12/2026 : « 350 g/m² par face pour les enduits en poudre », « 450 g/m² par face pour les enduits prêts à l’emploi » (plaques de 1200 mm) ; un plafond n’a qu’une face',
+    statut: 'verifie',
+    lien: 'https://www.lesindustriesduplatre.org/wp-content/uploads/2025/03/SNIP-FICHE-CONSEIL-18-VERSIONS-2025_V6-13fevrier.pdf', date: '2026-12-03',
+    conditions: 'Plaques de 1200 mm de large, joints avec bande papier',
+    exclusions: 'Plaques de 900 mm (SNIP : 425 g/m² en poudre, 600 g/m² en pâte)',
   },
   {
     id: 'bande-cloison', fiche: 'Cloison placo', ratio: 'Bande à joint',
@@ -218,6 +223,15 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   {
     id: 'fourrures-060', fiche: 'Doublage sur ossature', ratio: 'Fourrures F530 tous les 0,60 m',
     valeur: 'colonnes = L / 0,60 arrondi au supérieur + 1 ; appuis intermédiaires tous les 1,35 m', source: 'DTU 25.41 (ouvrages en plaques de plâtre) et guides des fabricants d’ossatures', statut: 'verifie',
+  },
+  {
+    id: 'bande-doublage-ossature', fiche: 'Doublage sur ossature', ratio: 'Bande à joint',
+    valeur: '1,73 m par m² de doublage. Corrigé le 03/12/2026 (avant : 1,4 m par m²)',
+    source: 'SNIP, fiche conseil n° 18 « Ouvrages en plaques de plâtre : quantitatifs estimés de produits » (version 2025), lue en entier le 03/12/2026 : contre-cloison sur fourrure avec appui intermédiaire, plaques de 1200 mm, parement simple ou double, entraxe 40 ou 60 cm, bande à joint 1,73 ml/m² (contre-cloison de 4 × 2,50 m, 5 % de chutes compris)',
+    statut: 'verifie',
+    lien: 'https://www.lesindustriesduplatre.org/wp-content/uploads/2025/03/SNIP-FICHE-CONSEIL-18-VERSIONS-2025_V6-13fevrier.pdf', date: '2026-12-03',
+    conditions: 'Doublage sur fourrures F530 et appuis intermédiaires, plaques BA13 de 1200 mm toute hauteur, partie courante',
+    exclusions: 'Au-delà de 3 m de haut, un joint horizontal en plus (non compté) ; angles et menuiseries (non comptés par la fiche SNIP) ; plaques de 900 mm (SNIP : 1,93 ml/m²)',
   },
   {
     id: 'laine-verre-doublage', fiche: 'Doublage sur ossature', ratio: 'Laine de verre, vis, résistance thermique',

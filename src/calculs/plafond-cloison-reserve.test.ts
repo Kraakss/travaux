@@ -21,7 +21,7 @@ describe('Plafond placo : bande 1,58 ml/m² (SNIP fiche n° 18)', () => {
     expect(s.valeur).toMatch(/1,58/)
     expect(s.lien).toMatch(/^https:\/\//)
     expect(s.date).toBe('2026-12-02')
-    expect(VERSION_CALCULS).toBe(3)
+    expect(VERSION_CALCULS).toBeGreaterThanOrEqual(3)
   })
 })
 

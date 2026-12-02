@@ -448,6 +448,11 @@ button.lien.libre { background: var(--surface-2); color: var(--discret); min-hei
 .collant-bas { position: sticky; bottom: 72px; z-index: 5; padding-top: var(--e-2); background: linear-gradient(transparent, var(--fond) 30%); pointer-events: none; }
 /* le dégradé laisse passer les appuis vers ce qu'il recouvre ; seul le bouton reste cliquable */
 .collant-bas > * { pointer-events: auto; }
+/* bande réservée en bas de l'écran (écran de la pièce) : la page défile au-dessus, le bouton ne cache jamais rien ;
+   69 px = hauteur de la barre du menu (.onglets : 4 + 64 + 1) */
+.app.avec-pied { height: 100dvh; min-height: 0; padding-bottom: calc(69px + env(safe-area-inset-bottom)); }
+.app.avec-pied .contenu { min-height: 0; overflow-y: auto; padding-bottom: var(--e-4); }
+.pied { flex: none; padding: var(--e-2) var(--e-4); background: var(--fond); }
 [hidden] { display: none !important; }
 .famille-menu { background: var(--surface); }
 .liste-prix.rangee { padding-bottom: var(--e-3); }

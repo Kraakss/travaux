@@ -77,6 +77,9 @@ export interface EntreesDoublageOssature {
 }
 
 export const R_LAINE: Record<string, number> = { '100': 3.15, '120': 3.75, '140': 4.4 }
+/** Bande à joint (ml par m² de doublage) : SNIP fiche n° 18 (2025), contre-cloison sur fourrure avec appui intermédiaire,
+ *  plaques de 1200 mm, simple ou double peau, moins de 3 m de haut, 5 % de chutes compris */
+export const BANDE_DOUBLAGE_OSSATURE = 1.73
 
 export function calculerDoublageOssature(e: EntreesDoublageOssature, _pertes?: Pertes): Resultat {
   const L = nb(e.longueur), H = nb(e.hauteur)
@@ -96,7 +99,7 @@ export function calculerDoublageOssature(e: EntreesDoublageOssature, _pertes?: P
     { materiauId: `laine-verre-${ep}`, quantite: Sm / 3.24 },
     { materiauId: 'plaque-standard-250', quantite: Sm / 3 },
     { materiauId: 'vis-25', quantite: (Sm * 15) / 1000 },
-    { materiauId: 'bande-joint', quantite: (S * 1.4) / 150 },
+    { materiauId: 'bande-joint', quantite: (S * BANDE_DOUBLAGE_OSSATURE) / 150 },
     { materiauId: 'enduit-poudre', quantite: (S * 0.5) / 25 },
   ]
   return {
