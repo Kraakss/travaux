@@ -201,7 +201,7 @@ export function PiecePage() {
   )
 
   return (
-    <Page titre={piece.nom} retour={`/chantier/${chantier.id}`}>
+    <Page titre={piece.nom} retour={`/chantier/${chantier.id}`} pied={piece.travaux.length > 0 ? boutonAjout : undefined}>
       <DimensionsPiece dims={{ ...DIMENSIONS_VIDES, ...piece.dims }} onChange={(d) => modifierDimensions(chantier.id, piece.id, d)} />
       <BandeTotal libelle="Cette pièce, TTC" total={totalPiece(piece, etat.pertes, prixDuChantier(chantier, prixMap))} cid={chantier.id} />
 
@@ -243,7 +243,6 @@ export function PiecePage() {
               )
             })}
           </ul>
-          <div className="collant-bas">{boutonAjout}</div>
         </>
       )}
 

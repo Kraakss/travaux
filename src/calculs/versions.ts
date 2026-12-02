@@ -5,7 +5,7 @@ import { resultatTravail, type Chantier, type Travail } from './chantier'
 import type { Pertes } from './commun'
 
 /** À incrémenter quand une formule de calcul change (les anciens travaux gardent leur numéro). */
-export const VERSION_CALCULS = 3 // 2 : cloison placo, bande et enduit par m² de parement (SNIP fiche n° 18), 01/12/2026 ; 3 : bande du plafond placo 1,58 ml/m² (SNIP), 02/12/2026
+export const VERSION_CALCULS = 4 // 2 : cloison placo, bande et enduit par m² de parement (SNIP fiche n° 18), 01/12/2026 ; 3 : bande du plafond placo 1,58 ml/m² (SNIP), 02/12/2026 ; 4 : bande du doublage sur ossature 1,73 ml/m², enduit du plafond 0,35 / 0,45 kg/m² (SNIP), 03/12/2026
 
 export interface Calcul {
   /** Date ISO de l'estimation */

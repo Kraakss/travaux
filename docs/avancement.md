@@ -539,3 +539,39 @@ format de sauvegarde, aucun texte ni libellé modifié.
 - E2E : 13 réussis (axe WCAG 2.2 AA sans erreur grave ni critique, débordements 360/390/430 px clair et sombre). Aucun test modifié.
 - Taille : JS + CSS 641,9 → 648,9 ko (+1,1 %) ; tous les fichiers précachés 682 258 → 707 678 octets (+3,7 %, police latin-ext
   comprise). Contrôles : 361 tests, lint (2 avertissements anciens), build.
+
+## Livraison des deux missions du 02/12/2026
+- **PR n° 13** (plafond 1,58 m/m², notes cloison et carrelage, relevé de prix depuis le PC) : à l'ouverture, **panne de GitHub
+  Actions** (« major outage » sur githubstatus.com), aucun contrôle lancé pendant environ 30 minutes. Attente sans fusion ;
+  contrôles relancés par GitHub à la fin de la panne, tous verts, puis fusion, déploiement réussi, HTTP 200, `main` à jour,
+  361 tests.
+- **PR n° 14** (refonte graphique) : premier passage refusé par GitHub (axe target-size : « Une porte de moins / de plus » à
+  moitié cachés par le bouton collant ; la mise en page sous Linux diffère de quelques pixels de celle du PC). Corrigé (résumé de
+  la pièce sur une ligne, tuiles de forme de 56 px, bouton collant à 72 px), contrôles verts, fusion, déploiement réussi,
+  HTTP 200, `main` à jour, 361 tests.
+
+# Mission du 03/12/2026 : doublage et enduit du plafond (SNIP), bouton « Ajouter un travail »
+
+## Calculs (terminé)
+- Source relue en entier (Firecrawl, 03/12/2026) : SNIP, fiche conseil n° 18 (version 2025).
+- **Doublage sur ossature, bande à joint : 1,4 → 1,73 m par m².** Même cas que la fiche : contre-cloison sur fourrure avec appui
+  intermédiaire, plaques de 1200 mm, entraxe 60 cm, simple peau, moins de 3 m de haut (1,73 dans les 4 colonnes, 5 % de chutes
+  compris). `BANDE_DOUBLAGE_OSSATURE` (doublage.ts). Exemple : mur 4 × 2,5 m, 14 → 17,3 m de bande (toujours 1 rouleau).
+- **Plafond placo, enduit : 0,5 → 0,35 kg/m² en poudre, 0,45 kg/m² en pâte.** La fiche donne 350 g/m² par face en poudre et
+  450 g/m² pour les enduits prêts à l'emploi (plaques de 1200 mm) ; un plafond n'a qu'une face. Choix : la demande disait 0,35
+  pour l'enduit du plafond, mais la source donne 0,45 pour la pâte ; appliquer 0,35 à la pâte la contredirait.
+  `ENDUIT_PLAFOND_KG` (plafond.ts). Exemple : plafond 5 × 4 m, 10 → 7 kg en poudre, 10 → 9 kg en pâte.
+- Non changé (hors demande) : enduit du doublage sur ossature (0,5 kg/m²), bande du doublage collé (1,75 m/m², hors fiche SNIP).
+- « Sources des calculs » : `enduit` réécrite, `bande-doublage-ossature` ajoutée (lien, date, conditions, exclusions).
+  `VERSION_CALCULS` 3 → 4 (les anciens travaux sont signalés et peuvent être recalculés).
+- Tests : `doublage-plafond-snip.test.ts` (4) ; test de version de la mission précédente passé de « = 3 » à « ≥ 3 ».
+
+## Bouton « Ajouter un travail » (terminé)
+- Choix de Kevin : zone réservée, à condition de garder le retour en haut au changement d'écran, les tests E2E et l'affichage
+  clavier ouvert (sinon : bouton dans la page).
+- Écran de la pièce seulement : le bouton a sa propre bande en bas de l'écran, au-dessus du menu (`Page` : propriété `pied`,
+  classes `.avec-pied` et `.pied`) ; la page défile au-dessus et ne passe jamais dessous. Apparence du bouton inchangée.
+- Vérifié (test temporaire, non gardé) : arrivée sur la pièce et retour d'une fiche en haut de page ; bas du contenu = haut de la
+  bande = 707 px, bas de la bande = haut du menu ; écran raccourci à 420 px avec un champ en saisie : le champ reste visible, le
+  bouton ouvre la feuille. E2E : 13 réussis (axe sans erreur grave). Les autres écrans gardent leur bouton collant.
+- Contrôles : 365 tests, lint (2 avertissements anciens), build.

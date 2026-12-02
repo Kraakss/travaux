@@ -10,9 +10,10 @@ const ONGLETS = [
   { to: '/reglages', nom: 'Réglages', Icone: Settings, end: false },
 ]
 
-export function Page({ titre, retour, children, actions }: { titre: string; retour?: string; children: ReactNode; actions?: ReactNode }) {
+/** `pied` : action gardée en bas de l'écran dans sa propre bande ; la page défile au-dessus et ne passe jamais dessous */
+export function Page({ titre, retour, children, actions, pied }: { titre: string; retour?: string; children: ReactNode; actions?: ReactNode; pied?: ReactNode }) {
   return (
-    <div className="app">
+    <div className={pied ? 'app avec-pied' : 'app'}>
       <header className="entete no-print">
         {retour ? (
           <Link to={retour} className="bouton icone" aria-label="Retour">
@@ -33,6 +34,7 @@ export function Page({ titre, retour, children, actions }: { titre: string; reto
         <AlerteStockage />
         {children}
       </main>
+      {pied && <div className="pied no-print">{pied}</div>}
       <nav className="onglets no-print" aria-label="Menu principal">
         {ONGLETS.map(({ to, nom, Icone, end }) => (
           <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? 'actif' : '')}>
