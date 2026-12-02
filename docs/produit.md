@@ -58,6 +58,7 @@ Particulier débutant ou bricoleur régulier, sur téléphone, en intérieur com
   - Ne sont pas appliqués, mais signalés : une variation de plus de 25 %, une promotion, une unité différente.
   - Une devise autre que l'euro est refusée.
   - Le diagnostic est publié à chaque passage.
+  - Depuis GitHub, Brico Dépôt refuse l'accès (403) : le relevé se lance à la main depuis le PC (`npm run prix`), puis passe par une PR.
 - **Prix de l'utilisateur** : jamais écrasé.
 - **Prix du devis** : le devis garde la date de l'estimation. Si les prix changent, l'utilisateur choisit Recalculer ou Garder.
 - **Enseignes** : Leroy Merlin interdit l'extraction et Castorama bloque : ils ne sont jamais lus. Brico Dépôt : prix du dépôt affiché par défaut (Artigues).
@@ -68,7 +69,9 @@ Particulier débutant ou bricoleur régulier, sur téléphone, en intérieur com
 - Comprise dans tous les totaux du chantier (devis, accueil, en-tête du chantier, dépenses prévues, total avec main-d'œuvre, PDF),
   toujours sur une ligne libellée ; les montants par pièce restent sans marge.
 
-## Quantités de placo (cloison)
+## Quantités de placo et de carrelage
 - Bande et enduit comptés par m² de parement visible (la plaque intérieure d'un double parement n'est pas jointée) : SNIP fiche n° 18,
   guide Placo. Aucun rail ajouté au droit des portes (rail bas interrompu, rail en imposte). Les chutes autour des portes ne sont
-  pas calculées : la fiche le dit.
+  pas calculées : la fiche le dit. Plafond : bande 1,58 m par m² (SNIP). Hauteur près de la limite : la fiche rappelle de
+  vérifier la notice du fabricant (selon le système, la limite peut être plus basse).
+- Carrelage : conseil d'une réserve de 5 à 10 % (fabricant Keope), affiché sans changer les quantités.

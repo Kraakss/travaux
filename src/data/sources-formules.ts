@@ -67,8 +67,12 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   },
   {
     id: 'bande-14', fiche: 'Plafond placo', ratio: 'Bande à joint',
-    valeur: '1,4 m par m² de plaque. À vérifier : la fiche SNIP n° 18 (2025) donne 1,58 ml/m² pour un plafond de 8 × 10 m sur fourrures, périphérie comprise',
-    source: 'Guides de pose et fiches produits des fabricants', statut: 'verifie',
+    valeur: '1,58 m par m² de plafond. Corrigé le 02/12/2026 (avant : 1,4 m par m² de plaque)',
+    source: 'SNIP (Les industries du plâtre), fiche conseil n° 18 « Ouvrages en plaques de plâtre : quantitatifs estimés de produits » (version 2025), lue en entier le 02/12/2026 : plafond sur fourrures, parement simple ou double, entraxe 50 ou 60 cm, bande à joint 1,58 ml/m², plaques de 3 m × 1200 ou 900 mm, bandes sur toute la périphérie, 5 % de chutes compris',
+    statut: 'verifie',
+    lien: 'https://www.lesindustriesduplatre.org/wp-content/uploads/2025/03/SNIP-FICHE-CONSEIL-18-VERSIONS-2025_V6-13fevrier.pdf', date: '2026-12-02',
+    conditions: 'Plafond sur fourrures, plaques BA13, partie courante (calcul SNIP sur un plafond de 8 × 10 m)',
+    exclusions: 'Petite pièce : la périphérie pèse plus, il peut falloir un peu plus de bande ; plaques de 2,40 ou 2,50 m : plus de joints en bout',
   },
   {
     id: 'enduit', fiche: 'Plafond placo', ratio: 'Enduit à joint',
@@ -113,7 +117,7 @@ export const SOURCES_FORMULES: SourceFormule[] = [
     id: 'hauteurs-cloisons', fiche: 'Cloison placo', ratio: 'Hauteurs limites des cloisons sur ossature M48',
     valeur: 'Simple parement : 2,50 m (entraxe 0,60) ou 2,80 m (0,40) ; doublés 3,05 m ou 3,45 m. Double parement : 3,00 m ou 3,45 m ; doublés 3,75 m ou 4,15 m',
     source: 'DTU 25.41 / tableaux des fabricants (cloisons sur ossature 48 mm)', statut: 'verifie',
-    conditions: 'Cloisons sur ossature 48 mm, plaques BA13', exclusions: 'Cloisons acoustiques, coupe-feu ou de grande hauteur : tableaux du fabricant',
+    conditions: 'Cloisons sur ossature 48 mm, plaques BA13', exclusions: 'Cloisons acoustiques, coupe-feu ou de grande hauteur : tableaux du fabricant. Selon le système, la hauteur maximale peut être plus basse (Siniat : 3,40 m là où l’appli donne 3,45 m) : note affichée à moins de 10 cm de la limite (02/12/2026)',
   },
   {
     id: 'vis-cloison', fiche: 'Cloison placo', ratio: 'Vis de cloison',
@@ -129,6 +133,13 @@ export const SOURCES_FORMULES: SourceFormule[] = [
   {
     id: 'joint', fiche: 'Carrelage sol', ratio: 'Joint de carrelage',
     valeur: 'S × ((L + l) / (L × l)) × largeur de joint × épaisseur × 1 600 kg/m³ × 1,1', source: 'Formule classique des fabricants de joints (volume du joint × densité)', statut: 'verifie',
+  },
+  {
+    id: 'reserve-carrelage', fiche: 'Carrelage sol / Carrelage mural', ratio: 'Réserve de carreaux (conseil affiché)',
+    valeur: 'Conseil : 5 à 10 % de carreaux en réserve, plus s’ils sont chers ou difficiles à retrouver, même lot. Quantités calculées inchangées (la marge de perte de la fiche reste la seule comptée)',
+    source: 'Ceramiche Keope, FAQ « Combien de carreaux faut-il commander ? » (page lue en entier le 02/12/2026)', statut: 'verifie',
+    lien: 'https://www.keope.com/fr/gres-cerame/questions-frequemment-posees', date: '2026-12-02',
+    exclusions: 'Conseil de fabricant, pas une règle de norme ; aucune règle par taille de pièce ni par format',
   },
   {
     id: 'croisillons', fiche: 'Carrelage sol', ratio: 'Croisillons',

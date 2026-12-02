@@ -42,8 +42,9 @@ describe('Cloison placo : bande et enduit au m² de parement (SNIP fiche n° 18)
   })
 
   it('note courte sur les chutes autour des ouvertures, seulement s’il y en a', () => {
-    expect(cloison().notes ?? []).toEqual([])
-    const n = cloison({ ouvertures: { ...OUVERTURES_DEFAUT, fenetres: 1 } }).notes ?? []
+    // entraxe 0,40 : loin de la limite de hauteur (2,80 m), seule la note des ouvertures peut s'afficher
+    expect(cloison({ entraxe: '0.4' }).notes ?? []).toEqual([])
+    const n = cloison({ entraxe: '0.4', ouvertures: { ...OUVERTURES_DEFAUT, fenetres: 1 } }).notes ?? []
     expect(n).toHaveLength(1)
     expect(n[0]).toMatch(/20 cm/)
     expect(n[0]).toMatch(/chutes/)
@@ -59,8 +60,8 @@ describe('Cloison placo : bande et enduit au m² de parement (SNIP fiche n° 18)
     expect(q(avec, 'rail-r48')).toBeCloseTo(q(sans, 'rail-r48'), 9)
   })
 
-  it('les anciens travaux sont signalés : version des calculs 2', () => {
-    expect(VERSION_CALCULS).toBe(2)
+  it('les anciens travaux sont signalés : version des calculs 2 ou plus', () => {
+    expect(VERSION_CALCULS).toBeGreaterThanOrEqual(2)
   })
 
   it('sources : lien, date, conditions et exclusions des nouvelles valeurs', () => {

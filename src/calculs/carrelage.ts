@@ -81,9 +81,16 @@ export function calculCarreaux(p: ParamCarreaux) {
     jointKg,
     nbCarreaux,
     avertissements: surfCarton <= 0 ? ['Indiquez la surface par carton.'] : [],
-    notes: nb(p.carreau?.a) * nb(p.carreau?.b) > 500 ? ['Double encollage recommandé au-dessus de 500 cm²'] : [],
+    notes: [
+      ...(nb(p.carreau?.a) * nb(p.carreau?.b) > 500 ? ['Double encollage recommandé au-dessus de 500 cm²'] : []),
+      RESERVE_CARRELAGE,
+    ],
   }
 }
+
+/** Conseil du fabricant Keope (FAQ « Combien de carreaux faut-il commander ? », lue en entier le 02/12/2026) : quantités inchangées */
+export const RESERVE_CARRELAGE =
+  'Gardez une réserve de 5 à 10 % de carreaux en plus (casse, erreurs de pose, remplacement plus tard), davantage s’ils sont chers ou difficiles à retrouver, et achetez-les dans le même lot (fabricant Keope, keope.com, 02/12/2026).'
 
 export function calculerCarrelage(e: EntreesCarrelage, pertes: Pertes): Resultat {
   const L = nb(e.longueur), l = nb(e.largeur)

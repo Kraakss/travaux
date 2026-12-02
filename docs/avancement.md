@@ -449,3 +449,47 @@ plaques de plâtre » (146 pages) ; Siniat, carnet de pose « Comment réaliser 
 ## Phase 4 : bilan (terminée)
 - `docs/produit.md` (parcours « Affiner », marge dans tous les totaux du chantier, quantités de placo), `CLAUDE.md` (60 lignes),
   ce document. Livraison : branche `placo-carrelage-coherence`, Pull Request, contrôles GitHub, fusion, déploiement, HTTP 200.
+
+# Mission du 02/12/2026 : plafond placo, notes cloison et carrelage, relevé de prix depuis le PC
+
+## Phase 1 : calculs (terminée)
+- **Bande du plafond placo : 1,4 → 1,58 m par m² de plafond.** Source lue en entier le 02/12/2026 : SNIP, fiche conseil n° 18
+  (version 2025). Mêmes conditions que la fiche : plafond sur fourrures, BA13, entraxe 50 ou 60 cm, simple ou double parement
+  (1,58 dans les 4 colonnes), périphérie et 5 % de chutes compris. Calcul SNIP sur 8 × 10 m : dans une petite pièce la périphérie
+  pèse plus, 1,58 reste donc un minimum (noté en exclusion). `BANDE_PLAFOND` (plafond.ts), `VERSION_CALCULS` 2 → 3. Exemple :
+  plafond 5 × 5 m, 35 m → 39,5 m de bande (toujours 1 rouleau de 150 m).
+- **Hauteur maximale des cloisons : valeurs inchangées** (Règles professionnelles). Note « Selon le système, la hauteur maximale
+  peut être plus basse : vérifiez la notice du fabricant » affichée quand la hauteur dépasse la limite moins 10 cm (écart Siniat :
+  5 cm). Choix : pas sur toutes les cloisons, pour ne pas noyer le conseil ; elle apparaît donc sur la cloison par défaut (2,50 m,
+  entraxe 0,60 : pile à la limite), ce qui est juste.
+- **Carrelage : conseil de réserve 5 à 10 %** (FAQ Keope « Combien de carreaux faut-il commander ? », page lue en entier le
+  02/12/2026 : erreurs de pose, casse, remplacement futur ; plus si les carreaux sont chers ou difficiles à retrouver ; même lot).
+  Note sur les fiches carrelage sol et mural (`RESERVE_CARRELAGE`, `calculCarreaux`) ; formule et quantités inchangées.
+- À vérifier (non changé, hors demande) : doublage, bande 1,4 m/m² contre 1,73 ml/m² au SNIP (contre-cloisons) ; enduit du
+  plafond 0,5 kg/m² contre 0,35 au SNIP.
+- Tests : `plafond-cloison-reserve.test.ts` (5) ; 2 tests ajustés (version ≥ 2 ; note des ouvertures testée en entraxe 0,40).
+  Contrôles : 361 tests, lint (2 avertissements anciens), build.
+
+## Phase 2 : fichiers de prix locaux (terminée, rien publié)
+- `public/prix-diagnostic.json` local = relevé lancé depuis le PC le 30/11/2026 à 23 h 06 (UTC) : 110 pages lues, « à vérifier »
+  vide, 2 échecs **HTTP 404** (pages retirées par Brico Dépôt) : `tube-descente-80` et `cable-3g15-100`. Leurs anciens prix sont
+  gardés par le script. Version en ligne : relevé GitHub du même jour, 0 page lue, 112 échecs HTTP 403.
+- Prix modifiés ? Le `prix.json` de ce relevé avait été écarté (`git restore`, mission précédente) : on ne peut pas le savoir
+  avec ce fichier ; le relevé frais de la phase 3 répond. Aucun prix utilisateur concerné (ils sont dans le navigateur, jamais
+  dans ces fichiers ; `migrerPrix` ne les écrase pas). Fichier local remplacé par celui de la phase 3.
+
+## Phase 3 : relevé de prix depuis ce PC (terminée, publié)
+- `npm run prix` lancé depuis le PC le 02/12/2026 (script du projet : robot nommé `TravauxPrixBot`, pause de 1,5 s, fiches
+  produits seulement, sans proxy ni déblocage) : **112 pages lues, 0 échec, 0 « à vérifier »**, aucun 403, 503 ni captcha.
+  Les 2 pages en 404 du 30/11 répondent de nouveau.
+- Contrôles : **aucun prix changé** (163 matériaux, 0 source au prix différent : seules les dates de lecture avancent) ; aucune
+  variation > 25 % (le script l'aurait mise « à vérifier » sans l'appliquer) ; 112 sources lues avec URL et date ; statuts
+  121 « releve », 42 « estime » ; version des prix 7 inchangée ; prix utilisateur non concernés (navigateur, `migrerPrix`).
+- Publiés dans la PR : `public/prix.json`, `public/prix-diagnostic.json`.
+- **Le script fonctionne depuis ce PC mais pas depuis GitHub** (Brico Dépôt répond 403 aux serveurs de GitHub : 112 échecs le
+  30/11) : le lancer **à la main** depuis le PC (`npm run prix`), puis publier les deux fichiers par une PR. Le relevé du lundi
+  sur GitHub ne casse rien : il garde les anciens prix.
+
+## Fin (terminée)
+- `docs/produit.md` (plafond, note de hauteur, réserve carrelage, relevé de prix manuel), `CLAUDE.md` (60 lignes), ce document.
+  Livraison : branche `calculs-prix-pc`, Pull Request, contrôles GitHub, fusion, déploiement, HTTP 200.

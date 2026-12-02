@@ -5,6 +5,8 @@ import {
 
 /** Écart maximal entre deux suspentes le long d'une fourrure (m) */
 export const ECART_SUSPENTES = 1.2
+/** Bande à joint (ml par m² de plafond) : SNIP fiche n° 18 (2025), plafond sur fourrures, périphérie et 5 % de chutes compris */
+export const BANDE_PLAFOND = 1.58
 
 export interface EntreesPlafond {
   longueur: number | null
@@ -41,7 +43,7 @@ export function calculerPlafond(e: EntreesPlafond, pertes: Pertes): Resultat {
     { materiauId: 'eclisse-f530', quantite: eclisses },
     { materiauId: 'rail-rive', quantite: perimetre / 3 },
     { materiauId: 'vis-25', quantite: (Sm * 10) / 1000 },
-    { materiauId: 'bande-joint', quantite: (S * 1.4) / 150 },
+    { materiauId: 'bande-joint', quantite: (S * BANDE_PLAFOND) / 150 },
     { materiauId: e.enduit === 'pate' ? 'enduit-pate' : 'enduit-poudre', quantite: (S * 0.5) / 25 },
   ]
   if (e.isolant) lignes.push({ materiauId: 'isolant-rouleau', quantite: Sm / 9 })

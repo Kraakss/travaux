@@ -119,7 +119,7 @@ describe('Carrelage', () => {
   })
   it('pas de conseil de double encollage pour un petit carreau', () => {
     const r = calculerCarrelage({ ...base, carreau: { a: 20, b: 20 } }, PERTES_DEFAUT)
-    expect(r.notes).toEqual([])
+    expect(r.notes).not.toContain('Double encollage recommandé au-dessus de 500 cm²')
   })
   it('la perte par défaut dépend de la pose', () => {
     const b = { ...ficheCarrelage.defauts(), longueur: 4, largeur: 5, perte: null }
