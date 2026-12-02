@@ -511,7 +511,7 @@ format de sauvegarde, aucun texte ni libellé modifié.
 
 ## Phase 2 : composants et écrans (terminée)
 - Tous les écrans passent par les classes communes (`.carte`, `.bouton`, `.champ`, `.resultat`, `.famille`, `.bande-total`…) :
-  cartes aérées avec ombre légère, champs de 56 px, bordures fines, barre du bas avec ombre, en-tête plus affirmé.
+  cartes aérées avec ombre légère, champs de 52 px plus larges, bordures fines, barre du bas avec ombre, en-tête plus affirmé.
 - Élément marquant : bande du total, grands chiffres (2,5 rem) bordés d'une graduation de mètre ruban.
 - Carte de chantier (accueil) : le montant passe sous le nom quand la place manque (le nom tenait sur 6 lignes).
 - États vides : petit plan de pièce en SVG (pointillés, repères jaunes) derrière l'icône. Schémas : `currentColor`, déjà à la palette.
@@ -532,8 +532,10 @@ format de sauvegarde, aucun texte ni libellé modifié.
 - Captures 390 px, clair et sombre, avant et après : `docs/captures/avant`, `docs/captures/apres` (accueil, chantier, pièce,
   fiche, devis, courses), MCP Playwright.
 - Corrigé après captures : carte de chantier trop serrée ; bande du total sombre confondue avec le bloc main-d'œuvre (fond plus
-  sombre et liseré) ; bouton collant descendu à 76 px (il cachait à moitié les boutons « porte en plus / en moins » : axe
-  target-size).
+  sombre et liseré) ; résumé de la pièce « 13 m² · 14,6 m de mur » revenu sur une ligne (1,32 rem) ; tuiles de forme de 56 px ;
+  bouton collant à 72 px du bas et dégradé au-dessus de lui transparent aux appuis (`pointer-events`). Raison : le bouton collant
+  cachait à moitié « Une porte de moins / de plus » (axe target-size, échec sur GitHub) ; il reste 49 px visibles sur 52.
+- Champs et en-tête gardent leurs hauteurs d'origine (52 et 60 px) pour la même raison.
 - E2E : 13 réussis (axe WCAG 2.2 AA sans erreur grave ni critique, débordements 360/390/430 px clair et sombre). Aucun test modifié.
 - Taille : JS + CSS 641,9 → 648,9 ko (+1,1 %) ; tous les fichiers précachés 682 258 → 707 678 octets (+3,7 %, police latin-ext
   comprise). Contrôles : 361 tests, lint (2 avertissements anciens), build.
