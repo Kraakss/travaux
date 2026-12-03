@@ -7,6 +7,7 @@ import { Page } from '../ui/Page'
 import { Vide } from '../ui/Composants'
 import { FormulaireFiche } from '../ui/Champs'
 import { ResultatCalcul } from '../ui/ResultatCalcul'
+import { OutilsFiche } from '../ui/Outils'
 import { trouverFiche } from '../calculs'
 import type { Entrees } from '../calculs/commun'
 import { majLiens, valeursPiece, type Dimensions } from '../calculs/piece'
@@ -51,6 +52,7 @@ export function EstimationFiche() {
     <Page titre={fiche.nom} retour="/">
       <p className="conseil">Estimation non enregistrée : rien n’est créé tant que vous n’appuyez pas sur « Enregistrer comme chantier ».</p>
       <ResultatCalcul fiche={fiche} entrees={entrees} pertes={etat.pertes} prix={prixMap} />
+      <OutilsFiche ficheId={fiche.id} />
       <h2 className="titre-section">Mesures et choix</h2>
       <FormulaireFiche
         fiche={fiche}

@@ -6,6 +6,7 @@ import { GROUPES_PAR_ID } from '../data/materiaux'
 import { entreesEffectives } from './ajustements'
 import { appliquerLiens, valeursPiece, type Dimensions } from './piece'
 import type { Calcul } from './versions'
+import { fmtEuro, fmtNombre } from './format'
 
 /** Nouvelles dimensions : les champs encore liés de chaque travail suivent la pièce. */
 export function changerDimensions(p: Piece, dims: Dimensions): Piece {
@@ -26,6 +27,8 @@ export interface Travail {
   liens?: string[]
   /** Estimation enregistrée : date, versions et prix appliqués (absent = travail d'avant, calculé comme avant) */
   calcul?: Calcul
+  /** Travail fini (mode chantier, « Travail terminé ») ; absent = en cours */
+  termine?: boolean
 }
 
 export interface Piece {
@@ -56,6 +59,8 @@ export interface Chantier {
   margeImprevus?: number
   /** « Avant d'aller au magasin » : identifiants des vérifications cochées */
   verifsMagasin?: string[]
+  /** Écran Courses, section Outils : noms des outils déjà possédés (« J'ai déjà ») */
+  outilsPossedes?: string[]
 }
 
 /** Marge pour imprévus valide (0 à 100 %) ; une valeur absente ou abîmée vaut 0 */
@@ -135,6 +140,13 @@ const cent = (x: number) => Math.round(x * 100) / 100
 /** Écart dépensé − prévu, en € et en % du prévu */
 export function ecartBudget(prevu: number, depense: number): { euros: number; pourcent: number | null } {
   return { euros: cent(depense - prevu), pourcent: prevu > 0 ? Math.round(((depense - prevu) / prevu) * 1000) / 10 : null }
+}
+
+/** Écart lisible : « Reste X € · Z % du budget utilisé », ou au-delà « Dépassement de X € · Z % du budget » (Z = dépensé / prévu) */
+export function texteEcart(prevu: number, depense: number): { texte: string; depasse: boolean } {
+  const utilise = prevu > 0 ? ` · ${fmtNombre(Math.round((depense / prevu) * 1000) / 10, 1)} % du budget` : ''
+  if (depense > prevu + 0.004) return { texte: `Dépassement de ${fmtEuro(cent(depense - prevu))}${utilise}`, depasse: true }
+  return { texte: `Reste ${fmtEuro(cent(prevu - depense))}${utilise ? `${utilise} utilisé` : ''}`, depasse: false }
 }
 
 /** Article coché de la liste de courses : le prix payé noté, sinon le prix estimé de ce qui restait à acheter (affiché « ≈ ») */

@@ -551,6 +551,27 @@ input[type='date'] { width: 100%; min-height: 52px; padding: 0 var(--e-4); font-
 .express-attente { padding-bottom: var(--e-3); }
 .derivees { font-weight: var(--g-fort); color: var(--texte); }
 
+/* ---------- Outils de pose ---------- */
+.outils-liste { margin: 0 0 var(--e-2); padding-left: 1.2em; display: grid; gap: var(--e-1); }
+.famille-menu .note { padding-bottom: var(--e-3); }
+.carte-lien .textes .pastille { align-self: flex-start; }
+
+/* ---------- Mode chantier : lecture sur place, gros caractères, contraste fort ---------- */
+.mode-chantier { font-size: 1.2rem; }
+.mode-chantier .entete h1 { font-size: 1.6rem; }
+.mode-chantier .entete .bouton.icone { width: 56px; height: 56px; }
+.mc-lieu { color: var(--discret); font-size: 1.1rem; }
+.mc-bloc { display: flex; flex-direction: column; gap: var(--e-2); background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-l); padding: var(--e-4); box-shadow: var(--ombre-1); }
+.mc-bloc h2 { font-size: 1.3rem; font-weight: var(--g-titre); }
+.mc-liste { margin: 0; display: flex; flex-direction: column; }
+.mc-liste > div { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--e-1) var(--e-3); padding: var(--e-2) 0; border-top: 1px solid var(--trait); }
+.mc-liste > div:first-child { border-top: 0; }
+.mc-liste dt { min-width: 0; overflow-wrap: break-word; }
+.mc-liste dd { margin: 0 0 0 auto; font-size: 1.45rem; font-weight: var(--g-titre); font-variant-numeric: tabular-nums; text-align: right; }
+.mc-liste dd small { font-size: 1rem; font-weight: var(--g-normal); color: var(--discret); }
+.mc-notes { margin: 0; padding-left: 1.2em; display: grid; gap: var(--e-2); }
+.mode-chantier .bouton { min-height: 64px; font-size: 1.2rem; }
+
 /* ---------- Animations (CSS seulement, 150 à 250 ms, transform et opacity, coupées si mouvement réduit) ---------- */
 /* transition entre pages : View Transitions (src/ui/Transitions.tsx), sinon fondu de la page à son affichage */
 ::view-transition-old(root) { animation: sortie var(--d-court) var(--courbe) both; }

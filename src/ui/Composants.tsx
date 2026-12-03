@@ -3,7 +3,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { FileText, Search, ShoppingCart, X, type LucideIcon } from 'lucide-react'
 import { fmtEuro, fmtNombre } from '../calculs/format'
-import { ecartBudget, type Totaux } from '../calculs/chantier'
+import { texteEcart, type Totaux } from '../calculs/chantier'
 
 /** Écran vide : dit quoi faire, avec une seule action. */
 export function Vide({ icone: Icone, titre, texte, children }: { icone: LucideIcon; titre: string; texte: string; children?: ReactNode }) {
@@ -126,8 +126,7 @@ export function OngletsChantier({ cid }: { cid: string }) {
 
 /** Jauge prévu / dépensé : trait à 100 % du prévu, vert en dessous, orange au-dessus. */
 export function Jauge({ prevu, depense, grande }: { prevu: number; depense: number; grande?: boolean }) {
-  const { euros, pourcent } = ecartBudget(prevu, depense)
-  const depasse = euros > 0
+  const { texte, depasse } = texteEcart(prevu, depense)
   const ratio = prevu > 0 ? depense / prevu : depense > 0 ? 2 : 0
   const PLAFOND = 1.25 // la jauge montre jusqu'à 125 % du prévu
   return (
@@ -136,11 +135,7 @@ export function Jauge({ prevu, depense, grande }: { prevu: number; depense: numb
         <span>
           <strong>{fmtEuro(depense)}</strong> dépensés sur {fmtEuro(prevu)} prévus
         </span>
-        <span className={depasse ? 'pastille depasse' : 'pastille ok'}>
-          {euros > 0 ? '+' : ''}
-          {fmtEuro(euros)}
-          {pourcent !== null && ` (${pourcent > 0 ? '+' : ''}${fmtNombre(pourcent, 1)} %)`}
-        </span>
+        <span className={depasse ? 'pastille depasse' : 'pastille ok'}>{texte}</span>
       </div>
       <div
         className="jauge-barre"

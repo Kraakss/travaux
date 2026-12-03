@@ -38,6 +38,7 @@ const ECRANS = [
   '#/chantier/c',
   '#/chantier/c/piece/p',
   '#/chantier/c/piece/p/travail/t',
+  '#/chantier/c/piece/p/travail/t/chantier',
   '#/chantier/c/piece/p/travail/t3',
   '#/chantier/c/devis',
   '#/chantier/c/courses',

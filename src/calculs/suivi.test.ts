@@ -84,9 +84,9 @@ describe('Sauvegarde version 3', () => {
   }
   const etat = { ...etatVide(6), chantiers: [c] }
   it('format 6 (depuis le format 3), dépenses relues à l’identique', () => {
-    expect(FORMAT_SAUVEGARDE).toBe(6)
+    expect(FORMAT_SAUVEGARDE).toBeGreaterThanOrEqual(6)
     const texte = exporterDonnees(etat)
-    expect(JSON.parse(texte).format).toBe(6)
+    expect(JSON.parse(texte).format).toBe(FORMAT_SAUVEGARDE)
     const lu = lireSauvegarde(texte, 6)
     expect(lu.ok && lu.etat).toEqual(etat)
     expect(lu.ok && lu.photos).toEqual([])

@@ -5,7 +5,7 @@ import { Check, ClipboardList, Printer, RefreshCw, Share2, ShoppingCart, Triangl
 import { LignesMarge, Vide } from '../ui/Composants'
 import { useStore } from '../store'
 import { Page, Introuvable } from '../ui/Page'
-import { avecMarge, bilanDepenses, devisGlobal, devisParPiece, ecartBudget, margeDe, totalPiece, type Chantier } from '../calculs/chantier'
+import { avecMarge, bilanDepenses, devisGlobal, devisParPiece, margeDe, texteEcart, totalPiece, type Chantier } from '../calculs/chantier'
 import { prixACompleter, type Devis, type Prix } from '../calculs/devis'
 import { fmtEuro, fmtNombre } from '../calculs/format'
 import { texteDevis } from '../calculs/texte'
@@ -289,13 +289,13 @@ function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan, mo, regla
             </thead>
             <tbody>
               {[...bilan.pieces, bilan.horsPiece].filter((l) => l.prevu || l.depense).map((l) => {
-                const e = l.prevu !== null ? ecartBudget(l.prevu, l.depense) : null
+                const e = l.prevu !== null ? texteEcart(l.prevu, l.depense).texte : null
                 return (
                   <tr key={l.id || 'hors'}>
                     <td>{l.nom}</td>
                     <td className="num">{l.prevu !== null ? fmtEuro(l.prevu) : '–'}</td>
                     <td className="num">{fmtEuro(l.depense)}</td>
-                    <td className="num">{e ? `${e.euros > 0 ? '+' : ''}${fmtEuro(e.euros)}${e.pourcent !== null ? ` (${e.pourcent > 0 ? '+' : ''}${fmtNombre(e.pourcent, 1)} %)` : ''}` : '–'}</td>
+                    <td className="num">{e ?? '–'}</td>
                   </tr>
                 )
               })}
@@ -314,10 +314,7 @@ function DevisImprime({ chantier, devis, parPiece, avecCourses, bilan, mo, regla
                 <td className="num">{fmtEuro(bilan.total.prevu)}</td>
                 <td className="num">{fmtEuro(bilan.total.depense)}</td>
                 <td className="num">
-                  {(() => {
-                    const e = ecartBudget(bilan.total.prevu, bilan.total.depense)
-                    return `${e.euros > 0 ? '+' : ''}${fmtEuro(e.euros)}${e.pourcent !== null ? ` (${e.pourcent > 0 ? '+' : ''}${fmtNombre(e.pourcent, 1)} %)` : ''}`
-                  })()}
+                  {texteEcart(bilan.total.prevu, bilan.total.depense).texte}
                 </td>
               </tr>
             </tfoot>

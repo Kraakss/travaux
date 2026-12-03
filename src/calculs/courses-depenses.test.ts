@@ -52,3 +52,18 @@ describe('Dépensé : liste de courses et autres achats', () => {
     expect(e.pourcent).toBeGreaterThan(0)
   })
 })
+
+describe('Écart lisible (jauges et PDF)', () => {
+  it('sous le budget : reste et part du budget utilisée', async () => {
+    const { texteEcart } = await import('./chantier')
+    expect(texteEcart(200, 50)).toEqual({ texte: 'Reste 150,00 € · 25 % du budget utilisé', depasse: false })
+  })
+  it('au-delà : dépassement et part du budget', async () => {
+    const { texteEcart } = await import('./chantier')
+    expect(texteEcart(200, 230)).toEqual({ texte: 'Dépassement de 30,00 € · 115 % du budget', depasse: true })
+  })
+  it('prévu nul : pas de pourcentage', async () => {
+    const { texteEcart } = await import('./chantier')
+    expect(texteEcart(0, 0).texte).toBe('Reste 0,00 €')
+  })
+})

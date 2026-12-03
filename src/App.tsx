@@ -18,6 +18,7 @@ import { DonneesPage } from './pages/DonneesPage'
 import { MainOeuvrePage } from './pages/MainOeuvrePage'
 import { VerifierPrixPage } from './pages/VerifierPrixPage'
 import { PlusieursPiecesPage } from './pages/PlusieursPiecesPage'
+import { ModeChantier } from './pages/ModeChantier'
 import { Introuvable } from './ui/Page'
 import { MiseAJour } from './ui/Alertes'
 import { TransitionsPages } from './ui/Transitions'
@@ -50,6 +51,7 @@ export default function App() {
           <Route path="/chantier/:cid/plusieurs/:cat" element={<PlusieursPiecesPage />} />
           <Route path="/chantier/:cid/piece/:pid/nouveau/:cat" element={<SaisieTravail />} />
           <Route path="/chantier/:cid/piece/:pid/travail/:tid" element={<SaisieTravail />} />
+          <Route path="/chantier/:cid/piece/:pid/travail/:tid/chantier" element={<ModeChantier />} />
           <Route path="/estimation/:cat" element={<EstimationFiche />} />
           <Route path="/prix" element={<PrixPage />} />
           <Route path="/prix/verifier" element={<VerifierPrixPage />} />

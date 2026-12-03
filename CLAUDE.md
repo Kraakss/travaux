@@ -1,9 +1,8 @@
 # Travaux — mémo pour Claude
-
 ## L'appli
-PWA React + TypeScript (Vite) : matériaux des travaux de maison et devis TTC. Chantier → pièces → travaux (une fiche remplie).
-GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navigateur (localStorage `travaux:v1`). Produit : docs/produit.md.
-État (02/12/2026) : docs/avancement.md. Idées : docs/idees.md, docs/etude-concurrence.md (local, jamais commité).
+PWA React + TypeScript (Vite) : matériaux et devis TTC des travaux de maison ; chantier → pièces → travaux (une fiche remplie). GitHub Pages
+(Kraakss/travaux, `/travaux/`), données dans le navigateur (`travaux:v1`). Produit : docs/produit.md ; état (03/12/2026) : docs/avancement.md ;
+idées : docs/idees.md, docs/etude-concurrence.md (local, jamais commité).
 
 ## Où est quoi
 - `src/calculs/` : une fiche par fichier (31, dont finitions.ts et amenagements.ts), liste dans `index.ts` (`FICHES`, `GROUPES_FICHES`) ; outils `commun.ts` (`arrondiSup`, `nb`, `div`) ;
@@ -18,7 +17,8 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
   « Prix mis à jour » (Recalculer / Garder = `chantier.garderPrix`, `prixDuChantier`). Sans `calcul` : calcul comme avant.
 - Chantier : `formats`, `margeImprevus` (`totauxChantier`, ligne à part, jamais par pièce), `verifsMagasin` (`magasin.ts`). Achats : un seul écran
   Courses (`/depenses` y redirige) : `coches` + `payes` (coché sans prix = estimé « ≈ », `achatCoche`), `depenses` = autres achats, `stock` ;
-  dépensé = `bilanDepenses` seul. `detail.ts` (PDF), `express.ts` (« Affiner » = `EstimationFiche`, rien créé avant), `texte.ts` + `ui/partage.ts`.
+  dépensé = `bilanDepenses` seul, écart = `texteEcart`. Outils : `data/outils.ts` (guide lu ou « indicative »), `outilsChantier`, `outilsPossedes`.
+  Mode chantier : `ModeChantier.tsx` (Wake Lock, `travail.termine`). `detail.ts` (PDF), `express.ts`, `texte.ts` + `ui/partage.ts`.
 - Photos : IndexedDB `travaux-photos` (`photosStockage.ts`, JAMAIS localStorage). Pièce : `piece.ts` (`LIENS_FICHES`, `changerDimensions`,
   L/U/T, mur par mur, `formeLibre`) ; écran `DessinPiece.tsx`.
 - `ajustements.ts` : `entreesEffectives` (difficulté ±5 points de perte, état des murs ×1,1 / ×0,7) AVANT les calculateurs.
@@ -42,7 +42,7 @@ GitHub Pages (dépôt Kraakss/travaux, base `/travaux/`). Données dans le navig
 - Dalle : 12 cm minimum seulement sur terre-plein de maison individuelle (NF DTU 13.3). NF C 15-100 : formulation prudente.
 - Skills projet (.claude/skills, règles détaillées) : `ajouter-fiche`, `audit-calculateur`, `audit-prix`. Valeur chiffrée = source lue
   (lien + date), sinon « estimé » ; prix non sourcé : « estime », 0, « à compléter » (devis : « Devis incomplet », `prixACompleter`).
-- Sauvegardes : `FORMAT_SAUVEGARDE` = 6 (donnees.ts), à incrémenter si le format change ; anciens fichiers (3, 4, 5…) acceptés.
+- Sauvegardes : `FORMAT_SAUVEGARDE` = 7 (donnees.ts), à incrémenter si le format change ; anciens fichiers (3 à 6) acceptés.
 - PWA en `registerType: 'prompt'` : bandeau « Mise à jour disponible », jamais pendant une saisie (`saisieEnCours`).
 
 ## Design (voir docs/design.md)

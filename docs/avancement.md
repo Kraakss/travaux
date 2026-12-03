@@ -609,3 +609,42 @@ format de sauvegarde, aucun texte ni libellé modifié.
   E2E du parcours, étape 7 adaptée (onglet « Courses » au lieu de « Dépenses », bouton « Ajouter un autre achat ») ; l'écran
   `#/chantier/c/depenses` des tests d'affichage et d'axe passe désormais par la redirection. Contrôles : 371 tests, lint, build,
   14 E2E.
+- **PR n° 17** (Dépenses et Courses réunies) : contrôles verts, fusion, déploiement, HTTP 200, 371 tests.
+
+# Mission du 03/12/2026 (3) : jauge lisible, outils de pose, mode chantier
+
+## Phase 1 : jauge (terminée)
+- L'écart « −X € (−Y %) » devient « Reste X € · Z % du budget utilisé », ou au-delà de 100 % « Dépassement de X € · Z % du
+  budget » (Z = dépensé ÷ prévu). Une seule fonction, `texteEcart` (chantier.ts), utilisée par toutes les jauges (chantier,
+  Courses « Par pièce ») et par le tableau « Suivi des dépenses » du PDF. 3 tests.
+
+## Phase 2 : outils de pose (terminée)
+- `src/data/outils.ts` : une liste courte par fiche (31), outils seulement (les consommables sont dans la liste de courses).
+- Choix de Kevin : un guide par famille. **10 guides de fabricants lus en entier** (Firecrawl, 03/12/2026), noms reformulés :
+  Knauf « Le guide du bricoleur – Cloisons & plafonds » (plafond, cloison, doublage sur ossature, doublage collé) ; Weber, pose
+  du carrelage au sol et au mur ; Weber, outils du ragréage ; Weber, enduit monocouche taloché (façade) ; Quick-Step, outils du
+  parquet ; Xella Ytong, guide de pose gros-œuvre (béton cellulaire) ; Dulux Valentine, peindre un mur ; Silvadec, notice des
+  lames de terrasse (lambourdes) ; Dirickx, pose du grillage rigide. Seuls les outils nommés par le guide sont repris.
+- **Listes indicatives (18 ; 13 fiches sourcées)** : carreaux de plâtre, cloison alvéolaire, isolation des combles, isolation sous chape, chape,
+  dalle béton, mortier / béton, mur en parpaings, mur en briques, enduit de lissage, papier peint, toile de verre, saturateur,
+  terrasse sur plots, pavés, électricité, plomberie, toiture.
+- Fiche : section repliable « Outils de pose » (source et lien, ou « Liste indicative »), aussi dans « Affiner ».
+- Courses : section « Outils » (tout le chantier, sans doublon, sans prix), « J'ai déjà » à cocher (`chantier.outilsPossedes`).
+  Fonction pure `outilsChantier` (fusion sans doublon, ordre d'apparition, travaux concernés). Partage de la liste inchangé.
+- `FORMAT_SAUVEGARDE` 6 → 7 (`outilsPossedes`, `travail.termine`, facultatifs et vérifiés) ; fichiers 3 à 6 acceptés.
+  Tests : `outils.test.ts` (5 : 31 fiches couvertes, sources liées et datées, fusion, chantier vide, sauvegarde) ; 3 tests
+  passés de « format = 6 » à « ≥ 6 ».
+
+## Phase 3 : mode chantier (terminée)
+- Bouton « Mode chantier » sur chaque travail enregistré (fiche) → `#/chantier/…/travail/…/chantier` (`ModeChantier.tsx`) :
+  gros caractères, travail, pièce et chantier, avertissements de fiabilité (hors « calcul courant ») et du calcul, dimensions
+  saisies, « À poser » (surfaces et quantités), outils, notes, photos du travail ; aucune saisie de calcul.
+- Écran allumé : Wake Lock demandé à l'ouverture et au retour au premier plan, relâché à la sortie ; sans Wake Lock : rien.
+- « Travail terminé » coche le travail (`travail.termine`), « Reprendre ce travail » le décoche ; pastille « Terminé » dans la
+  liste des travaux de la pièce (choix de Kevin). Devis, Courses et PDF inchangés.
+- Sortie en un geste : croix en haut, retour du téléphone ou Échap. Hors ligne : vérifié (service worker, connexion coupée).
+- E2E : l'écran du mode chantier est ajouté aux écrans contrôlés (débordement 360/390/430 px, axe). Contrôles : 379 tests,
+  lint, build, 14 E2E.
+- Non corrigé (hors demande, à faire) : depuis la refonte, l'écouteur des transitions de page (`Transitions.tsx`) navigue sans
+  l'état du lien ; « Appliquer à plusieurs pièces » perd donc les réglages de la fiche quand le navigateur gère les View
+  Transitions. Correction simple : ne pas intercepter les liens qui portent un état (attribut à ajouter sur ces liens).
