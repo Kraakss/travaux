@@ -15,8 +15,8 @@ export function TransitionsPages() {
     const clic = (ev: MouseEvent) => {
       if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return
       const a = (ev.target as Element | null)?.closest?.('a[href^="#/"]')
-      // liens d'une feuille basse : ils naviguent avec `replace` et `state`, on les laisse au routeur
-      if (!a || a.closest('dialog') || a.getAttribute('target') || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      // liens d'une feuille basse ou marqués `data-etat` : ils naviguent avec `replace` ou `state` (perdus ici), on les laisse au routeur
+      if (!a || a.closest('dialog') || a.hasAttribute('data-etat') || a.getAttribute('target') || matchMedia('(prefers-reduced-motion: reduce)').matches) return
       ev.preventDefault()
       const vers = a.getAttribute('href')!.slice(1)
       document.startViewTransition(() => flushSync(() => navigate(vers)))

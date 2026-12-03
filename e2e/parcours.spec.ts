@@ -171,3 +171,22 @@ test('même parcours hors ligne (après une première visite)', async ({ page, c
   await parcours(page, 'Maison hors ligne')
   await context.setOffline(false)
 })
+
+test('« Appliquer à plusieurs pièces » garde les réglages de la fiche (navigateur avec transitions de page)', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('travaux:v1')) return
+    localStorage.setItem('travaux:v1', JSON.stringify({ chantiers: [{ id: 'c', nom: 'Maison', creeLe: '2026-12-03', pieces: [
+      { id: 'p1', nom: 'Salon', travaux: [{ id: 't', categorie: 'peinture', entrees: { couches: 3 } }] },
+      { id: 'p2', nom: 'Chambre', travaux: [] },
+    ] }], prix: {} }))
+  })
+  await page.goto('./#/chantier/c/piece/p1/travail/t')
+  // le bug ne se voit qu'avec les View Transitions (Chrome) : on s'assure qu'elles sont là
+  expect(await page.evaluate(() => 'startViewTransition' in document)).toBe(true)
+  await page.getByRole('link', { name: 'Appliquer à plusieurs pièces' }).click()
+  await expect(page).toHaveURL(/plusieurs\/peinture/)
+  // la pièce d'origine a déjà ce travail : décochée ; les réglages (3 couches) sont repris
+  await expect(page.getByRole('checkbox', { name: /Salon/ })).not.toBeChecked()
+  await expect(page.getByRole('checkbox', { name: /Chambre/ })).toBeChecked()
+  await expect(page.getByRole('textbox', { name: /Nombre de couches/ })).toHaveValue('3')
+})

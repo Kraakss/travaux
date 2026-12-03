@@ -11,7 +11,6 @@ import { trouverFiche } from '../calculs'
 import type { Entrees } from '../calculs/commun'
 import { FormulaireFiche } from '../ui/Champs'
 import { ResultatCalcul } from '../ui/ResultatCalcul'
-import { OutilsFiche } from '../ui/Outils'
 import { majLiens, modeForme, valeursPiece } from '../calculs/piece'
 
 export function SaisieTravail() {
@@ -115,12 +114,12 @@ export function SaisieTravail() {
         <Link
           to={`/chantier/${cid}/plusieurs/${fiche.id}`}
           state={{ reglages: entrees, exclure: existant ? pid : undefined }}
+          data-etat
           className="bouton large"
         >
           <CopyPlus /> Appliquer à plusieurs pièces
         </Link>
       )}
-      <OutilsFiche ficheId={fiche.id} />
       {existant && <Photos cid={cid!} pid={pid!} tid={existant.id} titre="Photos du travail" />}
       <div className="collant-bas">
         <button className="bouton principal large" onClick={valider}>

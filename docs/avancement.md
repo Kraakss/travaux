@@ -649,3 +649,14 @@ format de sauvegarde, aucun texte ni libellé modifié.
 - Non corrigé (hors demande, à faire) : depuis la refonte, l'écouteur des transitions de page (`Transitions.tsx`) navigue sans
   l'état du lien ; « Appliquer à plusieurs pièces » perd donc les réglages de la fiche quand le navigateur gère les View
   Transitions. Correction simple : ne pas intercepter les liens qui portent un état (attribut à ajouter sur ces liens).
+- PR n° 18 fusionnée (jauge, outils de pose, mode chantier).
+
+## Mission du 03/12/2026 (4) : retrait des outils de pose, bug « Appliquer à plusieurs pièces »
+- Outils de pose retirés (demande de Kevin) : section des fiches, section « Outils » de Courses, section du mode chantier, listes
+  (`data/outils.ts`), sources, `outilsChantier`, action `basculerOutil`, champ `outilsPossedes` et leurs tests. `FORMAT_SAUVEGARDE`
+  reste 7 ; `normaliserEtat` retire `outilsPossedes` (fichier et navigateur), même abîmé, sans erreur. Nouveau test
+  `sauvegarde-formats.test.ts` : fichiers 3 à 7 lisibles, outils cochés ignorés, `termine` gardé.
+- Bug corrigé : `Transitions.tsx` interceptait le clic sur « Appliquer à plusieurs pièces » et naviguait sans l'état du lien
+  (réglages de la fiche, pièce à exclure). Reproduit sous Chromium (MCP Playwright, site en ligne : `history.state.usr` vide, la
+  pièce d'origine cochée). Correction : le lien porte `data-etat`, l'écouteur le laisse au routeur. Test E2E ajouté (parcours.spec.ts) :
+  échoue sans l'attribut, passe avec. Contrôles : 378 tests, lint, build, 15 E2E.

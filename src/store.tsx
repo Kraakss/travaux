@@ -73,7 +73,6 @@ interface Store {
   /** Liste de courses : coche ou décoche une ligne */
   basculerCoche: (cid: string, cle: string) => void
   decocherTout: (cid: string) => void
-  basculerOutil: (cid: string, nom: string) => void
   basculerTermine: (cid: string, pid: string, tid: string) => void
   /** Marge pour imprévus du chantier, en % (null ou 0 = aucune) */
   setMarge: (cid: string, pourcent: number | null) => void
@@ -215,11 +214,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           return { ...c, coches: coches.includes(cle) ? coches.filter((x) => x !== cle) : [...coches, cle] }
         }),
       decocherTout: (cid) => majChantier(cid, (c) => ({ ...c, coches: [] })),
-      basculerOutil: (cid, nom) =>
-        majChantier(cid, (c) => {
-          const possedes = c.outilsPossedes ?? []
-          return { ...c, outilsPossedes: possedes.includes(nom) ? possedes.filter((x) => x !== nom) : [...possedes, nom] }
-        }),
       basculerTermine: (cid, pid, tid) =>
         majPiece(cid, pid, (p) => ({ ...p, travaux: p.travaux.map((t) => (t.id === tid ? { ...t, termine: !t.termine } : t)) })),
       setMarge: (cid, pourcent) =>

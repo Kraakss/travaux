@@ -9,7 +9,7 @@ import { lireReglagesMainOeuvre, type ReglagesMainOeuvre } from './mainOeuvre'
  * Version du format des fichiers de sauvegarde. 1 = sans dimensions de pièce : toujours accepté,
  * car `piece.dims` et `travail.liens` absents veulent dire « pièce sans dimensions, travail non lié ».
  */
-export const FORMAT_SAUVEGARDE = 7 // 2 : dimensions de pièce ; 3 : dépenses (photos à part, facultatives) ; 4 : estimation datée des travaux, stock de la liste de courses, magasin des prix saisis ; 5 : réglages de main-d'œuvre ; 6 : temps en heures par unité et niveau de l'exécutant (cadences du format 5 converties) ; 7 : outils déjà possédés du chantier, travail terminé (champs facultatifs)
+export const FORMAT_SAUVEGARDE = 7 // 2 : dimensions de pièce ; 3 : dépenses (photos à part, facultatives) ; 4 : estimation datée des travaux, stock de la liste de courses, magasin des prix saisis ; 5 : réglages de main-d'œuvre ; 6 : temps en heures par unité et niveau de l'exécutant (cadences du format 5 converties) ; 7 : travail terminé (champ facultatif) ; ses « outils possédés » (section retirée) sont ignorés à la lecture
 
 export interface MajPrix {
   /** Date du fichier de prix reçu (prix.json) */
@@ -33,6 +33,14 @@ export function etatVide(versionPrix: number): Etat {
   return { chantiers: [], prix: {}, pertes: { ...PERTES_DEFAUT }, versionPrix, majPrix: { misAJour: null, verifieLe: null }, mainOeuvre: lireReglagesMainOeuvre(undefined) }
 }
 
+// section « Outils » retirée : les outils cochés (format 7) sont ignorés, valides ou non
+function sansOutils(c: any) {
+  if (!estObjet(c) || !('outilsPossedes' in c)) return c
+  const copie = { ...c }
+  delete copie.outilsPossedes
+  return copie
+}
+
 /** Remet en forme un état lu (navigateur ou fichier) ; les prix « auto » d'une ancienne version sont retirés. */
 export function normaliserEtat(o: any, versionPrix: number): Etat {
   // Les prix enregistrés avant l'ajout du marqueur « source » ont tous été saisis par l'utilisateur.
@@ -51,7 +59,7 @@ export function normaliserEtat(o: any, versionPrix: number): Etat {
   }
   prix = migrerPrix(prix, o.versionPrix, versionPrix)
   return {
-    chantiers: Array.isArray(o.chantiers) ? o.chantiers : [],
+    chantiers: Array.isArray(o.chantiers) ? o.chantiers.map(sansOutils) : [],
     prix,
     pertes: { ...PERTES_DEFAUT, ...(o.pertes ?? {}) },
     versionPrix,
@@ -157,7 +165,6 @@ export function lireSauvegarde(texte: string, versionPrix: number): { ok: true; 
       (c.stock === undefined || (estObjet(c.stock) && Object.values(c.stock).every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0))) &&
       (c.margeImprevus === undefined || (typeof c.margeImprevus === 'number' && Number.isFinite(c.margeImprevus) && c.margeImprevus >= 0)) &&
       (c.verifsMagasin === undefined || (Array.isArray(c.verifsMagasin) && c.verifsMagasin.every(estTexte))) &&
-      (c.outilsPossedes === undefined || (Array.isArray(c.outilsPossedes) && c.outilsPossedes.every(estTexte))) &&
       c.pieces.every(
         (p: any) =>
           estObjet(p) && estTexte(p.id) && estTexte(p.nom) && Array.isArray(p.travaux) &&
