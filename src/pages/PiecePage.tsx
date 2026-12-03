@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { Hammer, Minus, Plus, Ruler, Trash2 } from 'lucide-react'
 import { useStore } from '../store'
 import { Page, Introuvable } from '../ui/Page'
-import { BandeTotal, FeuilleBasse, Recherche, Vide } from '../ui/Composants'
+import { BandeTotal, FeuilleBasse, Pastille, Recherche, Vide } from '../ui/Composants'
 import { devisTravail, resultatTravail, totalPiece } from '../calculs/chantier'
 import { FICHES, GROUPES_FICHES, trouverFiche } from '../calculs'
 import type { Fiche } from '../calculs/commun'
@@ -222,6 +222,7 @@ export function PiecePage() {
                     <span className="vignette">{fiche && <IconeCategorie nom={fiche.icone} taille={30} />}</span>
                     <span className="textes">
                       <strong>{fiche?.nom ?? 'Travail'}</strong>
+                      {t.termine && <Pastille ton="ok">Terminé</Pastille>}
                       {info && (
                         <small>
                           {info.label} : <span className="insecable">{fmtNombre(info.valeur, 2)} {info.unite ?? ''}</span>

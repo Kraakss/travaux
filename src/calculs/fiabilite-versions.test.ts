@@ -71,7 +71,7 @@ describe('Phase 2 : versionnement des travaux', () => {
   })
 
   it('sauvegarde version 6 : l’estimation est relue ; les fichiers version 3 et 4 restent acceptés', () => {
-    expect(FORMAT_SAUVEGARDE).toBe(6)
+    expect(FORMAT_SAUVEGARDE).toBeGreaterThanOrEqual(6)
     const etat = { ...etatVide(7), chantiers: [chantier([travail('t', t0)])] }
     const lu = lireSauvegarde(exporterDonnees(etat), 7)
     expect(lu.ok && lu.etat.chantiers[0].pieces[0].travaux[0].calcul).toEqual(t0)

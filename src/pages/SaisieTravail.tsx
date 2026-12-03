@@ -1,7 +1,7 @@
 import { prixDuChantier } from '../calculs/versions'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Check, CopyPlus, History } from 'lucide-react'
+import { Check, CopyPlus, HardHat, History } from 'lucide-react'
 import { brouillonAProposer, cleBrouillon, lireBrouillon, CLE_BROUILLON, type Brouillon } from '../calculs/brouillon'
 import { effacerStockage, ecrireStockage, lireStockage } from '../ui/affichage'
 import { Photos } from '../ui/Photos'
@@ -11,6 +11,7 @@ import { trouverFiche } from '../calculs'
 import type { Entrees } from '../calculs/commun'
 import { FormulaireFiche } from '../ui/Champs'
 import { ResultatCalcul } from '../ui/ResultatCalcul'
+import { OutilsFiche } from '../ui/Outils'
 import { majLiens, modeForme, valeursPiece } from '../calculs/piece'
 
 export function SaisieTravail() {
@@ -85,6 +86,11 @@ export function SaisieTravail() {
           </div>
         </div>
       )}
+      {existant && (
+        <Link to={`${retour}/travail/${existant.id}/chantier`} className="bouton large">
+          <HardHat /> Mode chantier
+        </Link>
+      )}
       <ResultatCalcul fiche={fiche} entrees={entrees} pertes={etat.pertes} prix={prixDuChantier(etat.chantiers.find((c) => c.id === cid), prixMap)} />
       <h2 className="titre-section">Mesures et choix</h2>
       <FormulaireFiche
@@ -114,6 +120,7 @@ export function SaisieTravail() {
           <CopyPlus /> Appliquer à plusieurs pièces
         </Link>
       )}
+      <OutilsFiche ficheId={fiche.id} />
       {existant && <Photos cid={cid!} pid={pid!} tid={existant.id} titre="Photos du travail" />}
       <div className="collant-bas">
         <button className="bouton principal large" onClick={valider}>

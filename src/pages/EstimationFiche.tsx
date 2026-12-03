@@ -7,6 +7,7 @@ import { Page } from '../ui/Page'
 import { Vide } from '../ui/Composants'
 import { FormulaireFiche } from '../ui/Champs'
 import { ResultatCalcul } from '../ui/ResultatCalcul'
+import { OutilsFiche } from '../ui/Outils'
 import { trouverFiche } from '../calculs'
 import type { Entrees } from '../calculs/commun'
 import { majLiens, valeursPiece, type Dimensions } from '../calculs/piece'
@@ -67,6 +68,7 @@ export function EstimationFiche() {
           setLiens([...liens, id])
         }}
       />
+      <OutilsFiche ficheId={fiche.id} />
       <div className="collant-bas">
         <button className="bouton principal large" onClick={enregistrer}>
           <Save /> Enregistrer comme chantier

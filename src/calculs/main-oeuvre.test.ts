@@ -129,7 +129,7 @@ describe('Main-d’œuvre : toutes les fiches estimées', () => {
 
 describe('Main-d’œuvre : anciennes sauvegardes', () => {
   it('niveau de l’exécutant supprimé : une sauvegarde format 6 qui le contient reste lisible, le niveau est ignoré', () => {
-    expect(FORMAT_SAUVEGARDE).toBe(6)
+    expect(FORMAT_SAUVEGARDE).toBeGreaterThanOrEqual(6)
     const ancien = { taux: 45, heuresJour: 7, tva: 10, niveau: 'debutant', coefs: { pro: 1, averti: 1.5, debutant: 2 }, temps: { peinture: { min: 5, max: 6 } } }
     const l = lireSauvegarde(JSON.stringify({ appli: 'travaux', format: 6, chantiers: [], prix: {}, versionPrix: 7, mainOeuvre: ancien }), 7)
     expect(l.ok && l.etat.mainOeuvre).toEqual({ taux: 45, heuresJour: 7, tva: 10, temps: { peinture: { min: 5, max: 6 } } })

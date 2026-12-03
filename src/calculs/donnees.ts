@@ -9,7 +9,7 @@ import { lireReglagesMainOeuvre, type ReglagesMainOeuvre } from './mainOeuvre'
  * Version du format des fichiers de sauvegarde. 1 = sans dimensions de pièce : toujours accepté,
  * car `piece.dims` et `travail.liens` absents veulent dire « pièce sans dimensions, travail non lié ».
  */
-export const FORMAT_SAUVEGARDE = 6 // 2 : dimensions de pièce ; 3 : dépenses (photos à part, facultatives) ; 4 : estimation datée des travaux, stock de la liste de courses, magasin des prix saisis ; 5 : réglages de main-d'œuvre ; 6 : temps en heures par unité et niveau de l'exécutant (cadences du format 5 converties)
+export const FORMAT_SAUVEGARDE = 7 // 2 : dimensions de pièce ; 3 : dépenses (photos à part, facultatives) ; 4 : estimation datée des travaux, stock de la liste de courses, magasin des prix saisis ; 5 : réglages de main-d'œuvre ; 6 : temps en heures par unité et niveau de l'exécutant (cadences du format 5 converties) ; 7 : outils déjà possédés du chantier, travail terminé (champs facultatifs)
 
 export interface MajPrix {
   /** Date du fichier de prix reçu (prix.json) */
@@ -157,6 +157,7 @@ export function lireSauvegarde(texte: string, versionPrix: number): { ok: true; 
       (c.stock === undefined || (estObjet(c.stock) && Object.values(c.stock).every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0))) &&
       (c.margeImprevus === undefined || (typeof c.margeImprevus === 'number' && Number.isFinite(c.margeImprevus) && c.margeImprevus >= 0)) &&
       (c.verifsMagasin === undefined || (Array.isArray(c.verifsMagasin) && c.verifsMagasin.every(estTexte))) &&
+      (c.outilsPossedes === undefined || (Array.isArray(c.outilsPossedes) && c.outilsPossedes.every(estTexte))) &&
       c.pieces.every(
         (p: any) =>
           estObjet(p) && estTexte(p.id) && estTexte(p.nom) && Array.isArray(p.travaux) &&
@@ -165,7 +166,8 @@ export function lireSauvegarde(texte: string, versionPrix: number): { ok: true; 
             (t: any) =>
               estObjet(t) && estTexte(t.id) && estTexte(t.categorie) && estObjet(t.entrees) &&
               (t.liens === undefined || (Array.isArray(t.liens) && t.liens.every(estTexte))) &&
-              (t.calcul === undefined || (estObjet(t.calcul) && estTexte(t.calcul.le) && estObjet(t.calcul.prix))),
+              (t.calcul === undefined || (estObjet(t.calcul) && estTexte(t.calcul.le) && estObjet(t.calcul.prix))) &&
+              (t.termine === undefined || typeof t.termine === 'boolean'),
           ),
       ),
   )
