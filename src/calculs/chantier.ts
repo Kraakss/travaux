@@ -59,8 +59,6 @@ export interface Chantier {
   margeImprevus?: number
   /** « Avant d'aller au magasin » : identifiants des vérifications cochées */
   verifsMagasin?: string[]
-  /** Écran Courses, section Outils : noms des outils déjà possédés (« J'ai déjà ») */
-  outilsPossedes?: string[]
 }
 
 /** Marge pour imprévus valide (0 à 100 %) ; une valeur absente ou abîmée vaut 0 */

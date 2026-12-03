@@ -551,8 +551,6 @@ input[type='date'] { width: 100%; min-height: 52px; padding: 0 var(--e-4); font-
 .express-attente { padding-bottom: var(--e-3); }
 .derivees { font-weight: var(--g-fort); color: var(--texte); }
 
-/* ---------- Outils de pose ---------- */
-.outils-liste { margin: 0 0 var(--e-2); padding-left: 1.2em; display: grid; gap: var(--e-1); }
 .famille-menu .note { padding-bottom: var(--e-3); }
 .carte-lien .textes .pastille { align-self: flex-start; }
 

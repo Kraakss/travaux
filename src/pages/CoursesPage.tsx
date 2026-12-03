@@ -11,7 +11,6 @@ import { Page, Introuvable } from '../ui/Page'
 import { achatCoche, bilanDepenses, devisGlobal, resteAAcheter, resumeCourses, type Chantier } from '../calculs/chantier'
 import { fmtEuro, fmtNombre } from '../calculs/format'
 import { prixACompleter } from '../calculs/devis'
-import { outilsChantier } from '../calculs/outils'
 
 const aujourdhui = () => {
   const d = new Date()
@@ -98,7 +97,7 @@ function AjoutDepense({ chantier, onFin }: { chantier: Chantier; onFin: () => vo
 
 export function CoursesPage() {
   const { cid } = useParams()
-  const { etat, prixMap, basculerCoche, decocherTout, setPaye, setStock, supprimerDepense, basculerOutil } = useStore()
+  const { etat, prixMap, basculerCoche, decocherTout, setPaye, setStock, supprimerDepense } = useStore()
   const [params, setParams] = useSearchParams()
   const nav = useNavigate()
   const location = useLocation()
@@ -120,8 +119,6 @@ export function CoursesPage() {
   const finie = (l: (typeof lignes)[number]) => coches.has(l.cle) || resteAAcheter(l.quantite, stock[l.cle]) === 0
   const depenses = [...(chantier.depenses ?? [])].sort((a, b) => b.date.localeCompare(a.date))
   const nomPiece = (id?: string) => chantier.pieces.find((p) => p.id === id)?.nom
-  const outils = outilsChantier(chantier)
-  const possedes = new Set(chantier.outilsPossedes ?? [])
   const parPiece = [...bilan.pieces.filter((l) => l.prevu || l.depense), ...(bilan.horsPiece.depense > 0 ? [bilan.horsPiece] : [])]
   const ouvrir = () => setParams({ ajout: '1' }, { state: { feuille: true } })
   const fermer = () => (location.state?.feuille ? nav(-1) : setParams({}, { replace: true }))
@@ -265,32 +262,6 @@ export function CoursesPage() {
       >
         <RotateCcw /> Tout décocher
       </button>
-
-      {outils.length > 0 && (
-        <details className="famille-menu outils-chantier" open>
-          <summary>
-            Outils{' '}
-            <span className="nb">
-              {outils.filter((o) => possedes.has(o.nom)).length}/{outils.length}
-            </span>
-          </summary>
-          <p className="note">Outils de pose de tout le chantier, sans prix. Cochez ceux que vous avez déjà.</p>
-          <ul className="courses">
-            {outils.map((o) => (
-              <li key={o.nom}>
-                <label className={possedes.has(o.nom) ? 'course fait' : 'course'}>
-                  <input type="checkbox" checked={possedes.has(o.nom)} onChange={() => basculerOutil(chantier.id, o.nom)} />
-                  <span className="quoi">
-                    <span>{o.nom}</span>
-                    <small>Pour : {o.fiches.join(', ')}</small>
-                  </span>
-                  <span className="num">J’ai déjà</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
 
       <h2 className="titre-section">Autres achats</h2>
       <button className="bouton large" onClick={ouvrir}>

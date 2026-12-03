@@ -7,11 +7,9 @@ import { useStore } from '../store'
 import { Introuvable } from '../ui/Page'
 import { Pastille } from '../ui/Composants'
 import { Photos } from '../ui/Photos'
-import { ListeOutils } from '../ui/Outils'
 import { trouverFiche } from '../calculs'
 import { devisTravail, resultatTravail } from '../calculs/chantier'
 import { fiabiliteDe, NIVEAUX } from '../calculs/fiabilite'
-import { outilsDeFiche } from '../calculs/outils'
 import { fmtNombre } from '../calculs/format'
 
 /** Garde l'écran allumé (Wake Lock) tant que l'écran est affiché ; navigateur sans Wake Lock ou refus : rien */
@@ -70,7 +68,6 @@ export function ModeChantier() {
     return c.type === 'nombre' && typeof v === 'number' && Number.isFinite(v) ? [{ label: c.label, valeur: `${fmtNombre(v, 2)} ${c.unite ?? ''}`.trim() }] : []
   })
   const lignes = devis.familles.flatMap((f) => f.lignes)
-  const outils = outilsDeFiche(fiche.id)
 
   return (
     <div className="app mode-chantier">
@@ -141,12 +138,6 @@ export function ModeChantier() {
               </div>
             ))}
           </dl>
-        </section>
-
-        <section className="mc-bloc">
-          <h2>Outils</h2>
-          <ListeOutils outils={outils.outils} />
-          {!outils.source && <p className="note">Liste indicative.</p>}
         </section>
 
         {(res.notes ?? []).length > 0 && (
