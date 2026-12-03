@@ -628,7 +628,8 @@ format de sauvegarde, aucun texte ni libellé modifié.
 - **Listes indicatives (18 ; 13 fiches sourcées)** : carreaux de plâtre, cloison alvéolaire, isolation des combles, isolation sous chape, chape,
   dalle béton, mortier / béton, mur en parpaings, mur en briques, enduit de lissage, papier peint, toile de verre, saturateur,
   terrasse sur plots, pavés, électricité, plomberie, toiture.
-- Fiche : section repliable « Outils de pose » (source et lien, ou « Liste indicative »), aussi dans « Affiner ».
+- Fiche : section repliable « Outils de pose » (source et lien, ou « Liste indicative »), sous « Mesures et choix », aussi dans
+  « Affiner ». Placée après le formulaire : au-dessus, elle décalait les champs sous le bouton collant (axe target-size sur GitHub).
 - Courses : section « Outils » (tout le chantier, sans doublon, sans prix), « J'ai déjà » à cocher (`chantier.outilsPossedes`).
   Fonction pure `outilsChantier` (fusion sans doublon, ordre d'apparition, travaux concernés). Partage de la liste inchangé.
 - `FORMAT_SAUVEGARDE` 6 → 7 (`outilsPossedes`, `travail.termine`, facultatifs et vérifiés) ; fichiers 3 à 6 acceptés.

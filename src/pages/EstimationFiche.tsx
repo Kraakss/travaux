@@ -52,7 +52,6 @@ export function EstimationFiche() {
     <Page titre={fiche.nom} retour="/">
       <p className="conseil">Estimation non enregistrée : rien n’est créé tant que vous n’appuyez pas sur « Enregistrer comme chantier ».</p>
       <ResultatCalcul fiche={fiche} entrees={entrees} pertes={etat.pertes} prix={prixMap} />
-      <OutilsFiche ficheId={fiche.id} />
       <h2 className="titre-section">Mesures et choix</h2>
       <FormulaireFiche
         fiche={fiche}
@@ -69,6 +68,7 @@ export function EstimationFiche() {
           setLiens([...liens, id])
         }}
       />
+      <OutilsFiche ficheId={fiche.id} />
       <div className="collant-bas">
         <button className="bouton principal large" onClick={enregistrer}>
           <Save /> Enregistrer comme chantier

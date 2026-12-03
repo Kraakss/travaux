@@ -92,7 +92,6 @@ export function SaisieTravail() {
         </Link>
       )}
       <ResultatCalcul fiche={fiche} entrees={entrees} pertes={etat.pertes} prix={prixDuChantier(etat.chantiers.find((c) => c.id === cid), prixMap)} />
-      <OutilsFiche ficheId={fiche.id} />
       <h2 className="titre-section">Mesures et choix</h2>
       <FormulaireFiche
         fiche={fiche}
@@ -121,6 +120,7 @@ export function SaisieTravail() {
           <CopyPlus /> Appliquer à plusieurs pièces
         </Link>
       )}
+      <OutilsFiche ficheId={fiche.id} />
       {existant && <Photos cid={cid!} pid={pid!} tid={existant.id} titre="Photos du travail" />}
       <div className="collant-bas">
         <button className="bouton principal large" onClick={valider}>
